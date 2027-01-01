@@ -3,7 +3,7 @@
 // Kayıt: S.w.sandik = { n: açılan kilit, son: gün, bitti }
 import { titre } from "./titresim.js";
 import { _t } from "./i18n.js";
-import { S, R, hooks, journal, dayIndex, mod, addCounter, save } from "./state.js";
+import { S, R, hooks, journal, dayIndex, addCounter, save } from "./state.js";
 import { growTrait, addFatigue, cagriDinle } from "./sim.js";
 import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";

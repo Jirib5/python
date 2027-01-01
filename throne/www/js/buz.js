@@ -10,8 +10,6 @@ import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { cal } from "./seslendir.js";
-import { person } from "./life.js";
-import { ME } from "./sehzadeler.js";
 import { clamp, dateFor } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
 import { buzArt, buzSon } from "./geceart.js";

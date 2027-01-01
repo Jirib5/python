@@ -10,7 +10,6 @@ import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
 import { cal } from "./seslendir.js";
-import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
 import { kuyuArt, kuyuSon } from "./geceart.js";

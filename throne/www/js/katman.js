@@ -41,3 +41,11 @@ export function dongu(ctx, ad, n, u, x, y, g, ciz, yon = 1) {
   if (!v) { if (DONGU.size > 420) DONGU.clear(); v = document.createElement("canvas"); v.width = Math.max(1, Math.ceil(w * k)); v.height = Math.max(1, Math.ceil(h * k)); const c = v.getContext("2d"); c.scale(k, k); c.translate(g[0], g[1]); ciz(c, i / n); DONGU.set(a, v); }
   if (yon < 0) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(v, -g[0], -g[1], w, h); ctx.restore(); } else ctx.drawImage(v, x - g[0], y - g[1], w, h);
 }
+
+// Büyüyüp küçülen bir çizimin durağan parçası: ekrandaki boya en yakın √2 basamağında bir kez boyanır. [x0, y0, x1, y1]: çizenin kendi biriminde kapladığı yer
+const KAD = new Map();
+export function adimli(c, ad, [x0, y0, x1, y1], ciz, en = 2200) {
+  const m = c.getTransform(), q = Math.min(en / Math.max(x1 - x0, y1 - y0), Math.max(90 / Math.max(x1 - x0, y1 - y0), Math.hypot(m.a, m.b))), k = Math.pow(2, Math.ceil(Math.log2(q) * 2 - 0.02) / 2), key = ad + "|" + Math.round(k * 100); let p = KAD.get(key);
+  if (!p) { p = document.createElement("canvas"); p.width = Math.max(1, Math.ceil((x1 - x0) * k)); p.height = Math.max(1, Math.ceil((y1 - y0) * k)); const g = p.getContext("2d"); g.scale(p.width / (x1 - x0), p.height / (y1 - y0)); g.translate(-x0, -y0); g.lineJoin = g.lineCap = "round"; ciz(g); if (KAD.size > 150) KAD.clear(); KAD.set(key, p); }
+  c.drawImage(p, x0, y0, x1 - x0, y1 - y0);
+}

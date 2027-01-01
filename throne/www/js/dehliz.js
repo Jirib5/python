@@ -9,7 +9,6 @@ import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound, sfx } from "./audio.js";
-import { drawTalker } from "./talker.js";
 import { ates } from "./flat.js";
 import { k01, azHareket, yumusak as yum } from "./canli.js";
 import { dehlizArt, dehlizSon } from "./geceart.js";

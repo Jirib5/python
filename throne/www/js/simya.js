@@ -10,10 +10,9 @@ import { earn } from "./shop.js";
 import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
-import { person } from "./life.js";
-import { ME } from "./sehzadeler.js";
 import { k01, has } from "./canli.js";
-import { masaOyunu, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
+import { kulhanYer, kulhanAtes, boyaKazani, kepce, raf, kulhanArt, kulhanSon } from "./geceoda.js";
+import { masaOyunu, oval, ciz, kutu, dusey, isik } from "./elmasa.js";
 
 const TAU = Math.PI * 2, COK = 8;
 export const BOYA = { mavi: [20, 110, 210], sari: [246, 212, 56], kirmizi: [208, 34, 56], sut: [250, 244, 232], is: [38, 32, 36] };
@@ -56,10 +55,12 @@ const Y = {
     for (const q of O.kir) if (!q.son) { q.y += dt * (O.dik ? 105 : 78); if (q.y > ky - 40) { q.son = 1; q.dus = 1; if (O.L.length < COK && !O.son) { ekle(O, "is"); O.mesaj = [_t("Kazana is düştü"), O.t]; } } } O.kir = O.kir.filter(q => !q.dus && !(q.son && O.t - q.son > 0.4));
     const m = karis(O.L) || [70, 78, 84]; O.renk = O.renk.map((v, i) => v + (m[i] - v) * Math.min(1, dt * 4)); const yak = O.L.length ? k01(1 - (uzak(m, O.hed) - GECE[O.n].pay) / 90) : 0; O.yak = (O.yak || 0) + (yak - (O.yak || 0)) * Math.min(1, dt * 5);
     if (O.dok && !O.son && O.L.length > 1 && !O.dam.length && uzak(m, O.hed) <= GECE[O.n].pay) { O.tut = (O.tut || 0) + dt; if (O.tut > 0.7) O.bit(true); } else O.tut = 0;
-    kulhan(c, W, H, t, O.renk, O.dik); kazan(c, kx, ky, O.renk, t, O.L.length, O); cini(c, ...O.cini, O.hed, O.L.length ? O.renk : null, t, O);
+    kulhanYer(c, kx, ky, O.dik ? 530 : 0); isik(c, kx, ky - 40, 200, O.renk.map(Math.round).join(), 0.3); kulhanAtes(c, kx, ky, t); kepce(c, kx, ky, t); boyaKazani(c, kx, ky, O.renk, t, O.L.length, O.dok2 && O.t - O.dok2 < 0.5 ? Math.sin((O.t - O.dok2) * 14) * 0.14 : 0);
+    { const [X, Y2, s] = O.cini, u = Y2 - s / 2 - 10; for (const d of [-1, 1]) ciz(c, "#2a1a10", 2.4, [[X + d * s * 0.36, u], [X, u - 24]]); oval(c, "#1a1210", X, u - 24, 4.4); oval(c, "#a8a2a0", X - 1, u - 25.2, 1.6); } cini(c, ...O.cini, O.hed, O.L.length ? O.renk : null, t, O);
     // damla noktaları: ne koyduğun görünür
-    for (let i = 0; i < COK; i++) { const x = kx + (i - 3.5) * 17, y = ky + 66; oval(c, "rgba(8,6,14,.7)", x, y, 7); if (O.L[i]) { oval(c, yaz(BOYA[O.L[i]]), x, y, 5.6); oval(c, "rgba(255,255,255,.5)", x - 1.6, y - 2, 1.6); } }
-    if (!O.dik) { for (const y of [156, 242, 328]) { kutu(c, "#3a2418", 456, y, 168, 9, 2); kutu(c, "#6a4428", 456, y, 168, 3, 1); } } else { kutu(c, "#3a2418", -300, 534, 960, 11, 2); kutu(c, "#6a4428", -300, 534, 960, 3, 1); }
+    { const a = kx - 92, y = ky + 62; kutu(c, "rgba(8,4,6,.5)", a + 2, y + 4, 184, 26, 5); kutu(c, dusey(c, ["#b49a86", "#8a7062", "#4e3a36"], y, y + 26), a, y, 184, 25, 5); kutu(c, "rgba(255,236,210,.4)", a + 3, y + 1, 178, 2, 1); }   // ocağın taş eşiği, içinde sekiz oyuk
+    for (let i = 0; i < COK; i++) { const x = kx + (i - 3.5) * 21, y = ky + 75; oval(c, "rgba(255,236,214,.35)", x, y + 1.4, 7.6); oval(c, "#2a1a1c", x, y, 7.4); if (O.L[i]) { oval(c, yaz(BOYA[O.L[i]]), x, y, 5.6); oval(c, "rgba(255,255,255,.5)", x - 1.6, y - 2, 1.6); } }
+    if (!O.dik) for (const y of [156, 242, 328]) raf(c, 456, y, 168);
     const gor = O.n < 2 || O.bos > 0; for (const [x, y, k] of O.sise) sise(c, x, y, k, t, O.sal && O.sal[0] === k ? k01(1 - (O.t - O.sal[1]) / 0.45) : 0, gor && GECE[O.n].t[k]);
     for (const d of O.dam) { const u = k01((O.t - d.t) / 0.55), x = d.x + (kx - d.x) * u, y = d.y + (ky - 24 - d.y) * u - Math.sin(u * Math.PI) * 64; oval(c, yaz(BOYA[d.k]), x, y, 7, 8.5); oval(c, "rgba(255,255,255,.6)", x - 2, y - 3, 2); }
     for (const q of O.kir) { const u = q.son ? (O.t - q.son) / 0.4 : 0; c.globalAlpha = 1 - u; isik(c, q.x, q.y, 26, "255,120,60", 0.5); for (let i = 0; i < 6; i++) oval(c, i % 2 ? "#17131a" : "#2c2630", q.x + (has(i) - 0.5) * (18 + u * 50), q.y + (has(i + 9) - 0.5) * (18 + u * 50), 6); c.globalAlpha = 1; }
@@ -67,18 +68,6 @@ const Y = {
 };
 function ekle(O, k) { if (O.L.length >= COK) return; O.L.push(k); O.sic = O.t; sound(k === "is" ? "wood" : "pour"); titre(10); }
 
-function kulhan(c, W, H, t, r, dik) {   // kemerli taş ocak odası; ışık kazandaki rengin ışığıdır
-  c.fillStyle = dusey(c, ["#171019", "#2a1c22", "#1c1218"], -60, H); c.fillRect(-900, -900, W + 1800, H + 1800); for (let j = -3; j < 20; j++) for (let i = -10; i < 20; i++) { const x = i * 58 + (j & 1 ? 29 : 0), y = j * 30; if (y > H + 60) continue; c.fillStyle = `rgba(${has(i * 3 + j) > 0.5 ? "255,220,190" : "0,0,0"},${0.02 + has(i + j * 7) * 0.05})`; c.beginPath(); c.roundRect(x, y, 55, 27, 4); c.fill(); }
-  const cx = dik ? 180 : 326, cy = dik ? 392 : 262; c.fillStyle = "#0a0609"; c.beginPath(); c.moveTo(cx - 116, cy + 90); c.lineTo(cx - 116, cy - 50); c.quadraticCurveTo(cx - 110, cy - 128, cx, cy - 158); c.quadraticCurveTo(cx + 110, cy - 128, cx + 116, cy - 50); c.lineTo(cx + 116, cy + 90); c.fill(); c.strokeStyle = "#4a3230"; c.lineWidth = 9; c.stroke();
-  isik(c, cx, cy - 30, 210 + 8 * Math.sin(t * 3), r.map(Math.round).join(), 0.42); c.fillStyle = dusey(c, ["#241720", "#100a0e"], cy + 84, H + 40); c.fillRect(-900, cy + 88, W + 1800, H + 900); isik(c, cx, cy + 88, 130, "255,130,50", 0.55);
-  for (let i = 0; i < 9; i++) { const x = cx - 52 + i * 13, h = 16 + 13 * Math.abs(Math.sin(t * 7 + i * 1.9)); cokgen(c, i % 2 ? "#ff8a2a" : "#ffc24a", [[x - 9, cy + 88], [x - 3, cy + 88 - h * 0.6], [x + Math.sin(t * 9 + i) * 3, cy + 88 - h], [x + 5, cy + 88 - h * 0.5], [x + 9, cy + 88]]); } for (const [a, b] of [[-46, 30], [-14, 48], [18, 44]]) { c.save(); c.translate(cx + a + 14, cy + 90); c.rotate(a * 0.004); kutu(c, "#4a2c1a", -b / 1.4, -5, b * 1.5, 10, 5); c.restore(); }
-}
-function kazan(c, x, y, r, t, n, O) {
-  const sil = O.dok2 && O.t - O.dok2 < 0.5 ? Math.sin((O.t - O.dok2) * 14) * 0.14 : 0; c.save(); c.translate(x, y); c.rotate(sil); c.fillStyle = dusey(c, ["#c8743a", "#8a4420", "#4a2210"], -26, 54); c.beginPath(); c.moveTo(-66, -22); c.quadraticCurveTo(-78, 44, -26, 54); c.lineTo(26, 54); c.quadraticCurveTo(78, 44, 66, -22); c.fill(); c.fillStyle = "rgba(255,220,170,.22)"; c.beginPath(); c.ellipse(-42, 12, 9, 26, 0.2, 0, TAU); c.fill();
-  for (const q of [-1, 1]) { c.strokeStyle = "#d8904a"; c.lineWidth = 5; c.beginPath(); c.arc(q * 71, 0, 10, 0, TAU); c.stroke(); } oval(c, "#e09a56", 0, -22, 70, 17); oval(c, "#3a1a0c", 0, -21, 62, 13); oval(c, yaz(koyu(r, 0.8)), 0, -18, 58, 11); oval(c, yaz(r), 0, -19, 52, 8.6); c.strokeStyle = yaz(acik2(r, 0.45), 0.8); c.lineWidth = 2; for (let i = 0; i < 2; i++) { c.beginPath(); c.ellipse(Math.cos(t + i * 3) * 8, -19, 20 + i * 16, 3 + i * 2.4, 0, t * 1.6 + i, t * 1.6 + i + 3.6); c.stroke(); }
-  for (let i = 0; i < 6 + n; i++) { const u = (t * (0.7 + has(i) * 0.6) + has(i + 3)) % 1, bx = (has(i + 11) - 0.5) * 88, b = 2 + 5 * u; oval(c, yaz(acik2(r, 0.3), 1 - u), bx, -20 - u * 7, b, b * 0.8); } c.restore();
-  for (let i = 0; i < 7; i++) { const u = (t * 0.28 + i / 7) % 1; oval(c, yaz(acik2(r, 0.35), 0.2 * (1 - u)), x + Math.sin(t * 0.8 + i * 2) * 26 * u + (has(i) - 0.5) * 50, y - 34 - u * 120, 10 + u * 24); }
-}
 // sekiz köşeli yıldız çini: sol yarı aranan, sağ yarı senin rengin
 function cini(c, x, y, s, hed, r, t, O) {
   c.save(); c.translate(x, y); const h = s / 2, ok = O.ok ? k01((O.t - O.son) * 2) : 0; if (ok) isik(c, 0, 0, s * 1.25, "255,226,150", ok * 0.8); c.globalAlpha = 0.4; kutu(c, "#000", -h - 6, -h + 2, s + 18, s + 14, 8); c.globalAlpha = 1; kutu(c, "#6a4428", -h - 11, -h - 11, s + 22, s + 22, 8); kutu(c, "#c8923a", -h - 5, -h - 5, s + 10, s + 10, 4); kutu(c, "#f6f0e2", -h, -h, s, s, 2);
@@ -87,7 +76,7 @@ function cini(c, x, y, s, hed, r, t, O) {
     for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * TAU / 8 + TAU / 16); c.fillStyle = "#f6f0e2"; c.beginPath(); c.moveTo(0, -h * 0.16); c.quadraticCurveTo(h * 0.17, -h * 0.4, 0, -h * 0.58); c.quadraticCurveTo(-h * 0.17, -h * 0.4, 0, -h * 0.16); c.fill(); c.fillStyle = yaz(koyu(q, 0.8)); c.beginPath(); c.ellipse(0, -h * 0.36, h * 0.045, h * 0.11, 0, 0, TAU); c.fill(); c.restore(); } oval(c, "#1f3f86", 0, 0, h * 0.13); oval(c, yaz(acik2(q, 0.25)), 0, 0, h * 0.08); c.restore(); }
   if (!ok) ciz(c, "rgba(40,24,20,.55)", 1.6, [[0, -h], [3, -h * 0.4], [-3, h * 0.2], [1, h]]);  c.fillStyle = "rgba(255,255,255,.16)"; c.beginPath(); c.moveTo(-h, -h); c.lineTo(-h * 0.2, -h); c.lineTo(-h, h * 0.3); c.fill();
   // yakınlık: çerçevenin altındaki köz sırası
-  for (let i = 0; i < 7; i++) { const yan = O.yak * 7 > i + 0.3; oval(c, yan ? "#ffc24a" : "rgba(10,6,8,.75)", (i - 3) * s * 0.13, h + 24, 5.4); if (yan) isik(c, (i - 3) * s * 0.13, h + 24, 15, "255,170,70", 0.6); } c.restore();
+  if (O.yak >= 0) for (let i = 0; i < 7; i++) { const yan = O.yak * 7 > i + 0.3; oval(c, yan ? "#ffc24a" : "rgba(10,6,8,.75)", (i - 3) * s * 0.13, h + 24, 5.4); if (yan) isik(c, (i - 3) * s * 0.13, h + 24, 15, "255,170,70", 0.6); } c.restore();
 }
 function sise(c, x, y, k, t, sal, gor) {
   const r = BOYA[k]; if (gor) isik(c, x, y - 26, 38, "255,226,150", 0.42 + 0.14 * Math.sin(t * 3)); c.save(); c.translate(x, y); c.rotate(-sal * 0.5); c.globalAlpha = 0.92; c.fillStyle = "rgba(210,226,236,.28)"; c.beginPath(); c.moveTo(-7, -56); c.lineTo(-7, -40); c.quadraticCurveTo(-25, -30, -22, -8); c.quadraticCurveTo(-20, 0, 0, 0); c.quadraticCurveTo(20, 0, 22, -8); c.quadraticCurveTo(25, -30, 7, -40); c.lineTo(7, -56); c.fill();
@@ -96,11 +85,8 @@ function sise(c, x, y, k, t, sal, gor) {
 export const simyaOyna = n => masaOyunu(null, { tur: "simya", esya: n, Y, bas: _t("Şişelere dokun, çinideki rengi bul"), iyi: [_t("Firuze tuttu!"), _t("Mor tuttu!"), _t("Kayıp kırmızı!")][n], kotu: _t("Ateş söndü"), cik: _t("Çık"), sure: GECE[n].sure });
 
 // ---- hikâye
-export function simyaArt(c, w, h, t, o = {}) {
-  const s = Math.max(w / 640, h / 360), n = o.n || 0, r = aranan(n); c.save(); c.translate(w / 2, h); c.scale(s, s); c.translate(-320, -360); kulhan(c, 640, 360, t, r, false); kazan(c, 326, 262, r, t, 3, {});
-  if (o.usta) { person(c, 476, 352, 214, { act: "stand", robe: "#5a4a6a", hat: "sarik", beard: "#d8d4cc", beardLen: 0.9, dir: -1, t, seed: 5, armTo: [0.3, -0.25] }); cini(c, 414, 178, 74, r, r, t, { yak: 0, ok: 1, son: 0, t: 9 }); } else { c.globalAlpha = 0.75 + 0.1 * Math.sin(t); c.fillStyle = "#07050c"; c.beginPath(); c.moveTo(420, 352); c.quadraticCurveTo(424, 200, 470, 150); c.quadraticCurveTo(494, 128, 516, 152); c.quadraticCurveTo(556, 210, 556, 352); c.fill(); c.globalAlpha = 1; for (const q of [472, 488]) oval(c, yaz(acik2(r, 0.5)), q, 176, 2.6); }
-  person(c, 164, 352, 190, { ...ME, act: "stand", t, dir: 1 }); c.restore();
-}
+const MEMI = { full: true, skin: "#c8946a", robe: "#54607a", trim: "#b8893c", inner: "#e6d8bc", sash: "#8a4a2a", hat: "sarik", sarik: "#e8e0cc", cap: "#8a3a2c", age: 64, beard: "#dcd6cc", beardLen: 0.8, plume: null };
+const simyaArt = (c, w, h, t, n = 0) => kulhanArt(c, w, h, t, n, aranan(n)), sonArt = (c, w, h, t) => kulhanSon(c, w, h, t, MEMI, aranan(2), (g, x, y, s) => cini(g, x, y, s, aranan(2), aranan(2), t, { yak: -1, ok: 1, son: 0, t: 9 }));
 async function gir() {
   acik = 1; let r; const k0 = K() || { n: 0, son: -1 }, n = k0.n; try { r = await simyaOyna(n); } finally { acik = 0; } if (!r) return r === false ? _t("Ateş söndü, boya dibe çöktü. Köz canlanınca yine deneyebilirsin.") : null;
   const k = S.w.simya ||= k0; k.n = n + 1; k.son = dayIndex(); addCounter("simya"); growTrait("gozlem", 1.4); growTrait("sabir", 0.8); let s;
@@ -110,7 +96,7 @@ async function gir() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("simya_bitti"); earn(30, _t("Kayıp Kırmızı")); growTrait("gozlem", 1.5); journal(_t("Külhandaki adam, İznik'ten kaçan çinici Memi Usta'ymış. Mercan kırmızısının tarifini yakmış, on yıldır pişmanlıkla geri arıyormuş."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "simya_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Rengi öldüren usta"), text: _t("İznikli çinici Memi Usta, mercan kırmızısının tarifini kıskançlıktan yakmış. On yıldır her gece geri arıyormuş. Bu gece onu sen buldun."), art: (c, w, h, t) => simyaArt(c, w, h, t, { n: 2, usta: 1 }), buttons: [
+  return new Promise(ver => callout({ key: "simya_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Rengi öldüren usta"), text: _t("İznikli çinici Memi Usta, mercan kırmızısının tarifini kıskançlıktan yakmış. On yıldır her gece geri arıyormuş. Bu gece onu sen buldun."), art: sonArt, buttons: [
     { text: _t("Tarifi bütün ustalara ver"), main: true, fn: () => { growTrait("siyasi", 2.5); ver(_t("Memi Usta tarifi yüksek sesle, üç kez okudu. \"Artık yakamam,\" dedi. \"Çok kişi biliyor.\"")); } },
     { text: _t("İlk çiniyi annene yaptır"), fn: () => { growTrait("sosyal", 2.5); ver(_t("Çininin ortasına tek bir lale koydu. Annen onu pencereye astı; güneş vurunca oda kızardı.")); } },
     { text: _t("Yırtık sayfayı kim aldı?"), fn: () => { growTrait("gozlem", 2.5); ver(_t("\"Yüzüklü bir adam,\" dedi. \"Rengi sormadı. Kırmızının neyi gizlediğini sordu.\"")); } },
@@ -122,5 +108,5 @@ sceneExtras.push((sc, yer) => yer !== "avlu" || !simyaVar() ? null : { sir: ["si
 let soylendi = -1;
 cagriDinle(() => {   // gece bir kez haber verir
   if (!simyaVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
-  callout({ key: "simya", kind: "call", kicker: _t("Dış avlu"), title: [_t("Eski külhanın bacasından firuze duman çıkıyor"), _t("Duman bu gece mor"), _t("Duman kızardı. İçeride biri var")][n], art: (c, w, h, t) => simyaArt(c, w, h, t, { n }), buttons: [{ text: _t("Külhana in"), main: true, fn: () => { R.simya = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
+  callout({ key: "simya", kind: "call", kicker: _t("Dış avlu"), title: [_t("Eski külhanın bacasından firuze duman çıkıyor"), _t("Duman bu gece mor"), _t("Duman kızardı. İçeride biri var")][n], art: (c, w, h, t) => simyaArt(c, w, h, t, n), buttons: [{ text: _t("Külhana in"), main: true, fn: () => { R.simya = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

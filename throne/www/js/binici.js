@@ -73,7 +73,7 @@ export function biniciCiz(c, s, r, o = {}) {
   // belde kılıç: kını bacağın gerisinden aşağı iner
   if (r.kilic || r.head === "sipahi") { c.strokeStyle = S("#2a1a14"); c.lineWidth = s * 0.024; c.beginPath(); M(0.03, -0.07); Q(-0.1, 0.06, -0.24, 0.18); c.stroke(); c.strokeStyle = S("#d8b050"); c.beginPath(); M(-0.215, 0.16); L(-0.24, 0.18); c.stroke(); c.lineWidth = s * 0.013; c.beginPath(); M(0.055, -0.135); Q(0.085, -0.12, 0.034, -0.072); M(0.004, -0.076); L(0.056, -0.05); c.stroke(); }
   // yakın kol: omuzdan dirseğe, dirsekten dizgine; gövdeyle tek parça
-  const uz = r.uzat == null ? -1 : Math.max(0, Math.min(1, r.uzat)), [ex, ey] = uz < 0 ? EL : [0.075 + 0.215 * uz, -0.235 - 0.045 * uz], om = [-0.002 * s, -0.302 * s], fill = kumasi;
+  const uz = r.uzat == null ? -1 : Math.max(0, Math.min(1, r.uzat)), [ex, ey] = r.savur != null ? [0.1 + 0.2 * r.savur, -0.58 + 0.36 * r.savur] : uz < 0 ? EL : [0.075 + 0.215 * uz, -0.235 - 0.045 * uz], om = [-0.002 * s, -0.302 * s], fill = kumasi;
   if (r.toz) for (const p of [arka, uy, govde]) { c.save(); p(); c.clip(); const g = c.createLinearGradient(0, -s * 0.32, 0, s * 0.2); g.addColorStop(0, "rgba(208,184,142,.12)"); g.addColorStop(0.5, "rgba(208,184,142,.26)"); g.addColorStop(1, "rgba(208,184,142,.66)"); c.fillStyle = g; c.fillRect(-s * 0.4, -s * 0.38, s * 0.7, s * 0.64); if (iri) { c.fillStyle = "rgba(222,200,160,.5)"; for (let i = 0; i < 26; i++) { const u = Math.sin(i * 12.9) * 43758.5, v = Math.sin(i * 78.2) * 12345.6; c.fillRect((-0.24 + (u - Math.floor(u)) * 0.48) * s, (-0.32 + (v - Math.floor(v)) * 0.52) * s, s * 0.009, s * 0.006); } } c.restore(); }
   const kolu = () => kol(c, [...om, ...dirsek(...om, ex * s - s * 0.01, ey * s, LU, LF, 0)], [s * 0.044, s * 0.034, s * 0.029], { fill, line: cizgi, lw, trim: s > 40 ? trim : null, fuse: govde, shade: s > 40, yen: r.yaka === "kol" && r.yen ? S(r.yen) : null, des: r.des && r.des !== "yok" && s >= 110 ? r.des : null, desR: r.trim, hand: { skin, len: s * 0.09, pose: "fist", side: 1, simple: !iri } });
   // mızrak: dik, elin içinden geçer; ucunda flama
@@ -81,6 +81,7 @@ export function biniciCiz(c, s, r, o = {}) {
   if (r.mektup || uz > 0.08) {   // üçe katlanmış, uzun kâğıt: ortasında ipek bağı ve mührü; bir ucu avucun içinde
     const q = uz < 0 ? 1 : Math.min(1, (uz - 0.08) * 4); c.save(); c.translate((ex + 0.012) * s, (ey - 0.012) * s); c.rotate((uz < 0 ? -0.62 : -0.3) + Math.sin(ph) * 0.03); c.lineWidth = Math.max(0.8, s * 0.005); const u = s * 0.15 * q, h = s * 0.062; c.fillStyle = S("#d9c79c"); c.fillRect(-s * 0.02, -h * 0.5 + h * 0.2, u, h); c.fillStyle = S("#f6ecd2", 1.02); c.strokeStyle = "#8a7244"; c.fillRect(-s * 0.02, -h * 0.5, u, h); c.strokeRect(-s * 0.02, -h * 0.5, u, h);
     c.beginPath(); c.moveTo(-s * 0.02, -h * 0.17); c.lineTo(u - s * 0.02, -h * 0.17); c.stroke(); if (q > 0.8) { c.strokeStyle = "#a8242e"; c.lineWidth = Math.max(0.9, s * 0.008); c.beginPath(); c.moveTo(s * 0.062, -h * 0.5); c.lineTo(s * 0.062, h * 0.5); c.stroke(); E(c, "#b0222e", s * 0.062, 0, s * 0.015, s * 0.015); } c.restore(); }
+  if (r.elde) { c.save(); c.translate(ex * s, ey * s); r.elde(c, s); c.restore(); }   // savur 0…1: kol havadan öne iner · elde(c, s): elin tuttuğu
   kolu();
   // boyun, baş, başlık: ayaktaki insanlarla aynı ölçüde
   const hx = 0.044 * s, hy = -0.452 * s, hr = s * 0.071, hat = r.hat || (r.head === "sipahi" ? "migfer" : r.head === "bork" ? "bork" : "sarik"), bo = { cap: r.hatColor, en: r.yuz ? r.yuz.g : 1, ry: hr * 1.13, plume: r.plume, t };
@@ -95,6 +96,7 @@ export function biniciCiz(c, s, r, o = {}) {
   else if (hat === "kalpak" || hat === "dolama" || hat === "keceli") halkBaslik(c, hat, hx, hy, hr, { hatColor: r.hatColor });
   else if (hat !== "sarik" && hat !== "kavuk" && baslikCiz(c, hat, hx, hy, hr, bo)) { /* külah, takke, miğfer, frenk… */ }
   else { const K = RANK[r.rank] || { w: 1, h: 0.95 }; drawSarik(c, hx, hy, hr, { cap: r.hatColor || K.cap || "#a8452f", w: K.w, h: K.h, en: bo.en, ...(r.sr || null), plume: r.plume ? "#fbf7ee" : K.plume, t, ry: hr * 1.13 }); }
+  if (r.basta) { c.save(); c.translate(hx, hy); r.basta(c, hr); c.restore(); }   // başın üstüne çizilen (kukuleta, maske)
   c.restore();
 }
 

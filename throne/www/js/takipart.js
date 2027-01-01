@@ -292,7 +292,7 @@ export function cagriArt(c, w, h, t) {
 }
 
 // "Hüseyin Usta!": boş hanın içi; ocak yanıyor, usta çuvaldan pide dağıtıyor, sen ve Ferhad Ağa kapıdasınız
-const pideCiz = (c, x, y, a, q = 0) => { oval(c, "#9a5c24", x, y, a, a * 0.42, q); oval(c, "#dda656", x, y - a * 0.09, a * 0.92, a * 0.34, q); c.save(); c.translate(x, y - a * 0.09); c.rotate(q); c.strokeStyle = "rgba(130,76,28,.75)"; c.lineWidth = a * 0.07; c.beginPath(); for (const d of [-0.5, -0.16, 0.18, 0.52]) { c.moveTo((d - 0.1) * a, -a * 0.24); c.lineTo((d + 0.12) * a, a * 0.24); } c.stroke(); c.restore(); };
+export const pideCiz = (c, x, y, a, q = 0) => { oval(c, "#9a5c24", x, y, a, a * 0.42, q); oval(c, "#dda656", x, y - a * 0.09, a * 0.92, a * 0.34, q); c.save(); c.translate(x, y - a * 0.09); c.rotate(q); c.strokeStyle = "rgba(130,76,28,.75)"; c.lineWidth = a * 0.07; c.beginPath(); for (const d of [-0.5, -0.16, 0.18, 0.52]) { c.moveTo((d - 0.1) * a, -a * 0.24); c.lineTo((d + 0.12) * a, a * 0.24); } c.stroke(); c.restore(); };
 function hanIci(g) {
   const T = "#bba888"; tasDuvar(g, -2, -4, 644, 220, T, 12, 5, { derz: 0.3 });
   for (const [x, y, a, b, k] of [[196, 64, 74, 46, 3], [420, 38, 60, 34, 7], [610, 96, 52, 62, 5]]) { g.save(); g.beginPath(); for (let i = 0; i <= 16; i++) { const u = i / 16 * TAU, e = 0.8 + 0.3 * rs(k * 7 + i % 16); i ? g.lineTo(x + Math.cos(u) * a * e, y + Math.sin(u) * b * e) : g.moveTo(x + Math.cos(u) * a * e, y + Math.sin(u) * b * e); } g.closePath(); g.save(); g.clip(); M.siva(g, x - a * 1.2, y - b * 1.2, a * 2.4, b * 2.4, "#d8c8a6", 3, k); g.restore(); g.strokeStyle = "rgba(70,46,26,.45)"; g.lineWidth = 1.6; g.stroke(); g.restore(); }   // yer yer kalmış sıva

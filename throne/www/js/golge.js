@@ -12,8 +12,7 @@ import { esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { person, ME } from "./life.js";
 import { drawTalker } from "./talker.js";
-import { simgeSvg } from "./simge.js";
-import { k01, azHareket, yumusak as yum, cik, has as rnd } from "./canli.js";
+import { k01, azHareket, yumusak as yum, has as rnd } from "./canli.js";
 import { golgeKapi, muhurArt } from "./geceart.js";
 
 const TAU = Math.PI * 2, H = 200, YER = 178, lerp = (a, b, k) => a + (b - a) * k;
