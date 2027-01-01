@@ -12,6 +12,7 @@ import { sound, sfx } from "./audio.js";
 import { drawTalker } from "./talker.js";
 import { clamp } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
+import { aynaArt, aynaSon } from "./geceart.js";
 
 const TAU = Math.PI * 2, lerp = (a, b, k) => a + (b - a) * k;
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -135,8 +136,7 @@ function sonu(k) {
 }
 const YUNUS = { full: true, skin: "#c98e68", robe: "#5a4634", trim: "#8a6a3a", inner: "#b8a888", hat: "takke", cap: "#4a3a30", age: 12, hair: "#1e1410" };
 function hamamArt(c, w, h) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0c1c24"); g.addColorStop(1, "#2c4a52"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (const x of [0.12, 0.5, 0.88]) { kemer(c, x * w, h * 0.06, h * 1.1, h * 0.3); c.fillStyle = "#5f7a80"; c.fill(); kemer(c, x * w, h * 0.13, h * 1.1, h * 0.24); c.fillStyle = "#081218"; c.fill(); } }
-function sonArt(c, w, h, t) { hamamArt(c, w, h); isik(c, w * 0.7, h * 0.5, h * 0.9, 0.5, "255,150,70"); drawTalker(c, w * 0.7, h * 1.08, h, "sen", { look: YUNUS, expr: "endiseli", exprT: 9, t, seed: 5, talk: 0, dir: -1 }); drawTalker(c, w * 0.26, h * 1.08, h, "sen", { expr: "saskin", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); c.save(); c.beginPath(); c.rect(w * 0.4, h * 0.5, w * 0.2, h * 0.5); c.clip(); c.translate(w * 0.485, h * 1.32); c.rotate(0.2); maskeli(c, 0, 0, h * 0.7, 0, 0); c.restore(); }
-function cagriArt(c, w, h, t) { hamamArt(c, w, h); const u = 0.5 + 0.5 * Math.sin(t * 0.8); c.globalAlpha = 0.4 + 0.6 * u; maskeli(c, w * 0.5, h * 0.98, h * 0.8, t, u); c.globalAlpha = 1; c.fillStyle = `rgba(170,192,200,${0.42 - 0.2 * u})`; c.fillRect(0, 0, w, h); elIzi(c, w * 0.76, h * 0.46, h * 0.42, 0.9); for (let i = 0; i < 5; i++) isik(c, w * (0.1 + 0.2 * i) + Math.sin(t * 0.5 + i) * 14, h * 0.86, h * 0.5, 0.3, "214,234,238"); }
+const cagriArt = (c, w, h, t) => aynaArt(c, w, h, t, maskeli, elIzi, K() ? Math.min(2, K().n) : 0), sonArt = (c, w, h, t) => aynaSon(c, w, h, t, YUNUS);
 async function oyna(sc) { const s = await kat(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Buğulu ayna"), minutes: 25, kind: "zihinsel", mental: 2, physical: 0, traits: {} }); sc.after(s, r); }
 sceneExtras.push((sc, yer) => { if (yer === "hamam" && R.ayna) { R.ayna = 0; if (aynaVar()) sahneBos(sc, () => !aynaOn() && oyna(sc)); } return null; });
 sceneExtras.push((sc, yer) => yer !== "hamam" || !aynaVar() ? null : { text: "★ " + (K() && K().n ? _t("Buğulu aynaya yine bak") : _t("Buğulanan aynayı sil")), fn: () => oyna(sc) });

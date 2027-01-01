@@ -14,6 +14,7 @@ import { person, ME } from "./life.js";
 import { drawTalker } from "./talker.js";
 import { simgeSvg } from "./simge.js";
 import { k01, azHareket, yumusak as yum, cik, has as rnd } from "./canli.js";
+import { golgeKapi, muhurArt } from "./geceart.js";
 
 const TAU = Math.PI * 2, H = 200, YER = 178, lerp = (a, b, k) => a + (b - a) * k;
 // kişi: [ad, iş, bakış, solak mı, aksak mı, uzun mu, is kokar mı]
@@ -283,20 +284,18 @@ export async function golgeGece() {
 }
 function yakala(g, r) {
   const z = ZANLI[g.kim]; g.bitti = g.son; addCounter("golge_bitti"); growTrait("gozlem", 3); growTrait("cesaret", 3); journal(_t`Gölgenin maskesini düşürdün: ${z.ad}. Süleyman'ın kayıp mührünü arıyormuş.`, "dogrulanmis", ["sir", "gece"]);
-  return new Promise(ver => callout({ key: "golge_son", kind: "gold", kicker: _t("Gölge yakalandı"), title: z.ad + ", " + z.is(), text: _t("Duvarda dedenin kayıp mührünü buldun. Ne yapacaksın?"), art: muhurCiz, buttons: [
+  return new Promise(ver => callout({ key: "golge_son", kind: "gold", kicker: _t("Gölge yakalandı"), title: z.ad + ", " + z.is(), text: _t("Duvarda dedenin kayıp mührünü buldun. Ne yapacaksın?"), art: muhurArt, buttons: [
     { text: fatherAway() ? _t("Annene ver") : _t("Babana ver"), main: true, fn: () => { const k = fatherAway() ? "anne" : "baba"; changeRel(k, "guven", 10); changeRel(k, "saygi", 6); ver(_t("Mühür avucunda soğuktu. Uzattığında bir an kimse konuşmadı.\n\nArtık sana başka türlü bakıyorlar.")); } },
     { text: _t("Kendine sakla"), fn: () => { growTrait("siyasi", 4); addCounter("muhur"); ver(_t("Mührü kaftanının içine diktin.\n\nBir gün lazım olacak.")); } },
     { text: _t("Bekçilere ödül yap"), fn: () => { growTrait("sosyal", 4); earn(200, _t("Gölgenin kesesi")); ver(_t("Gölgenin kesesini bekçilerle paylaştın.\n\nGeceleri artık senin adını söylüyorlar.")); } },
   ] }));
 }
-function muhurCiz(c, w, h, t) { kut(c, grd(c, 0, h, "#1c1630", "#0a0612"), 0, 0, w, h); const x = w / 2, y = h / 2, g = c.createRadialGradient(x, y, 0, x, y, 190); g.addColorStop(0, "rgba(255,206,110,.6)"); g.addColorStop(1, "rgba(255,160,50,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * 0.2; yol(c, "rgba(255,220,140,.1)", [[x, y], [x + Math.cos(a) * 340, y + Math.sin(a) * 340], [x + Math.cos(a + 0.12) * 340, y + Math.sin(a + 0.12) * 340]]); } c.lineWidth = 17; c.strokeStyle = "#a8782a"; c.beginPath(); c.ellipse(x, y + 52, 52, 54, 0, 0, TAU); c.stroke(); c.lineWidth = 8; c.strokeStyle = "#f2d27a"; c.beginPath(); c.ellipse(x - 2, y + 50, 52, 54, 0, 2.4, 5); c.stroke(); oval(c, "#8a5f1e", x, y - 14, 58, 42); oval(c, "#2f7a5a", x, y - 17, 48, 33); oval(c, "rgba(190,255,220,.35)", x - 16, y - 28, 17, 8, -0.4); cizgi(c, "#f2e2a8", 3, [[x - 26, y - 4], [x - 26, y - 30], [x - 12, y - 6], [x - 4, y - 32], [x + 6, y - 6], [x + 16, y - 28], [x + 27, y - 4]]); cizgi(c, "#f2e2a8", 3, [[x - 32, y - 4], [x + 33, y - 4]]); }
 // Yatağa giderken: tıkırtı. → true: gece oynandı ya da uyumayı seçti; false: gölge yok
 export function golgeYatak() {
   if (!golgeVar() || calloutOpen()) return Promise.resolve(); const g = G(), n = g && !g.bitti ? Math.min(4, g.n) : 0;
-  return new Promise(ver => callout({ key: "golge", kind: "call", kicker: _t("Gece"), title: n === 4 ? _t("Kulede ışık var") : _t("Kapının dışında biri var"), art: kapiCiz, sound: false, buttons: [
+  return new Promise(ver => callout({ key: "golge", kind: "call", kicker: _t("Gece"), title: n === 4 ? _t("Kulede ışık var") : _t("Kapının dışında biri var"), art: (c, w, h, t) => golgeKapi(c, w, h, t, golgeCiz), sound: false, buttons: [
     { text: _t("Mumunu al, çık"), main: true, fn: async () => { const s = await golgeGece(); if (s) { hooks.toast(s.replace(/\n+/g, " "), 6500, "note"); } ver(); } }, { text: _t("Uyu"), fn: () => ver() }] }));
 }
-function kapiCiz(c, w, h, t) { kut(c, grd(c, 0, h, "#1a1630", "#07050e"), 0, 0, w, h); kut(c, "#2c2444", 0, h - 46, w, 46); kut(c, "#3a2418", w / 2 - 74, 26, 148, h - 60); kut(c, "#1c0e08", w / 2 - 64, 36, 128, h - 70); const k = 0.35 + 0.25 * Math.sin(t * 0.8); kut(c, "#0a0610", w / 2 - 64, 36, 128 * k, h - 70); c.save(); c.beginPath(); c.rect(w / 2 - 64, 36, 128 * k, h - 70); c.clip(); golgeCiz(c, w / 2 - 30, h - 26, 236, { t, hancer: 0 }); c.restore(); for (let i = 0; i < 3; i++) kut(c, "rgba(120,80,50,.4)", w / 2 - 64 + 128 * k + 6, 50 + i * 66, Math.max(0, 128 * (1 - k) - 12), 50); const g = c.createRadialGradient(120, h - 70, 4, 120, h - 70, 170); g.addColorStop(0, "rgba(255,180,80,.55)"); g.addColorStop(1, "rgba(255,140,40,0)"); c.fillStyle = g; c.fillRect(0, 0, 320, h); kut(c, "#efe2c0", 113, h - 72, 14, 40); oval(c, "#ff9a30", 120, h - 84, 6, 13 + Math.sin(t * 12) * 2); oval(c, "#fff0b0", 120, h - 80, 3, 7); }
 sceneExtras.push((sc, yer) => {
   if (yer !== "oda" || !golgeVar()) return null; const g = G(), n = g && !g.bitti ? Math.min(4, g.n) : 0;
   return { text: "★ " + (n === 4 ? _t("Kuleye çık, gölgeyle yüzleş") : _t("Karanlıkta biri var: peşine düş")), fn: async () => { const s = await golgeGece(); if (!s) return sc.menu(); const r = await sc.run({ title: _t("Gece"), minutes: 30, kind: "sakin", mental: 0, physical: 0, traits: {} }); sc.after(s, r); } };

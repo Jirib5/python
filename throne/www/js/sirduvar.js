@@ -17,6 +17,8 @@ import { kuklaCiz, kuklaPoz } from "./kukla.js";
 import { kalip } from "./buz.js";
 import { tuncAyna } from "./isikyolu.js";
 import { baykus } from "./gozcu.js";
+import { acikKapi, kuzgunMektup, sirSon } from "./geceart.js";
+import { kisi } from "./hareket.js";
 import { zirhCiz } from "./zirh.js";
 import { esc } from "./util.js";
 import { k01, azHareket, has } from "./canli.js";
@@ -218,17 +220,7 @@ function sonu(k) {
     { text: _t("Listeyi yak, onu affet"), fn: () => { growTrait("sosyal", 3); growTrait("sabir", 4); changeRel("hoca", "saygi", 8); ver(_t("Altı isim birden kül oldu. Mühürdar dizinin dibinde ağladı.\n\nBir can borcu, bir ordudan sadıktır.")); } },
   ] }));
 }
-function sonArt(c, w, h, t) {
-  c.fillStyle = "#120a10"; c.fillRect(0, 0, w, h); for (let j = 0; j < 7; j++) for (let i = -1; i < 11; i++) { c.fillStyle = `rgba(170,130,110,${0.05 + has(i * 7 + j * 3) * 0.09})`; c.fillRect((i + (j % 2) * 0.5) * w * 0.11 + 1, j * h * 0.145 + 1, w * 0.11 - 2, h * 0.145 - 2); }
-  isik(c, w * 0.5, h * 0.75, h, 0.55); const M = [w * 0.5, h * 0.42]; for (const [x, y] of [[0.05, 0.1], [0.24, 0.05], [0.95, 0.12], [0.78, 0.04], [0.5, -0.05]]) cizgi(c, "#c0343a", 2.4, [[x * w, y * h], M]);
-  drawTalker(c, w * 0.2, h * 1.12, h * 0.98, "sen", { look: playerLook(), expr: "gururlu", exprT: 9, t, seed: 2, talk: 0, dir: 1 }); drawTalker(c, w * 0.8, h * 1.2, h * 0.94, "muhurdar", { look: EXTRA_LOOKS.muhurdar, expr: "endiseli", exprT: 9, t, seed: 5, talk: 0.6, dir: -1 });
-  const r = h * 0.13, X = M[0], Y = M[1]; isik(c, X, Y, r * 3.4, 0.6, "150,190,255"); c.lineWidth = r * 0.3; c.strokeStyle = "#e0b050"; c.beginPath(); c.arc(X, Y + r * 0.6, r * 0.7, 0, TAU); c.stroke(); oval(c, "#a8782a", X, Y - r * 0.4, r * 0.72, r * 0.58); oval(c, "#05040a", X, Y - r * 0.42, r * 0.58, r * 0.46); oval(c, "#fff", X - r * 0.2, Y - r * 0.56, r * (0.1 + 0.05 * Math.sin(t * 3)));
-}
-function gelisArt(c, w, h, t) {   // yatak odası, sönmekte olan mum, duvarda uzayan gölge
-  c.fillStyle = "#140c14"; c.fillRect(0, 0, w, h); const f = 0.7 + 0.3 * Math.sin(t * 9) * Math.sin(t * 5.3); isik(c, w * 0.24, h * 0.66, h * 1.1, 0.6 * f); c.save(); c.globalAlpha = 0.8; const X = w * 0.68, u = 1 + 0.05 * Math.sin(t * 1.3); c.fillStyle = "#050306"; c.beginPath(); c.ellipse(X, h * 0.3, h * 0.13 * u, h * 0.17 * u, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(X - h * 0.36, h); c.quadraticCurveTo(X - h * 0.32, h * 0.42, X, h * 0.4); c.quadraticCurveTo(X + h * 0.32, h * 0.42, X + h * 0.4, h); c.fill(); c.restore();
-  const r = h * 0.05; isik(c, X - h * 0.28, h * 0.72, r * 5, 0.6 + 0.3 * Math.sin(t * 2.4), "150,190,255"); c.lineWidth = 3; c.strokeStyle = "#e0b050"; c.beginPath(); c.arc(X - h * 0.28, h * 0.74, r, 0, TAU); c.stroke(); oval(c, "#fff", X - h * 0.28, h * 0.68, 3);
-  c.fillStyle = "#efe0bc"; c.fillRect(w * 0.24 - 8, h * 0.68, 16, h * 0.22); oval(c, "#a8782a", w * 0.24, h * 0.9, 32, 8); oval(c, "#ffd27a", w * 0.24 + Math.sin(t * 21) * 3, h * 0.62, 6, 14 * f);
-}
+const sonArt = (c, w, h, t) => sirSon(c, w, h, t, EXTRA_LOOKS.muhurdar), gelisArt = (c, w, h, t) => acikKapi(c, w, h, t, kisi(EXTRA_LOOKS.muhurdar)), kuzgunArt = kuzgunMektup;
 async function bak(sc) { const r = await duvarAc("duvar"); if (!r || !r.bag) return sc.menu(); const o = await sc.run({ title: _t("Sır duvarı"), minutes: 10, kind: "zihinsel", mental: 1, physical: 0, traits: {} }); sc.after(tamam() ? _t("Bütün ipler tek adama vardı: Mühürdar.\n\nBu gece uyuma. Kılıcını yastığının altına koy.") : _t("Perdeyi çektin. İpler karanlıkta da gerili duruyor."), o); }
 sceneExtras.push((sc, yer) => { if (yer === "oda" && R.duvar) { R.duvar = 0; if (baskinVar()) sahneBos(sc, () => !duvarOn() && hesap(sc)); } return null; });
 sceneExtras.push((sc, yer) => { if (yer !== "oda" || !duvarVar()) return null; if (baskinVar()) return { text: "★ " + _t("Kılıcını al, Mühürdar'ı bekle"), fn: () => hesap(sc) }; const b = bagli(); return { text: (olur().some(i => !b.includes(i)) ? "★ " : "") + _t("Perdenin ardındaki sır duvarına bak"), fn: () => bak(sc) }; });
@@ -240,12 +232,6 @@ minuteListeners.push(m => {
   const k = K(); if (m < 500 || m > 1080 || !k || !counter("siyah_yuzuk") || S.w.taht || dayIndex() < (k.kuz || k.bitti) + 5 || S.p.state !== "uyanik" || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; k.kuz = dayIndex(); const n = k.kn || 0, [s, f] = KUZGUN[n % KUZGUN.length]; k.kn = n + 1; f(); save();
   callout({ key: "kuzgun", kind: "gold", kicker: _t("Siyah yüzük"), title: _t("Kuzgun bir mektup getirdi"), text: s(), art: kuzgunArt });
 });
-function kuzgunArt(c, w, h, t) {   // pencere pervazında kuzgun, gagasında mektup
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#4a5a86"); g.addColorStop(1, "#d8a888"); c.fillStyle = g; c.fillRect(0, 0, w, h); isik(c, w * 0.72, h * 0.62, h * 0.7, 0.7, "255,214,150"); for (let i = 0; i < 9; i++) { const x = w * (i / 8), y = h * (0.62 + has(i) * 0.14); c.fillStyle = "#4a3a56"; c.fillRect(x - w * 0.07, y, w * 0.14, h); if (i % 3 === 1) { c.fillRect(x - 4, y - h * 0.3, 8, h * 0.3); yol(c, "#4a3a56", [[x - 7, y - h * 0.3], [x, y - h * 0.44], [x + 7, y - h * 0.3]]); } }
-  c.fillStyle = "#2a1a1c"; c.fillRect(0, h * 0.86, w, h * 0.14); c.fillRect(0, 0, w * 0.06, h); c.fillRect(w * 0.94, 0, w * 0.06, h); c.fillStyle = "#5a3a2e"; c.fillRect(0, h * 0.84, w, h * 0.03);
-  const s = h * 0.36, b = Math.max(0, Math.sin(t * 2.2)) * 0.12; c.save(); c.translate(w * 0.46, h * 0.52); c.scale(s, s); for (const x of [-0.12, 0.12]) cizgi(c, "#14121a", 0.06, [[x, 0.5], [x + 0.03, 0.92]]); yol(c, "#0c0e18", [[-0.5, 0.2], [-1.16, 0.7], [-0.96, 0.78], [-0.3, 0.5]]); c.fillStyle = "#141828"; c.beginPath(); c.moveTo(-0.66, 0.36); c.bezierCurveTo(-0.5, -0.34, 0.1, -0.5, 0.42, -0.42); c.bezierCurveTo(0.62, 0.1, 0.3, 0.7, -0.12, 0.64); c.bezierCurveTo(-0.4, 0.62, -0.58, 0.5, -0.66, 0.36); c.fill(); c.fillStyle = "#222a44"; c.beginPath(); c.moveTo(-0.84, 0.5); c.bezierCurveTo(-0.5, -0.2, 0, -0.26, 0.22, -0.1); c.bezierCurveTo(0.12, 0.34, -0.3, 0.5, -0.84, 0.5); c.fill(); for (let i = 0; i < 4; i++) cizgi(c, "#3a4670", 0.025, [[-0.62 + i * 0.16, 0.42 - i * 0.03], [-0.1 + i * 0.08, 0.02]]);
-  c.save(); c.translate(0.4, -0.5); c.rotate(b); oval(c, "#141828", 0, 0, 0.32, 0.28); yol(c, "#2e2c34", [[0.2, -0.13], [0.74, 0.04], [0.22, 0.13]]); yol(c, "#4c4a54", [[0.2, -0.13], [0.74, 0.04], [0.26, 0]]); oval(c, "#ffd76a", 0.1, -0.06, 0.055); oval(c, "#0a0810", 0.115, -0.06, 0.03); yol(c, "#f0e2c0", [[0.42, 0], [0.98, 0.1], [0.92, 0.46], [0.36, 0.36]]); cizgi(c, "#b89c68", 0.025, [[0.42, 0], [0.66, 0.24], [0.98, 0.1]]); oval(c, "#b0281e", 0.65, 0.25, 0.07); c.restore(); c.restore();
-}
 let soylendi = -1;
 cagriDinle(m => {
   if (m < 1240 || m > 1390 || !baskinVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex();

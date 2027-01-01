@@ -9,9 +9,12 @@ import { sceneExtras } from "./scenes.js";
 import { callout, calloutOpen, sahneBos } from "./callout.js";
 import { sound } from "./audio.js";
 import { titre } from "./titresim.js";
-import { person } from "./life.js";
+import * as MM from "./mimari.js";
+import { dongu } from "./katman.js";
+import { drawTalker } from "./talker.js";
+import { arkaYer, GENISAVLU, golgeAdam, iskemle, hayaletArt, hayaletSon } from "./geceart.js";
 import { k01, has, yumusak, azHareket } from "./canli.js";
-import { masaOyunu, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
+import { masaOyunu, oval, ciz, kutu, dusey, isik } from "./elmasa.js";
 import { PIECE, legal, apply, inCheck } from "./satranc.js";
 
 // konum 64 harf (büyük harf senin), c: ilk hamle [nereden, nereye]
@@ -41,7 +44,7 @@ function resim(h) { if (RES[h]) return RES[h]; const w = h === h.toUpperCase(), 
 
 const Y = {
   kur(O) {
-    const dik = O.b[1] > O.b[0]; O.dik = dik; O.C = dik ? 39 : 34; O.ox = dik ? 24 : 96; O.oy = dik ? 262 : 62; O.kar = dik ? [180, 226, 200] : [506, 344, 236];
+    const dik = O.b[1] > O.b[0]; O.dik = dik; O.C = dik ? 39 : 34; O.ox = dik ? 24 : 96; O.oy = dik ? 262 : 62; O.kar = dik ? [188, 268, 190] : [520, 350, 262];
     if (O.B) return; O.G = O.esya; O.el = 0; O.kor = O.kor0 = 0; O.mum = 1; O.son1 = 0; Y.yeni(O, 0);
   },
   yeni(O, i) { O.sira = i; O.B = tahta(O.G.b[i]); O.ad = 0; O.sec = -1; O.yol = []; O.anim = null; O.bek = 0; O.dus = 0; O.alk = O.t; },
@@ -72,11 +75,9 @@ const Y = {
   },
   ciz(c, O, t) {
     const dt = Math.min(0.05, t - (O.son0 ?? t)); O.son0 = t; if (O.dok && !O.son) Y.adim(O, dt); const { C, ox, oy } = O, [W, H] = O.b, T = C * 8, az = azHareket();
-    avlu(c, W, H, t, O.dik);
+    arkaYer(c, "avlu", 1300, O.dik ? [900, 470, 420] : [840, 560, 760], GENISAVLU); MM.kut(c, "rgba(10,12,34,.34)", -900, -900, W + 1800, H + 1800);
     karalti(c, ...O.kar, t, O.kor, O.son && O.ok ? k01((t - O.son) * 1.4) : 0, O.ofke ? k01(1 - (t - O.ofke) / 0.8) : 0);
-    // taş masa ve tahta
-    c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(ox + T / 2, oy + T + 26, T * 0.72, 18, 0, 0, 7); c.fill(); kutu(c, "#5a6072", ox - 24, oy - 20, T + 48, T + 44, 14); kutu(c, "#7d8496", ox - 24, oy - 20, T + 48, T + 34, 14); kutu(c, "#3a2114", ox - 10, oy - 10, T + 20, T + 20, 6); kutu(c, "#6d4424", ox - 7, oy - 7, T + 14, T + 14, 4);
-    for (let i = 0; i < 64; i++) { const a = (i + (i >> 3)) & 1; c.fillStyle = a ? "#8a5a34" : "#dcc296"; c.fillRect(ox + (i & 7) * C, oy + (i >> 3) * C, C, C); if (has(i) > 0.6) { c.fillStyle = "rgba(60,30,10,.08)"; c.fillRect(ox + (i & 7) * C, oy + (i >> 3) * C + C * has(i + 3), C, 2); } }
+    dongu(c, "satranctahta|" + C, 1, 0, ox, oy, [40, 40, T + 40, T + 60], g => tahtaCiz(g, C, T));   // taş masa ve tahta
     const boya = (i, r) => { c.fillStyle = r; c.fillRect(ox + (i & 7) * C, oy + (i >> 3) * C, C, C); };
     if (O.iz) for (const i of O.iz) boya(i, "rgba(120,160,255,.3)"); if (O.sec >= 0) boya(O.sec, "rgba(255,214,90,.55)");
     // ipucu: önce taş, sonra kare
@@ -92,19 +93,17 @@ const Y = {
     if (O.G.n === 2 || O.G.b.length > 1) { const x = O.dik ? W / 2 : 506, y = O.dik ? 231 : 86, n = O.G.n === 2 ? 2 - O.ad : 1; c.font = '600 17px "Cormorant Garamond", Georgia, serif'; c.textAlign = "center"; c.fillStyle = "#dfe8ff"; c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = 4; const s = n === 2 ? _t("İki hamlede mat") : _t("Bir hamlede mat"); c.strokeText(s, x, y); c.fillText(s, x, y); }
   },
 };
-function avlu(c, W, H, t, dik) {   // ayışığı, çınar, revak
-  c.fillStyle = dusey(c, ["#0a1228", "#1a2748", "#24314e", "#1a2238"], -80, H); c.fillRect(-900, -900, W + 1800, H + 1800); for (let i = 0; i < 46; i++) { c.globalAlpha = 0.25 + 0.5 * has(i * 3) * (0.7 + 0.3 * Math.sin(t * 1.3 + i)); oval(c, "#dfe8ff", -240 + has(i) * (W + 480), -60 + has(i + 50) * 150, 1.1); } c.globalAlpha = 1;
-  const ax = dik ? 300 : 596, ay = dik ? 118 : 70; isik(c, ax, ay, 120, "200,216,255", 0.6); oval(c, "#eef3ff", ax, ay, 19); oval(c, "#d4def4", ax + 5, ay - 3, 4);
-  const y = dik ? 246 : 226; for (let x = -420; x < W + 420; x += 70) { kutu(c, "#2c3856", x, y - 92, 70, 92, 0); c.fillStyle = "#111a30"; c.beginPath(); c.moveTo(x + 10, y); c.lineTo(x + 10, y - 44); c.quadraticCurveTo(x + 35, y - 84, x + 60, y - 44); c.lineTo(x + 60, y); c.fill(); ciz(c, "#46557c", 2, [[x, y - 92], [x + 70, y - 92]]); } cokgen(c, "#38456a", [[-900, y - 108], [W + 900, y - 108], [W + 900, y - 92], [-900, y - 92]]);
-  c.fillStyle = dusey(c, ["#323e5c", "#1e2740"], y, H + 60); c.fillRect(-900, y, W + 1800, H + 900); for (let i = 0; i < 40; i++) ciz(c, "rgba(150,170,220,.09)", 1.5, [[-300 + has(i) * (W + 600), y + 14 + has(i + 7) * (H - y + 20)], [-270 + has(i) * (W + 600), y + 14 + has(i + 7) * (H - y + 20)]]);
-  for (let i = 0; i < 7; i++) { const u = (t * 0.05 + has(i)) % 1, x = -40 + ((has(i * 5) * W + u * 170) % (W + 80)); cokgen(c, "#5a5a3c", [[x, -20 + u * (H + 40)], [x + 5, -17 + u * (H + 40) + Math.sin(t * 2 + i) * 3], [x + 1, -13 + u * (H + 40)]]); }
+// taş masanın üstü, içine kakılmış ceviz tahta: (0, 0) ilk karenin köşesi
+function tahtaCiz(g, C, T) {
+  oval(g, "rgba(0,0,0,.45)", T / 2, T + 30, T * 0.62, 20); kutu(g, "#6f6a66", -24, -20, T + 48, T + 46, 12); g.save(); g.beginPath(); g.roundRect(-24, -20, T + 48, T + 36, 12); g.clip(); MM.mermer(g, -24, -20, T + 48, T + 36, "#bdb6b2", 1.6, 5); MM.kut(g, dusey(g, ["rgba(20,20,54,.42)", "rgba(20,20,54,.2)"], -20, T + 16), -24, -20, T + 48, T + 36); g.restore(); MM.cizgi(g, "rgba(255,255,255,.35)", 1.4, [-14, -19], [T + 14, -19]);
+  MM.tahta(g, -11, -11, T + 22, T + 22, "#5a3418", 11, { uzun: 1, toh: 4 }); g.strokeStyle = "#caa04c"; g.lineWidth = 1.6; g.strokeRect(-4, -4, T + 8, T + 8); g.strokeRect(-9.5, -9.5, T + 19, T + 19);
+  for (let i = 0; i < 64; i++) { const a = (i + (i >> 3)) & 1, x = (i & 7) * C, y = (i >> 3) * C; MM.tahta(g, x, y, C, C, a ? "#8a5a34" : "#dcc296", C, { uzun: 1, toh: i * 3 + 1 }); MM.kut(g, a ? "rgba(40,20,20,.12)" : "rgba(40,30,60,.1)", x, y, C, C); }
 }
 // boş iskemle ve içinde koyulaşan karaltı; çözülünce yüzü belirir
+const BEKIR = { robe: "#26304e", inner: "#cfc6b2", trim: "#5a648c", sash: "#8a7a5c", skin: "#cf9f78", hat: "takke", hatColor: "#d8d0bc", beard: "#e8e4dc", beardLen: 0.55, brow: "#d8d4cc", full: true };
 function karalti(c, x, y, h, t, k, son, ofke) {
-  const s = h / 236; kutu(c, "#4a2f1c", x - 46 * s, y - 118 * s, 92 * s, 118 * s, 8); kutu(c, "#6a452a", x - 40 * s, y - 112 * s, 80 * s, 60 * s, 6); for (const q of [-26, 0, 26]) kutu(c, "#3a2414", x + q * s - 3, y - 108 * s, 6, 54 * s, 2); if (h < 230) kutu(c, "#4a2f1c", x - 50 * s, y - 50 * s, 100 * s, 14 * s, 4);
-  const a = Math.min(0.96, 0.42 + 0.08 * Math.sin(t * 1.4) + k * 0.55 + son); c.save(); c.globalAlpha = a; const n = Math.sin(t * 1.2) * 2, g = c.createRadialGradient(x, y - 130 * s, 8, x, y - 110 * s, 130 * s); g.addColorStop(0, "#1a2040"); g.addColorStop(1, "#060914"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 62 * s, y); c.quadraticCurveTo(x - 60 * s, y - 92 * s, x - 34 * s, y - 118 * s); c.quadraticCurveTo(x - 40 * s, y - 176 * s + n, x, y - 184 * s + n); c.quadraticCurveTo(x + 40 * s, y - 176 * s + n, x + 34 * s, y - 118 * s); c.quadraticCurveTo(x + 60 * s, y - 92 * s, x + 62 * s, y); c.fill(); c.strokeStyle = `rgba(150,176,240,${0.35 + 0.4 * k})`; c.lineWidth = 1.6; c.stroke();
-  if (son) { c.globalAlpha = son; oval(c, "#c99a72", x, y - 142 * s, 23 * s, 27 * s); oval(c, "#e8e4dc", x, y - 119 * s, 15 * s, 11 * s); for (const q of [-9, 9]) { oval(c, "#2a1a14", x + q * s, y - 146 * s, 2.6 * s); ciz(c, "#d8d4cc", 2.4, [[x + (q - 6) * s, y - 154 * s], [x + (q + 5) * s, y - 155 * s]]); } ciz(c, "#7a4a34", 2, [[x - 5 * s, y - 127 * s], [x, y - 125.5 * s], [x + 5 * s, y - 127 * s]]); }
-  else { const G = 0.25 + k * 0.75 + ofke; for (const q of [-10, 10]) { isik(c, x + q * s, y - 146 * s, (10 + ofke * 12) * s, ofke > 0.1 ? "255,120,90" : "170,200,255", k01(G)); oval(c, `rgba(230,240,255,${k01(G)})`, x + q * s, y - 146 * s, 2.6 * s, (1 + 1.6 * k01(Math.sin(t * 0.7) * 9 + 8)) * s); } } c.restore();
+  iskemle(c, x, y, h * 0.2, h * 0.3); if (son < 1) { c.save(); c.globalAlpha = 1 - son; golgeAdam(c, x, y - 2, h, t, 0.16 + k * 0.84, ofke); c.restore(); }
+  if (son) { c.save(); c.globalAlpha = son; drawTalker(c, x, y + 8, h * 1.08, "sen", { look: BEKIR, expr: "mutlu", exprT: 9, t, seed: 6, talk: 0, dir: -1 }); c.restore(); }
 }
 function el(c, x, y, C, kar, t) {   // karşıdan uzanan saydam el
   const kx = kar[0], ky = kar[1] - kar[2] * 0.42; c.save(); c.globalAlpha = 0.5; c.lineCap = "round"; c.strokeStyle = "#8ea6e8"; c.lineWidth = C * 0.4; c.beginPath(); c.moveTo(kx, ky); c.quadraticCurveTo((kx + x) / 2, Math.min(ky, y) - 26, x + 6, y - 5); c.stroke(); c.globalAlpha = 0.85; oval(c, "#c8d6ff", x + 4, y - 4, C * 0.24, C * 0.2, 0.5); for (let i = 0; i < 4; i++) ciz(c, "#c8d6ff", 4, [[x + 6 - i * 4, y - 2], [x + 3 - i * 5, y + C * 0.24 + Math.sin(t * 5 + i)]]); c.restore();
@@ -112,11 +111,8 @@ function el(c, x, y, C, kar, t) {   // karşıdan uzanan saydam el
 export const hayaletOyna = n => masaOyunu(null, { tur: "hayalet", esya: GECE[n], Y, bas: n ? _t("Görünmez rakibi iki hamlede mat et") : _t("Taşına, sonra kareye dokun: mat et"), iyi: n < 2 ? _t("Şah mat!") : _t("Yüzünü gösterdi"), kotu: _t("Mum söndü"), cik: _t("Kalk"), sure: GECE[n].sure });
 
 // ---- hikâye
-export function hayaletArt(c, w, h, t, o = {}) {
-  const s = Math.max(w / 640, h / 360); c.save(); c.translate(w / 2, h); c.scale(s, s); c.translate(-320, -360); avlu(c, 640, 360, t, false); karalti(c, 430, 330, 250, t, o.k ?? 0.4, o.yuz ? 1 : 0, 0); kutu(c, "#7d8496", 190, 268, 260, 26, 8); kutu(c, "#5a6072", 296, 290, 48, 80, 4); cokgen(c, "#6d4424", [[226, 268], [414, 268], [394, 240], [246, 240]]); for (let r = 0; r < 4; r++) for (let k = 0; k < 8; k++) if ((r + k) & 1) { const a = (q, u) => [320 + (q - 4) * (17.6 + u * 1.2), 243 + u * 5.8]; cokgen(c, "#e4cc9e", [a(k, r), a(k + 1, r), a(k + 1, r + 1), a(k, r + 1)]); }
-  ["k", "r", "n", "Q", "K"].forEach((p, i) => { const r = resim(p); if (r.complete && r.naturalWidth) c.drawImage(r, [340, 372, 300, 262, 232][i], [196, 204, 200 - 5 * Math.abs(Math.sin(t * 1.5)), 212, 216][i], 44, 46); });
-  isik(c, 176, 236, 120, "255,190,100", 0.6); kutu(c, "#f2e4c4", 206, 234, 10, 30, 2); oval(c, "#ffb648", 211, 226, 4, 8); person(c, 150, 352, 190, { act: "stand", robe: "#2f6b55", hat: "sarik", dir: 1, t, seed: 2, kal: 1 }); c.restore();
-}
+const cagriArt = (c, w, h, t, n = K() ? Math.min(2, K().n) : 0) => hayaletArt(c, w, h, t, { k: [0, 0.4, 0.9][n], resim });
+const sonArt = (c, w, h, t) => hayaletSon(c, w, h, t, BEKIR, resim);
 async function gir() {
   acik = 1; let r; const k0 = K() || { n: 0, son: -1 }, n = k0.n; try { r = await hayaletOyna(n); } finally { acik = 0; } if (!r) return r === false ? _t("Mum söndü. Işık gelince tahta ilk hâline dönmüştü; seni bekliyor.") : null;
   const k = S.w.hsat ||= k0; k.n = n + 1; k.son = dayIndex(); addCounter("hayalet"); growTrait("zeka", 1.4); growTrait("sabir", 0.8); let s;
@@ -126,7 +122,7 @@ async function gir() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("hayalet_bitti"); earn(30, _t("Gece satrancı")); growTrait("zeka", 1.5); journal(_t("Gece satrancının görünmez oyuncusu, sarayın dilsizi Bekir Ağa'ymış. Taşları mıknatısla masanın altından yürütüyormuş."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "hayalet_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Kırk yıldır konuşmayan adam"), text: _t("Sarayın dilsizi Bekir Ağa kukuletasını indirdi. Taşları masanın altından mıknatısla yürütüyormuş. Anlatacağı şeyi yalnız iyi bakan biri görsün istemiş."), art: (c, w, h, t) => hayaletArt(c, w, h, t, { yuz: 1, k: 1 }), buttons: [
+  return new Promise(ver => callout({ key: "hayalet_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Kırk yıldır konuşmayan adam"), text: _t("Sarayın dilsizi Bekir Ağa kukuletasını indirdi. Taşları masanın altından mıknatısla yürütüyormuş. Anlatacağı şeyi yalnız iyi bakan biri görsün istemiş."), art: sonArt, buttons: [
     { text: _t("İşaret dilini öğret bana"), main: true, fn: () => { growTrait("sosyal", 2.5); ver(_t("Bekir Ağa iki parmağını kalbine koydu, sonra seni gösterdi. İlk kelimen \"dost\" oldu.")); } },
     { text: _t("Yüzüğü kimde gördün?"), fn: () => { growTrait("gozlem", 2.5); ver(_t("Siyah veziri aldı, şahın hemen yanına koydu. Sonra parmağını dudağına götürdü.")); } },
     { text: _t("Bir oyun daha"), fn: () => { growTrait("sabir", 2.5); ver(_t("Sabaha kadar oynadınız. Bir kez yendi, bir kez yenildi. İkisinde de aynı şekilde gülümsedi.")); } },
@@ -138,5 +134,5 @@ sceneExtras.push((sc, yer) => yer !== "avlu" || !hayaletVar() ? null : { sir: ["
 let soylendi = -1;
 cagriDinle(() => {   // gece bir kez haber verir
   if (!hayaletVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
-  callout({ key: "hayalet", kind: "call", kicker: _t("Dış avlu"), title: [_t("Avluda bir satranç taşı kendi kendine yürüdü"), _t("Taşlar yeniden dizilmiş, iskemle boş"), _t("Bu gece iskemlede biri oturuyor")][n], art: (c, w, h, t) => hayaletArt(c, w, h, t, { k: n * 0.42 }), buttons: [{ text: _t("Karşısına otur"), main: true, fn: () => { R.hayalet = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
+  callout({ key: "hayalet", kind: "call", kicker: _t("Dış avlu"), title: [_t("Avluda bir satranç taşı kendi kendine yürüdü"), _t("Taşlar yeniden dizilmiş, iskemle boş"), _t("Bu gece iskemlede biri oturuyor")][n], art: cagriArt, buttons: [{ text: _t("Karşısına otur"), main: true, fn: () => { R.hayalet = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

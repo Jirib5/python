@@ -14,6 +14,7 @@ import { clamp } from "./util.js";
 import { k01, has, azHareket } from "./canli.js";
 import { TIMED, courtFx as fx } from "./court.js";
 import { masaOyunu, masa, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
+import { karaKapi } from "./geceart.js";
 
 const TAU = Math.PI * 2, YAZI = '"Cormorant Garamond", Georgia, serif', ARA = [0, 2, 4, 6, 9];
 const K = () => S && S.w.kara;
@@ -139,12 +140,6 @@ const IYI = [() => _t("Yazı ortaya çıktı!"), () => _t("Kelime tamam!"), () =
 export const karaOyna = (n, o = {}) => masaOyunu(null, { tur: "kara", esya: o.taht ? "taht" : "", Y: OYN[n], bas: BAS[n](), iyi: o.taht ? _t("Mektup hazır") : IYI[n](), kotu: _t("Mum söndü."), cik: _t("Bırak"), sure: [55, 60, 75, 60, 60][n] });
 
 // ---------------------------------------------------------------- hikâye
-function kapiArt(c, w, h, t) {   // karanlık oda, kapının altından sızan ışık, kayan mektup, kapının ardında iki ayak
-  c.fillStyle = dusey(c, ["#140a18", "#2a141a"], 0, h); c.fillRect(0, 0, w, h); const X = w * 0.5, kw = Math.min(w * 0.42, h * 0.72), y = h * 0.7; kutu(c, "#3a1c10", X - kw / 2 - 10, -20, kw + 20, y + 20, 0); kutu(c, dusey(c, ["#5a2e18", "#7a4424"], 0, y), X - kw / 2, -20, kw, y + 16, 0); for (let j = 0; j < 3; j++) for (const s of [-1, 1]) { c.strokeStyle = "rgba(224,176,74,.45)"; c.lineWidth = 2; c.strokeRect(X + (s < 0 ? -kw * 0.44 : kw * 0.06), h * 0.05 + j * h * 0.2, kw * 0.38, h * 0.16); } oval(c, "#e0b04a", X + kw * 0.02, h * 0.42, 6);
-  const f = 0.8 + 0.2 * Math.sin(t * 5); c.fillStyle = `rgba(255,190,90,${f})`; c.fillRect(X - kw / 2, y - 6, kw, 7); const g = c.createLinearGradient(0, y, 0, h); g.addColorStop(0, `rgba(255,170,70,${0.5 * f})`); g.addColorStop(1, "rgba(255,170,70,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(X - kw / 2, y); c.lineTo(X + kw / 2, y); c.lineTo(X + kw * 0.85, h); c.lineTo(X - kw * 0.85, h); c.fill();
-  const git = k01((t - 2.6) / 1.2); for (const s of [-1, 1]) { const a = X + s * kw * 0.1 + git * kw * 0.6; if (a < X + kw * 0.5) { c.fillStyle = "#1a0a08"; c.fillRect(a - 9, y - 6, 18, 7); cokgen(c, "rgba(10,4,6,.55)", [[a - 9, y], [a + 9, y], [a + 26 * s + 16, h], [a + 26 * s - 16, h]]); } }
-  const k = k01((t - 0.5) / 0.9), s = h * 0.12; c.save(); c.translate(X - kw * 0.04, y + (h * 0.17) * (1 - (1 - k) ** 3)); c.rotate(-0.12 * k); c.scale(1, 0.62); if (k > 0) { kutu(c, "rgba(0,0,0,.45)", -s * 1.5 + 4, -s + 6, s * 3, s * 2, 3); kutu(c, "#ead8ac", -s * 1.5, -s, s * 3, s * 2, 3); ciz(c, "#b89a68", 2, [[-s * 1.5, -s], [0, s * 0.2], [s * 1.5, -s]]); oval(c, "#0c0608", 0, s * 0.15, s * 0.5); oval(c, "#2c1a20", -1, s * 0.12, s * 0.4); goz(c, 0, s * 0.13, s * 0.26, "#8a6a70"); } c.restore();
-}
 function sonArt(c, w, h, t) { c.fillStyle = "#1a0a0c"; c.fillRect(0, 0, w, h); c.save(); const s = Math.min(w / 380, h / 250); c.translate(w / 2 - 190 * s, h / 2 - 125 * s); c.scale(s, s); isik(c, 190, 120, 260, "255,170,70", 0.4); kagit(c, 26, 18, 328, 206); c.font = `italic 600 18px ${YAZI}`; c.textAlign = "center"; c.fillStyle = "#5a3a20"; c.fillText(_t("Mart 1579, Topkapı"), 190, 44); tugraCiz(c, 40, 48, 1, "#1a0c08", azHareket() ? 99 : Math.min(3, t * 1.1), 6); mum(c, 336, 172, t, 0.8); c.restore(); }
 const SOZ = [
   () => _t("Tek satır: \"Bu gece uyuma.\" Altında bir göz.\n\nKapıyı açtın. Koridor bomboş."),
@@ -171,7 +166,7 @@ sceneExtras.push((sc, yer) => yer !== "oda" || !karaVar() ? null : { text: "★ 
 let soylendi = -1;
 cagriDinle(() => {   // günde bir kez haber verir
   if (!karaVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
-  callout({ key: "kara", kind: "call", kicker: _t("Odanın kapısı"), title: [_t("Kapının altından kara mühürlü bir mektup kaydı"), _t("Bir mektup daha. Bu kez yazı ters"), _t("Üçüncü mektubun içinde delikli bir çark var"), _t("Mektup parça parça. Işığa tut"), _t("Son mektup. Mürekkebi hâlâ ıslak")][n], art: kapiArt, buttons: [{ text: _t("Mektubu aç"), main: true, fn: () => { R.kara = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
+  callout({ key: "kara", kind: "call", kicker: _t("Odanın kapısı"), title: [_t("Kapının altından kara mühürlü bir mektup kaydı"), _t("Bir mektup daha. Bu kez yazı ters"), _t("Üçüncü mektubun içinde delikli bir çark var"), _t("Mektup parça parça. Işığa tut"), _t("Son mektup. Mürekkebi hâlâ ıslak")][n], art: karaKapi, buttons: [{ text: _t("Mektubu aç"), main: true, fn: () => { R.kara = 1; hooks.goPlace && hooks.goPlace("oda"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });
 
 // ---------------------------------------------------------------- 1579: aynı masa, tahttaki el

@@ -33,7 +33,7 @@ function tomarlar(c, x, y, s) {   // üç tomar, yanında silindir tomar kutusu
   const r = CILT[Math.floor(rs(s) * 5)]; kut(c, yatay(c, x + 32, x + 44, acik(r, 0.24), koyu(r, 0.4)), x + 32, y - 31, 12, 31); for (const q of [3, 15, 27]) kut(c, "#d0a650", x + 31.4, y - 31 + q, 13.2, 2); oval(c, "#d0a650", x + 38, y - 31.4, 6.6, 2.4);
 }
 // raf dizisi: [x0, x1] arası, alt raf `alt`; kesim(x): üstteki kemerin o noktadaki yüksekliği
-function raflar(c, x0, x1, ust, alt, adim, s, kesim) {
+export function raflar(c, x0, x1, ust, alt, adim, s, kesim) {
   kut(c, dusey(c, ust, alt, "#120804", "#2c170b"), x0, ust, x1 - x0, alt - ust);
   for (let y = alt, j = 0; y > ust + 14; y -= adim, j++) {
     let x = x0 + 5, i = 0;

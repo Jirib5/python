@@ -14,6 +14,7 @@ import { person } from "./life.js";
 import { ME } from "./sehzadeler.js";
 import { k01, azHareket, has } from "./canli.js";
 import { masaOyunu, oval, ciz, cokgen, kutu, dusey, isik } from "./elmasa.js";
+import { mahzenArt } from "./geceart.js";
 
 const TAU = Math.PI * 2, EN = 9, BOY = 5, C = 58;
 // G: # sütun, m ayna, K kristal, H yıldız · m: aynaların ilk hâli · yon: ışığın girdiği satır · P: karanlıktaki adamın yolları
@@ -111,13 +112,7 @@ const Y = {
 const isikOyna = n => masaOyunu(null, { tur: "isik", esya: GECE[n], Y, bas: n < 2 ? n ? _t("İki yıldızı da yak") : _t("Aynalara dokun, ışığı yıldıza taşı") : _t("Işığı adamın üstüne düşür"), iyi: n < 2 ? _t("Yıldız uyandı!") : _t("Yakaladın!"), kotu: _t("Ay buluta girdi"), cik: _t("Çık"), sure: GECE[n].sure });
 
 // ---- hikâye
-function mahzenArt(c, w, h, t, o = {}) {   // kemerli mahzen, kubbeden inen tek ışık
-  c.fillStyle = dusey(c, ["#060814", "#161d38", "#0a0d1c"], 0, h); c.fillRect(0, 0, w, h); const n = 5, s = w / n;
-  for (let i = 0; i < n; i++) { const x = i * s, y = h * 0.8; c.fillStyle = "#232c4e"; c.fillRect(x, 0, s, y); c.fillStyle = "#070a16"; c.beginPath(); c.moveTo(x + s * 0.14, y); c.lineTo(x + s * 0.14, h * 0.42); c.quadraticCurveTo(x + s * 0.16, h * 0.2, x + s / 2, h * 0.08); c.quadraticCurveTo(x + s * 0.84, h * 0.2, x + s * 0.86, h * 0.42); c.lineTo(x + s * 0.86, y); c.fill(); c.strokeStyle = "rgba(130,150,206,.3)"; c.lineWidth = 2; c.stroke(); }
-  c.fillStyle = "#1c2444"; c.fillRect(0, h * 0.8, w, h * 0.2); const X = w * 0.62, Yy = h * 0.72; c.save(); c.globalCompositeOperation = "lighter"; cokgen(c, "rgba(150,186,255,.2)", [[w * 0.4 - 8, 0], [w * 0.4 + 14, 0], [X + 18, Yy], [X - 14, Yy]]); ciz(c, "rgba(230,240,255,.85)", 2.6, [[w * 0.4, 0], [X, Yy], [w * 0.97, h * 0.34]]); c.restore();
-  ayna(c, X, Yy, -0.5 + Math.sin(t * 0.7) * 0.05, 1); isik(c, X, Yy, h * 0.3, "200,220,255", 0.5); hedef(c, w * 0.95, h * 0.34, t, !o.sonuk); if (o.adam) Y.golge(c, w * 0.82, h * 0.94 - 24, t, -1, 1, 1, h * 0.52); person(c, w * 0.24, h * 0.94, h * 0.56, { ...ME, act: "stand", t, dir: 1 });
-  for (let i = 0; i < 18; i++) oval(c, `rgba(220,232,255,${0.3 + 0.3 * Math.sin(t * 2 + i)})`, w * (0.4 + 0.22 * ((has(i) + t * 0.03) % 1)) + (has(i + 9) - 0.5) * 16, Yy * ((has(i) + t * 0.03) % 1), 1.2);
-}
+const DEDE = { robe: "#4a4266", sash: "#6a5a7a", hat: "kulah", hatColor: "#5a5272", beard: "#e8e4ee", beardLen: 1, skin: "#c89a78" };   // Halis Dede
 // Sır Duvarı'ndaki eşya: tunç ayna, içinde bir yıldız. −1…1 birim
 export function tuncAyna(c, t = 0) { oval(c, "#4a3010", 0, -0.12, 0.62); oval(c, "#c8923a", 0, -0.12, 0.56); oval(c, "#8ea4d0", 0, -0.12, 0.45); oval(c, "#c8d8f4", -0.06, -0.2, 0.32, 0.26); yildiz(c, 0, -0.12, 0.26, `rgba(255,236,170,${0.75 + 0.25 * Math.sin(t * 2)})`, t * 0.2); kutu(c, "#6a4416", -0.09, 0.42, 0.18, 0.44, 0.06); kutu(c, "#c8923a", -0.06, 0.44, 0.12, 0.38, 0.05); }
 async function gir() {
@@ -129,7 +124,7 @@ async function gir() {
 }
 function sonu(k) {
   k.bitti = dayIndex(); addCounter("isik_bitti"); earn(30, _t("Işık yolu")); growTrait("gozlem", 1.5); journal(_t("Aynaları çeviren, kör müneccim Halis Dede'ymiş. Otuz yıldır her gece ışığı hocasının mezar taşına yolluyormuş."), "dogrulanmis", ["sir"]);
-  return new Promise(ver => callout({ key: "isik_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Karanlıkta yürüyen müneccim"), text: _t("Halis Dede kör. Işıktan kaçmıyor, onu bozmamaya çalışıyormuş. Otuz yıldır her gece ayı hocasının mezar taşına yolluyor."), art: (c, w, h, t) => mahzenArt(c, w, h, t, { adam: 1 }), buttons: [
+  return new Promise(ver => callout({ key: "isik_son", kind: "gold", kicker: _t("Sır çözüldü"), title: _t("Karanlıkta yürüyen müneccim"), text: _t("Halis Dede kör. Işıktan kaçmıyor, onu bozmamaya çalışıyormuş. Otuz yıldır her gece ayı hocasının mezar taşına yolluyor."), art: (c, w, h, t) => mahzenArt(c, w, h, t, { dede: DEDE }), buttons: [
     { text: _t("Bu gece ışığı sen yolla"), main: true, fn: () => { growTrait("sabir", 2.5); ver(_t("Son aynayı sen çevirdin. Halis Dede elini mezar taşına koydu: \"Geldi,\" dedi. \"Bu gece daha sıcak.\"")); } },
     { text: _t("Gökte ne gördüğünü anlat"), fn: () => { growTrait("zeka", 2.5); ver(_t("Ona yıldızları tek tek saydın. Birinde durdu: \"O yoktu,\" dedi. \"O yeni doğmuş, şehzadem.\"")); } },
     { text: _t("Kimi duyduğunu sor"), fn: () => { growTrait("siyasi", 2.5); ver(_t("\"Bir adam gelir,\" dedi. \"Yüzüğü taşa değince ses çıkarır. Ağır, soğuk bir taş.\"")); } },
@@ -141,5 +136,5 @@ sceneExtras.push((sc, yer) => yer !== "avlu" || !isikVar() ? null : { sir: ["isi
 let soylendi = -1;
 cagriDinle(() => {   // gece bir kez haber verir
   if (!isikVar() || soylendi === dayIndex() || R.scene || hooks.mesgul && hooks.mesgul() || calloutOpen()) return; soylendi = dayIndex(); const n = K() ? K().n : 0;
-  callout({ key: "isik", kind: "call", kicker: _t("Vâcidiye Medresesi"), title: [_t("Eski medresenin altından ışık sızıyor"), _t("Mahzende ikinci bir yıldız belirdi"), _t("Biri karanlıkta aynaları çeviriyor")][n], art: (c, w, h, t) => mahzenArt(c, w, h, t, { sonuk: !n, adam: n === 2 }), buttons: [{ text: _t("Mahzene in"), main: true, fn: () => { R.isik = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
+  callout({ key: "isik", kind: "call", kicker: _t("Vâcidiye Medresesi"), title: [_t("Eski medresenin altından ışık sızıyor"), _t("Mahzende ikinci bir yıldız belirdi"), _t("Biri karanlıkta aynaları çeviriyor")][n], art: (c, w, h, t) => mahzenArt(c, w, h, t, { sonuk: !n, karalti: n === 2 ? (g, x, y, s, t) => Y.golge(g, x, y - 24, t, -1, 1, 1, s) : null }), buttons: [{ text: _t("Mahzene in"), main: true, fn: () => { R.isik = 1; hooks.goPlace && hooks.goPlace("avlu"); } }, { text: _t("Şimdi değil"), fn: () => {} }] });
 });

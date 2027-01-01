@@ -16,6 +16,7 @@ import { CHAR } from "./config.js";
 import { LOOKS } from "./talker.js";
 import { drawEsya } from "./esyaart.js";
 import { uyuyan } from "./uyuyan.js";
+import { KEREVET } from "./sehzadeoda.js";
 
 const { R, E, poly, seated, dk, sky, hills, TAU, rnd, wrap, castle, castleHill, cypress, tree, house, mosque, birdsV, hooks } = H;
 const { bubble, heart, lampGlow, clamp01, ease, lerp } = PARCA;
@@ -139,7 +140,7 @@ hooks.uykuBitti = uykuBitti;
 hooks.uyku = (ctx, w, h, m, e, robe, trim, L) => {
   // bakış odadan yatağa yaklaşır: dik ekranda baş, omuz ve kol; yan ekranda bütün yatak
   const s0 = Math.max(w / 1200, h / 800), dik = w / h < 0.9, hedef = Math.max(s0 * 1.04, Math.min(w / (dik ? 330 : 700), h / 300)), k = ease((e - 0.7) / 2.6), sc = lerp(s0, hedef, k);
-  const gen = w / sc, boy = h / sc, cx = lerp(Math.max(gen / 2, Math.min(600, 250 + gen / 2)), dik ? 232 + gen / 2 : 556, k), cy = lerp(Math.min(800 - boy / 2 - (800 - boy) * 0.1, 212 + boy / 2), 505, k);
+  const gen = w / sc, boy = h / sc, cx = lerp(Math.max(gen / 2, Math.min(600, 250 + gen / 2)), dik ? 232 + gen / 2 : 556, k), cy = lerp(Math.min(800 - boy / 2 - (800 - boy) * 0.1, 212 + boy / 2), 505 - KEREVET, k);
   const pay = (c, tam, ek) => tam * sc - ek > 1 ? clamp01((c * sc - ek / 2) / (tam * sc - ek)) : 0.5;
   const oda = c => drawFlat(c, w, h, m, "yatak", { t: e, zoom: sc / s0, fx: pay(cx, 1200, w), fy: pay(cy, 800, h), robe, trim });
   let M; const cv = ctx.canvas;
@@ -149,12 +150,12 @@ hooks.uyku = (ctx, w, h, m, e, robe, trim, L) => {
   } else { odaKat = null; M = oda(ctx); }
   ctx.save(); ctx.translate(M.ox, M.oy); ctx.scale(M.s, M.s);
   const sit = 1 - ease((e - 0.9) / 0.3), GO = "#f4eee0", mum = 1 - ease((e - 2.7) / 0.6);
-  ctx.save(); ctx.translate(290, 607); ctx.scale(0.88, 0.88); ctx.translate(-290, -607);   // oturan hâliyle aynı boyda
+  ctx.save(); ctx.translate(290, 607 - KEREVET); ctx.scale(0.88, 0.88); ctx.translate(-290, -607);   // oturan hâliyle aynı boyda
   uyuyan(ctx, sit === 1 ? { L, bos: true } : { L, t: e, goz: 1 - ease((e - 2.1) / 0.9), dog: 1 - ease((e - 0.95) / 0.75), ort: ease((e - 1.75) / 0.8), cek: e < 1.7 ? 0 : 1 - ease((e - 2.6) / 0.6) });
   ctx.restore();
-  if (sit > 0) { ctx.globalAlpha = sit; seated(ctx, 500, 578, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false }); ctx.globalAlpha = 1; }
+  if (sit > 0) { ctx.globalAlpha = sit; seated(ctx, 500, 578 - KEREVET, 380, { ...ME, beard: L.beard, beardLen: L.beardLen, mustache: L.mustache, genc: L.genc, ...SADE, robe: GO, inner: "#fffaf0", trim: "#c9b48a", hat: "takke", hatColor: "#f4efe4", t: e, pose: "lap", dir: 0, cushion: false }); ctx.globalAlpha = 1; }
   // gecenin ışığı: önce mumun sıcağı, sonra pencereden yatağa düşen ay
-  const ay = 1 - mum, gec = ctx.createRadialGradient(400, 505, 40, 430, 520, 520); gec.addColorStop(0, `rgba(14,18,52,${lerp(0.02, 0.26, ay)})`); gec.addColorStop(0.45, `rgba(12,14,44,${lerp(0.1, 0.5, ay)})`); gec.addColorStop(1, `rgba(6,8,28,${lerp(0.2, 0.74, ay)})`); ctx.fillStyle = gec; ctx.fillRect(0, 0, 1200, 800);
+  const ay = 1 - mum, gec = ctx.createRadialGradient(400, 505 - KEREVET, 40, 430, 520 - KEREVET, 520); gec.addColorStop(0, `rgba(14,18,52,${lerp(0.02, 0.26, ay)})`); gec.addColorStop(0.45, `rgba(12,14,44,${lerp(0.1, 0.5, ay)})`); gec.addColorStop(1, `rgba(6,8,28,${lerp(0.2, 0.74, ay)})`); ctx.fillStyle = gec; ctx.fillRect(0, 0, 1200, 800);
   if (ay > 0) { ctx.save(); ctx.globalCompositeOperation = "screen"; for (let i = 0; i < 4; i++) { const q = 60 - i * 34; const g = ctx.createLinearGradient(560, 240, 400, 610); g.addColorStop(0, "rgba(130,160,220,0)"); g.addColorStop(1, `rgba(150,180,235,${0.062 * ay})`); poly(ctx, g, [[430 - q, 240], [680 + q, 240], [640 + q, 640], [250 - q, 640]]); } ctx.restore(); }
   if (mum > 0) { E(ctx, `rgba(255,214,130,${mum})`, 100, 556, 7, 12); lampGlow(ctx, 100, 556, 360, mum * 0.8); }
   else if (e < 5) { ctx.strokeStyle = `rgba(200,200,215,${0.3 * (1 - (e - 3.3) / 1.7)})`; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 14; i++) ctx[i ? "lineTo" : "moveTo"](100 + Math.sin(i * 0.6 + e * 3) * i * 0.7, 560 - i * 7); ctx.stroke(); }   // sönen mumun dumanı
