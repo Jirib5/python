@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.72.0: 3B sahneler
+
+- **Savaşlar üç boyutlu**: kareli meydan, kara, deniz ve kuşatma savaşları 3B sahnede geçer. Kurallar, zar ve sonuçlar 2B ile aynıdır.
+- **Dokuz büyük eser taş taş yükselir**: temel, duvar, kemer kalıbı, iskele, kubbe ve minare ilerledikçe görünür. Taşa dokunup işi hızlandırırsın.
+- **Şehir imarı üç boyutlu**: evler, surlar, tarlalar, rıhtım, mevsimler ve her şehrin kendi yapısı. Arsaya dokun, kur, yükselişini izle.
+- **Ayarlar › Oyun › 3B sahneler**: istemezsen kapat; 3B çizemeyen cihazda oyun kendiliğinden 2B açılır.
+- Arkadaşının eklediği 62 yeni dert, 23 yeni kişi, 18 paşa ve 18 şehir hikâyesi oyunda.
+
 ## 2.71.0: baştan çizilen saray, şehir ve geceler; adı yeniden Empeira
 
 - **Ad:** Oyunun adı her yerde yeniden Empeira (başlık, sekme, menüler, Premium; Türkçe ve İngilizce). Kayıtlar olduğu gibi açılır.

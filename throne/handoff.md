@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.71.0 (funny-archimedes; lucid-dirac 2.70.1 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.72.0 (funny-archimedes; lucid-dirac 2.70.1 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.72.0 (lucid-dirac): 2.72.0: 3B sahneler. Motor three 0.188.0 (MIT), `npm run uc` ile `www/js/uc/three.js` olarak derlenir; `js/uc/` yalnız ilk 3B sahnede iner, sw.js ön belleğine yazılmaz. `ucyukle.js` tek kapıdır (savas, eser, imar); yükleme hatası, WebGL yokluğu ve bağlam kopması 2B'ye düşer. Sahneler kayıt tutmaz: `realm.js`, `padisah.js`, `imar.js` kuralları değişmedi. Şehir `uc/imar3.js` + `uc/imaryapi.js`: plan `kasaba.js sehirKur`'dan gelir, dokunuş ışınla gerçek arsa sırasına çevrilir. Divan tuvali 0 boyutluyken çizilmez.
 - 2.71.0 (funny-archimedes): **Oyunun adı oyuncunun gördüğü her yerde Empeira** (kod içi adlar yine aynı). **Resimler baştan çizildi**; ortak araçlar: `mimari.js` (duvar, kemer, çini, halı, ateş, `sabit` duran resim), `derin.js` (kaçışlı ölçü), `katman.js` (`dongu`, `seyrek`, `adimli`: hazır kalıp), `filmkit.js` (film sahnesi, kalabalık), `evler.js`, `cami.js`, `cadirart.js`, `acikart.js` (kır, deniz, köy), `yapikit.js`. Şehzade sarayı `sehzade*.js` (oda, avlu, anne, selam, kitap, mutfak, hamam, sifa, ahir, bahce, talim, ok), şehir `sehir*.js`, harita `sarayplan.js`, dokunma yerleri `yerdokun.js`, küçük olaylar `yeran.js`. Rüyalar `ruyaart.js`/`ruyaart2.js`, ilk gece `ilkgeceart.js`, gece takibi `takipart.js`, gizli oyunlar `geceart.js`, `zirhart.js`, `kurtart.js`, `golgeart.js`, koşu `kosuart.js`, mektup filmi `mektupfilm.js`, giriş ekranı `acilisciz.js` (`sarayminy.js` kalktı). Filmler `filmacilis*.js`, `filmalay.js`, `filmsaray.js`, `filmkale.js`, `filmisyan.js`, `filmkavga*.js`; sonlar `sondis.js`/`sonic.js`. **Resim o günün yazısını gösterir:** karşılama metni değişirse resim değişkesi de değişmeli (`yersoz.js` `sira(n)` ile aynı sayı). Ağlama ve el hareketleri `jest.js` (yazıdan okur). Mektup konuları yakınlığa ve öğrenilene göre açılır. Yeni çizimlerde Arap harfli yazı ve ay yıldızlı kırmızı bayrak kullanma (`sancakCiz`)
 - 2.70.1 (lucid-dirac): 2.70.1: ad Empeira → Emperia, yalnız oyuncunun gördüğü yerlerde. (2.71.0'da kullanıcının isteğiyle yeniden **Empeira** oldu; ad artık her yerde Empeira yazılır.) Kod içi adlar BİLEREK aynı kaldı, değiştirmeyin (kayıtlar kaybolur): throne_*, empeira_sonlar, empeira_sonlar_kisa, empeira_olcum, empeira_akici, empeira.kelime, empeira.dik, "Empeira Simge" yazı tipi, bulut yolu "empeira". Yeni metinlerde "Emperia" yazın.
 - 2.70.0 (funny-archimedes): `cifttik.js` (main.js'te ilk import): 320 ms içindeki ikinci dokunuşu paralı düğmede ve yeni açılan katmanda keser. Kendiliğinden başlayan oyunlar `callout.js` `sahneBos(sc, f)` ile açılır (yeni oyun eklenince aynısını kullan; doğrudan `setTimeout` yazma). `dokun.js` `kenar` oda resmini dik ekranda tavana ve zemine uzatır. Dik tablet düzeni ve bildirim yerleri `oyunlar.css` sonunda; telefon çevrilince açık sekme main.js'te yeniden çizilir.
