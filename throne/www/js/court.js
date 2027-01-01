@@ -779,8 +779,8 @@ function niyetMonth(g, R) {
       ch: [{ t: ok ? _t("Şükür, sözümüz yerini buldu: şan +6, nizam +2") : _t("Olsun, seneye yine deneriz: şan −3"), main: true }] } });
   }
   if (g.m === 0 && (!N || N.y !== g.y) && alivePashas(g).length) {
-    // 1660'tan sonra (2.67) padişaha üç yılda bir sorulur; aradaki yılların niyetini sadrazam seçer, hesabı yine aralıkta görülür
-    if (g.y >= 1660 && N && g.y - (C.niyetSor || 0) < 3) { const id = niyetSec(g)[0]; niyetKoy(g, id); (R.satir = R.satir || []).push(_t`Sadrazam yılın niyetini seçti: ${NIYET[id].t()}`); }
+    // 1660'tan sonra (2.67) padişaha üç yılda bir, 1700'den sonra (2.72) yedi yılda bir sorulur; aradaki yılların niyetini sadrazam seçer, hesabı yine aralıkta görülür
+    if (g.y >= 1660 && N && g.y - (C.niyetSor || 0) < (g.y >= 1700 ? 7 : 3)) { const id = niyetSec(g)[0]; niyetKoy(g, id); (R.satir = R.satir || []).push(_t`Sadrazam yılın niyetini seçti: ${NIYET[id].t()}`); }
     else { C.niyetSor = g.y; R.events.push({ court: niyetScene(g) }); }
   }
 }

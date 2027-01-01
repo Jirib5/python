@@ -7,6 +7,7 @@ import { PROV } from "./world.js";
 import { sec } from "./donus.js";
 import { sira } from "./varyant.js";
 import { ek } from "./ek.js";
+import { KISI2, DERT2, SON2, VEZIR2, VILAYET2 } from "./kapihalki2.js";
 
 export const KISI = [
   ["ysaatci", _t("Kapıya bir saatçi geldi. Cebinde üç saat var, üçü de başka vakti gösteriyor."), [_t("Hangi saat doğru, onu sor"), "u2 e1", _t("\"Hiçbiri,\" dedi, \"ama üçü de aynı kadar yanlış. Ustam böyle ayar öğretirdi.\"")]],
@@ -186,7 +187,8 @@ export const VILAYET = [
     [_t("Askeri hasat boyunca evine yolla"), "r6 m-2", _t("Döndüklerinde yanıktılar ve yanlarında ekmek getirdiler. Kışla bir hafta güzel koktu.")], [_t("Şehirden gündelikçi yolla"), "r4 e1", _t("Şehirliler orağı ters tuttu. İki hafta sonra düz tutuyorlardı, üçü orada kaldı."), 7]]],
 ];
 
-const KAPTAN = 9;   // "iki kaptan" yalnız limanı olan şehirden gelir
+const KISI_H = [...KISI, ...KISI2], DERT_H = [...DERT, ...DERT2], SON_H = [...SON, ...SON2], VEZIR_H = [...VEZIR, ...VEZIR2], VILAYET_H = [...VILAYET, ...VILAYET2];
+const LIMANLI = VILAYET_H.map(f => f("")[0] === "liman");   // denizle ilgili iş yalnız limanı olan şehirden gelir
 const SEHIR = g => Object.keys(PROV).filter(p => g.owner[p] === "osm" && p !== "istanbul");
 const kur = (g, D, who, x, L) => ({ bg: D[0], who, nes: D[1], t: D[2], x, tam: 1, donus: 1, kapi: 1, ch: L.map((c, i) => sec(g, c, i)) });
 // Sıradaki yeni sahne: çoğu kapıdan, arada divandan, arada eyaletten
@@ -194,11 +196,11 @@ export function kapidan(g) {
   const z = Math.random();
   if (z < 0.2) {
     const L = alivePashas(g).filter(id => !g.court.p[id].sultan && !armyOfPasha(g, id)).sort(() => Math.random() - 0.5);
-    if (L.length > 1) { const D = VEZIR[sira(g, "kvz", VEZIR.length)](PASHAS[L[0]].short, PASHAS[L[1]].short); return kur(g, D, [L[0], L[1]], D[3], D[4]); }
+    if (L.length > 1) { const D = VEZIR_H[sira(g, "kvz", VEZIR_H.length, VEZIR.length)](PASHAS[L[0]].short, PASHAS[L[1]].short); return kur(g, D, [L[0], L[1]], D[3], D[4]); }
   }
   if (z < 0.42) {
-    const i = sira(g, "kvl", VILAYET.length), L = SEHIR(g).filter(p => i !== KAPTAN || PROV[p].ports.length); if (L.length) { const D = VILAYET[i](PROV[L[Math.floor(Math.random() * L.length)]].name.replace(/ ?\(.*\)/, "")); return kur(g, D, ["kulak"], D[3], D[4]); }
+    const i = sira(g, "kvl", VILAYET_H.length, VILAYET.length), L = SEHIR(g).filter(p => !LIMANLI[i] || PROV[p].ports.length); if (L.length) { const D = VILAYET_H[i](PROV[L[Math.floor(Math.random() * L.length)]].name.replace(/ ?\(.*\)/, "")); return kur(g, D, ["kulak"], D[3], D[4]); }
   }
-  const K = KISI[sira(g, "kks", KISI.length)], D = DERT[sira(g, "kdr", DERT.length)], s = SON[sira(g, "ksn", SON.length)];
+  const K = KISI_H[sira(g, "kks", KISI_H.length, KISI.length)], D = DERT_H[sira(g, "kdr", DERT_H.length, DERT.length)], s = SON_H[sira(g, "ksn", SON_H.length, SON.length)];
   return kur(g, D, [K[0]], K[1] + "\n\n" + D[3] + "\n\n" + s, [...D[4], K[2]]);
 }
