@@ -26,4 +26,4 @@ export function basCiz(c, x, y, r, o, psi, s) {
   c.restore(); return D;
 }
 // Bakış −1…1 → başın dönüşü: kimse tam önden bakmaz, yürüyen gittiği yöne döner
-export const donus = look => { const l = Math.max(-1, Math.min(1, look || 0)); return 0.38 + l * (l < 0 ? 0.78 : 0.42); };
+export const donus = look => { const l = Math.max(-1, Math.min(1, look || 0)); return 0.32 + l * (l < 0 ? 0.72 : 0.42); };
