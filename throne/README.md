@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.74.0: İnşa ve imar: yeni görünüm
+
+- **Büyük yapılar yeni görsel ölçüye göre yeniden düzenlendi:** kamera dört aşamada aynı yerde durur, yalnız yapı ilerler: temel, duvar, kubbe, açılış. Açılışta kızıl halı, otağlar, sancaklar ve halk vardır.
+- **Duran iş bakınca anlaşılır:** araba öküzsüz kalır, tezgâhlar boşalır, aralarda ot biter. Kasımda ve martta yağmur yağar, yerde su birikir; baharda ağaçlar çiçek açar.
+- **Her eserin kendi çevresi var:** Tophane'de yanan ocaklar ve toplar, Kasımpaşa'da her gözde başka aşamada bir gemi, Yeni Odalar'da yeniçeriler ve kazanlar, Harem'de havuz ve lale bahçesi, Yeni Cami'de rıhtım ve çarşı.
+- **İnşa ekranı:** sahne bütün sayfayı kaplar; üstte ad ve ilerleme, altta dört aşama, solda kalan ay ve gider, sağda Hızlandır.
+- **İmar ekranı:** solda üç semt (Sur içi, Sur dışı, Rıhtım), altta yapı kartları, her arsanın üstünde hâlini söyleyen kısa etiket. Seçilen sahipli arsanın çevresine kızıl bezli ip çekilir.
+- **Evler ve surlar:** taş alt kat, çıkmalı üst kat, boyalı kepenk; taş ve tuğla çizgili surlar; rıhtımda mahzenler.
+- Fiyatlar, süreler, gelirler ve kayıtlar değişmedi.
+
 ## 2.73.0: yumuşak yüzler, çeşitli insanlar, okunabilir Türkçe yazılar ve 3B sahneler
 
 - **Yüzler:** Herkesin yüzü yumuşadı: ince çizgiler, yuvarlak çene, sakin gözler, yanağa karışan sakal. Baş sağa sola dönünce göz, burun, bıyık ve ağız birlikte ve orantılı döner.

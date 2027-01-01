@@ -264,7 +264,8 @@ function ensureDom() {
   if ($("rw-imar")) return;
   const d = document.createElement("div"); d.id = "rw-imar"; d.hidden = true;
   d.innerHTML = `<canvas id="rwi-cv"></canvas>
-  <div class="rwi-bar"><div><b id="rwi-t"></b><small id="rwi-s"></small></div><span class="rwi-z"><button type="button" class="b s" data-rwi="zo" aria-label="−">−</button><button type="button" class="b s" data-rwi="zi" aria-label="+">+</button></span><button type="button" class="b s" id="rwi-back" data-rwi="back"></button></div>
+  <div class="rwi-bar"><div><b id="rwi-t"></b><small id="rwi-s"></small></div><span class="rwi-z"><button type="button" class="b s" data-rwi="zo" aria-label="−">−</button><button type="button" class="b s" data-rwi="zi" aria-label="+">+</button></span><button type="button" class="b s" id="rwi-back" data-rwi="back"></button><span class="rwi-kese"><b id="rwi-k"></b></span></div>
+  <div class="rwi-sem" id="rwi-sem" hidden></div>
   <div class="rwi-info" id="rwi-info" hidden></div><div class="rwi-sec" id="rwi-sec" hidden></div>
   <p class="rwi-hint" id="rwi-hint"></p>`;
   $("realm").appendChild(d);
@@ -273,7 +274,7 @@ function ensureDom() {
     const a = b.dataset.rwi;
     if (a === "back") { if (V.mode === "town") toMap(); else closeImar(); }
     else if (a === "zi" || a === "zo") { const [w, h] = dims(); zoomAt(w / 2, h / 2, a === "zi" ? 1.3 : 1 / 1.3); }
-    else if (a === "enter") girSehir(b.dataset.p); else if (a === "seckapa") { sound("click"); kapatSec(); } else if (a === "cekic") cekicVur(V.sec);
+    else if (a === "semt") semtGit(b.dataset.s); else if (a === "enter") girSehir(b.dataset.p); else if (a === "seckapa") { sound("click"); kapatSec(); } else if (a === "cekic") cekicVur(V.sec);
   });
   const cv = $("rwi-cv");
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); V.ptr.set(e.pointerId, [e.offsetX, e.offsetY]); if (V.ptr.size === 1) V.drag = { x: e.offsetX, y: e.offsetY, moved: 0 }; else if (V.ptr.size === 2) { const [a, b] = [...V.ptr.values()]; V.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; V.drag = null; } });
@@ -346,14 +347,22 @@ function info() {
   box.innerHTML = `<b>${esc(P.name)}</b><small>${esc(_t("Gelir"))} ${P.inc} · ${esc(_t("Kale"))} ${P.fort} · ${esc(_t("Arsa"))} ${built}/${T.plots.length}${busy(g, p) ? " · " + esc(_t("inşaat sürüyor")) : ""}</small>
   <button type="button" class="b main" data-rwi="enter" data-p="${p}">${esc(_t("Şehre gir"))}</button>`;
 }
+// semtler: düğme kamerayı o semte kaydırır; aynı düğmeye yeniden basınca sıradaki bekleyen arsaya gider
+const SEMT = { in: { n: () => _t("Sur içi"), ic: "kapi" }, out: { n: () => _t("Sur dışı"), ic: "basak" }, sea: { n: () => _t("Rıhtım"), ic: "gemi" } };
+const bekler = (g, p, k) => { const S = tst(g, p), now = monthIdx(g); return town(p).plots.map((q, i) => i).filter(i => town(p).plots[i].area === k && !(S.pl[i] && (S.pl[i].b || S.pl[i].no > now))); };
+function semtGit(k) {
+  const ayni = V.sem === k, T = town(V.p), L = bekler(V.g, V.p, k), H = L.length ? L : T.plots.map((q, i) => i).filter(i => T.plots[i].area === k); V.sem = k; kapatSec(); sound("click"); V.sira = ayni ? (V.sira || 0) + 1 : 0; const [w, h] = dims(), z0 = Math.max(minZ(), Math.min(h / 400, w / 430));
+  if (k === "in" && !ayni) V.hed = { x: 545, y: 285, z: z0 * 1.25 }; else if (H.length) { const q = T.plots[H[V.sira % H.length]], [X, Y] = iz(q.x + q.w / 2, q.y + q.h / 2); V.hed = { x: X, y: Y, z: Math.min(3, z0 * (k === "in" ? 2 : 1.7)) }; } setHead();
+}
 function setHead() {
-  const g = V.g;
+  const g = V.g; $("rw-imar").classList.toggle("sehir", V.mode === "town"); $("rwi-sem").hidden = V.mode !== "town";
   if (V.mode === "map") {
     $("rwi-t").textContent = _t("İmar Dairesi"); $("rwi-s").textContent = _t`Hazine ${sayi(Math.round(g.c.osm.gold))} · ${mine().length} şehir`.replace(" ·", "\u00a0·");
     $("rwi-back").textContent = _t("Saraya dön"); $("rwi-hint").textContent = _t("Bir kırmızı noktaya çift dokun: şehre in");
   } else {
     const S = tst(g, V.p), T = town(V.p), built = Object.values(S.pl).filter(x => x.b).length;
-    $("rwi-t").textContent = PROV[V.p].name; $("rwi-s").textContent = _t`${built}/${T.plots.length} arsa dolu · hazine ${sayi(Math.round(g.c.osm.gold))}`.replace(" ·", "\u00a0·");
+    void built; const n = bekler(g, V.p, V.sem).length; $("rwi-t").textContent = PROV[V.p].name + " · " + SEMT[V.sem].n(); $("rwi-s").textContent = n ? n === 1 ? _t("1 arsa bekliyor") : _t`${n} arsa bekliyor` : _t("Bütün arsalar dolu"); $("rwi-k").textContent = sayi(Math.round(g.c.osm.gold));
+    $("rwi-sem").innerHTML = ["in", "out", ...(T.port ? ["sea"] : [])].map(k => { const m = bekler(g, V.p, k).length; return `<button type="button" class="ins-b${V.sem === k ? " on" : ""}" data-rwi="semt" data-s="${k}" aria-pressed="${V.sem === k}">${simgeSvg(SEMT[k].ic)}<b>${esc(SEMT[k].n())}</b>${m ? `<em>${m}</em>` : ""}</button>`; }).join("");
     $("rwi-back").textContent = _t("Haritaya dön"); $("rwi-hint").textContent = _t("Altın artıya dokun: orası boş arsa");
   }
 }
@@ -381,7 +390,7 @@ export function closeImar() {
 function girSehir(p) { if (!p || V.gec) return; V.sel = null; info(); V.gec = { p, t: performance.now(), x: V.cam.x, y: V.cam.y, z: V.cam.z }; sound("yel"); }
 function enterTown(p) {
   if (!p) return; V.iki = false; uc3Iste();
-  V.mode = "town"; V.p = p; V.hp = -1; V.cek = null; V.hed = null; settle(V.g, p); $("rwi-info").hidden = true; kapatSec(); setHead(); V.acT = performance.now();
+  V.mode = "town"; V.p = p; V.sem = "in"; V.sira = 0; V.hp = -1; V.cek = null; V.hed = null; settle(V.g, p); $("rwi-info").hidden = true; kapatSec(); setHead(); V.acT = performance.now();
   const [w, h] = dims(); V.tcam.z = Math.max(minZ(), Math.min(h / 400, w / 430)); V.tcam.x = 545; V.tcam.y = 285 - 24 / V.tcam.z; clampV();
   sound("page");
 }
@@ -400,22 +409,22 @@ function plotModal(i) {
   const kapa = `<button type="button" class="rwi-x" data-rwi="seckapa" aria-label="${esc(_t("Kapat"))}">${simgeSvg("cik")}</button>`, bos = pl.kind === "miri" || (x && x.got);
   if (x && x.b) {
     const left = x.e - now, f = K[x.b].st ? BUILDING[x.b].fx : K[x.b].fx;
-    b.innerHTML = `${kapa}<div class="rwi-bas"><img src="${yapiResmi(x.b, evSev(g))}" alt=""><div><b>${esc(kName(x.b))}</b><small>${esc(kInfo(x.b))}</small><p class="rwi-fx">${FXC(f)}</p></div></div>${left > 0 ? `<div class="rwi-is"><span>${simgeSvg("fener")} ${esc(left === 1 ? _t("1 ay kaldı") : _t`${left} ay kaldı`)}</span><i style="--k:${Math.round((1 - left / Math.max(1, x.e - x.s)) * 100)}%"></i></div>${x.yar ? `<small class="rwi-not">${esc(_t("Ustalar elinden geleni yapıyor."))}</small>` : `<button type="button" class="b main rwi-cek" data-rwi="cekic">${simgeSvg("firca")}<span>${esc(_t("Ustalara yardım et"))}</span><em>${V.cek && V.cek.i === i ? V.cek.n : 0}/8</em></button>`}` : ""}`;
+    b.innerHTML = `${kapa}<div class="rwi-bas"><img src="${yapiResmi(x.b, evSev(g))}" alt=""><div><b>${esc(kName(x.b))}</b><small>${esc(kInfo(x.b))}</small><p class="rwi-fx">${FXC(f)}</p></div></div>${left > 0 ? `<div class="rwi-is"><span>${simgeSvg("fener")} ${esc(left === 1 ? _t("1 ay kaldı") : _t`${left} ay kaldı`)}</span><i style="--k:${Math.round((1 - left / Math.max(1, x.e - x.s)) * 100)}%"></i></div>${x.yar ? `<small class="rwi-not">${esc(_t("Ustalar elinden geleni yapıyor."))}</small>` : `<button type="button" class="ins-b ins-ana rwi-cek" data-rwi="cekic">${simgeSvg("cekic")}<b>${esc(_t("Ustalara yardım et"))}</b><em>${V.cek && V.cek.i === i ? V.cek.n : 0}/8</em></button>`}` : ""}`;
     return;
   }
   const ad = bos ? _t("Devletin toprağı") : ownerName(pl), acik = x && x.no > now ? _t`Kadı hükmü var: ${x.no - now} ay dokunulmaz.` : bos ? (pl.area === "out" ? _t("Boş tarla. Ekip biçebilirsin.") : pl.area === "sea" ? _t("Boş rıhtım. Tersane kurulur.") : _t("Boş. Hemen temel atabilirsin.")) : pl.kind === "vakif" ? _t("Vakıf malı. Önce takas ya da fetva gerekir.") : _t("Sahibi var. Önce arsayı almalısın.");
   const opts = ORDER[pl.area].filter(id => !(K[id].st && (((g.court.bld[p] || {})[id]) || Object.values(S.pl).some(y => y.b === id)))), kilit = x && x.no > now;
   const L = opts.map(id => ({ id, e: kilit ? _t("Dokunulmaz") : canBuild(g, p, i, id) })).sort((a, c) => (a.e ? 1 : 0) - (c.e ? 1 : 0)); if (V.hay && !opts.includes(V.hay)) V.hay = null;
   const kart = L.map(({ id, e }) => `<button type="button" class="rwi-opt${V.hay === id ? " on" : ""}${e ? " yok" : ""}" data-imb="${id}"${e ? ` aria-disabled="true"` : ""}><img src="${yapiResmi(id, evSev(g))}" alt=""><b>${esc(kName(id))}</b><small>${e ? simgeSvg("kilit") + esc(e) : `<u>${sayi(kCost(g, id))}</u>${simgeSvg("fener")}${esc(ayYaz(kMo(g, id)))}`}</small></button>`).join("");
-  const h = V.hay && K[V.hay], he = V.hay && L.find(q => q.id === V.hay).e, alt = h ? `<div class="rwi-alt"><p class="rwi-fx">${FXC(h.st ? BUILDING[V.hay].fx : h.fx)}</p><button type="button" class="b main" data-imk="${V.hay}"${he ? " disabled" : ""}>${esc(he || (bos ? _t("Temel at") : _t("Arsayı iste")))}</button></div>` : "";
+  const h = V.hay && K[V.hay], he = V.hay && L.find(q => q.id === V.hay).e, fx = h ? `<p class="rwi-fx">${FXC(h.st ? BUILDING[V.hay].fx : h.fx)}</p>` : "", alt = L.length ? `<button type="button" class="ins-b ins-ana rwi-yap"${h ? ` data-imk="${V.hay}"` : ""}${!h || he ? " disabled" : ""}>${simgeSvg("cekic")}<b>${esc(h && he || (bos ? _t("Temel at") : _t("Arsayı iste")))}</b>${h && !he ? `<u>${sayi(kCost(g, V.hay))}</u>` : ""}</button>` : "";
   const kay = b.querySelector(".rwi-opts"), st = kay ? kay.scrollLeft + kay.scrollTop : 0;
-  b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b><small>${esc(acik)}</small></div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;
+  b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b>${fx || `<small>${esc(acik)}</small>`}</div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;
   const y2 = b.querySelector(".rwi-opts"); if (ayni && y2) { y2.scrollTop = st; y2.scrollLeft = st; }
   b.querySelectorAll("[data-imb]").forEach(q => q.addEventListener("click", () => { V.hay = V.hay === q.dataset.imb ? null : q.dataset.imb; V.hayT = performance.now(); sound("wood"); plotModal(i); }));
   const k = b.querySelector("[data-imk]"); if (k) k.addEventListener("click", () => { const id = k.dataset.imk; order(g, p, i, id, () => { changed(); if (V.open && V.mode === "town" && V.p === p && S.pl[i] && S.pl[i].b) { V.hay = null; V.toz = { i, t: performance.now() }; if (uc3()) uc3().toz(i); for (let q = 0; q < 4; q++) setTimeout(() => sound(q % 2 ? "wood" : "pick"), q * 170); plotModal(i); } }); });
 }
 // seçilen arsa panelin örtmediği yere kayar
-function odakla(pl) { const [w, h] = dims(), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2), z = V.tcam.z, dik = h > w; V.hed = { x: X + (dik ? 0 : w * 0.24 / z), y: Y + (dik ? h * 0.2 / z : -10) }; }
+function odakla(pl) { const [w, h] = dims(), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2), dik = h > w, z = Math.max(V.tcam.z, Math.min(3, Math.max(minZ(), Math.min(h / 400, w / 430)) * 1.7)); V.hed = { x: X, y: Y + h * (dik ? 0.1 : 0.15) / z, z }; if (V.sem !== pl.area) { V.sem = pl.area; setHead(); } }
 function cekicVur(i) {
   const g = V.g, x = tst(g, V.p).pl[i], now = monthIdx(g); if (!x || !x.b || x.e <= now) return; V.vur = { i, t: performance.now() }; if (uc3()) uc3().vur(i); sound(Math.random() < 0.5 ? "pick" : "wood"); if (x.yar) return;
   if (!V.cek || V.cek.i !== i || V.cek.p !== V.p) V.cek = { i, p: V.p, n: 0 }; V.cek.n++;
@@ -475,11 +484,19 @@ function durum(g, p) { const S = tst(g, p), now = monthIdx(g), P = {}; for (cons
 // durağan resim hazır olana kadar bulutlar kapalı durur, sonra açılır
 function drawTown(ctx, w, h, t) {
   const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], dpr = Math.min(2, window.devicePixelRatio || 1), o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from), hay: V.sec >= 0 && V.hay && T.plots[V.sec] && !(P[V.sec] || {}).b ? [V.sec, V.hay] : null, hayT: V.hayT || 0 };
-  const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6) V.hed = null; }
+  const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; const dz = V.hed.z ? V.hed.z - c.z : 0; c.z += dz * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6 && Math.abs(dz) < 0.01) V.hed = null; }
   const z = c.z * (0.72 + 0.28 * cik(ac)); const u3 = uc3Ciz(ctx, w, h, T, P, o, { x: c.x, y: c.y, z }, now); if (u3 === "bek" || (!u3 && !sahneCiz(ctx, w, h, dpr, { x: c.x, y: c.y, z }, T, P, o, t, now, V.sec, V.hp))) { V.acT = now; ctx.fillStyle = "#d8cdb8"; ctx.fillRect(0, 0, w, h); bulut(ctx, w, h, 1); return; }
   if (V.toz && !u3) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else { ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } ctx.restore(); } }
   const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.5, w / 2, h / 2, Math.max(w, h) * 0.76); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,14,16,.34)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+  if (ac >= 1) etiketler(ctx, w, h, g, T, P, o, c, z, u3 === "ciz");
   if (ac < 1) bulut(ctx, w, h, 1 - cik(ac));
+}
+// arsanın hâli üstünde kısa bir etikette yazar; sahnenin içine değil üst tuvale çizilir, üst üste binenler yazılmaz
+function etiketler(c, w, h, g, T, P, o, cam, z, uc) {
+  const now = monthIdx(g), S = tst(g, V.p), L = []; T.plots.forEach((q, i) => { const s = P[i] || {}; if (s.bit || (o.hay && o.hay[0] === i)) return; let p, k; if (uc) { const a = uc3().ust(i); if (!a[2]) return; p = a; k = a[3]; } else { const [X, Y] = iz(q.x + q.w / 2, q.y + q.h / 2); p = [(X - cam.x) * z + w / 2, (Y - cam.y) * z + h / 2]; k = z; }
+    const bos = q.kind === "miri" || s.got, n = s.b ? S.pl[i].e - now : 0, m = s.b ? kName(s.b) + " · " + ayYaz(n) : bos ? _t("Boş arsa") : q.kind === "vakif" ? _t("Vakıf malı") : _t("Sahibi var"), on = i === V.sec ? 0 : s.b ? 1 : bos ? 2 : 3; if (on === 3 && z < 1.3) return; L.push({ m, on, x: p[0], y: p[1] + (s.b ? -46 : bos ? -40 : -58) * (uc ? k : Math.max(0.95, k)), r: s.b ? "#f0c860" : bos ? "#cfeabc" : "#f2c4b0", k: s.b ? s.k : -1 }); });
+  L.sort((a, b) => a.on - b.on || b.y - a.y); const D = [], alt = V.sec >= 0 ? h - ($("rwi-sec").offsetHeight || 0) - 10 : h - 34; c.save(); c.font = '600 13px "Cormorant Garamond", Georgia, serif'; c.textAlign = "center"; c.textBaseline = "middle";
+  for (const q of L) { const b = c.measureText(q.m).width + 18, K = [q.x - b / 2, q.y - 11, q.x + b / 2, q.y + 11]; if (K[0] < 6 || K[2] > w - 6 || K[1] < 64 || K[3] > alt || (w > h && K[0] < 104 && K[1] < 250) || D.some(d => K[0] < d[2] + 4 && K[2] > d[0] - 4 && K[1] < d[3] + 3 && K[3] > d[1] - 3)) continue; D.push(K); c.fillStyle = "rgba(42,8,13,.86)"; c.beginPath(); c.roundRect(K[0], K[1], b, 22, 8); c.fill(); c.strokeStyle = q.on ? "rgba(184,146,58,.75)" : "#ffe2a0"; c.lineWidth = 1.2; c.stroke(); if (q.k >= 0) { c.fillStyle = "rgba(255,236,200,.2)"; c.fillRect(K[0] + 7, K[3] - 4.5, b - 14, 2.5); c.fillStyle = "#f0c860"; c.fillRect(K[0] + 7, K[3] - 4.5, (b - 14) * q.k, 2.5); } c.fillStyle = q.r; c.fillText(q.m, q.x, q.y - (q.k >= 0 ? 1 : 0)); } c.restore();
 }
 // şehre inerken önü bulut kaplar (k 1: her yer bulut)
 function bulut(c, w, h, k) { for (let i = 0; i < 26; i++) { const yon = i % 2 ? 1 : -1, r = Math.max(w, h) * (0.16 + rnd(i) * 0.12), x = w / 2 + yon * (rnd(i + 5) * w * 0.5 + (1 - k) * w * 0.75), y = rnd(i + 11) * h; c.fillStyle = `rgba(${250 - i % 5 * 6},${240 - i % 5 * 8},${224 - i % 5 * 10},${Math.min(1, k * 1.6) * 0.8})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); } }

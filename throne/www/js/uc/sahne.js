@@ -22,16 +22,19 @@ float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float g(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void main(){ vec3 d = normalize(vY); float y = d.y; vec3 c = y < 0.0 ? uAlt : mix(mix(uAlt, uOrta, smoothstep(0.0, 0.16, y)), uUst, smoothstep(0.12, 0.75, y));
   float s = max(0.0, dot(d, uGunes)); c += uGR * (pow(s, 350.0) * 1.6 + pow(s, 24.0) * 0.32 + pow(s, 5.0) * 0.16);
-  if (y > 0.02) { vec2 p = d.xz / (y + 0.16) * 1.5; float b = g(p) * 0.5 + g(p * 2.1 + 3.0) * 0.3 + g(p * 4.3) * 0.2; b = smoothstep(0.62 - uBulut * 0.35, 0.9 - uBulut * 0.3, b) * smoothstep(0.02, 0.2, y); c = mix(c, mix(uOrta * 1.06 + uGR * pow(s, 3.0) * 0.25, uUst * 0.8, 0.25), b * 0.75); }
+  if (y > 0.02) { vec2 p = d.xz / (y + 0.16) * 1.5; float b = g(p) * 0.5 + g(p * 2.1 + 3.0) * 0.3 + g(p * 4.3) * 0.2; b = smoothstep(0.62 - uBulut * 0.35, 0.9 - uBulut * 0.3, b) * smoothstep(0.02, 0.2, y); float gl = smoothstep(0.3, 0.75, g(p * 1.6 + vec2(0.35, -0.5))); c = mix(c, mix(uOrta * 1.12 + uGR * pow(s, 3.0) * 0.25, uUst * 0.86, 0.1 + gl * 0.34), b * 0.8); }
   gl_FragColor = vec4(c, 1.0);
 #include <colorspace_fragment>
 }`;
 export const HAVA = {
   aksam: { ust: "#6f8fb0", orta: "#f0cf9a", alt: "#e6b57c", gr: "#ffcf8a", gun: "#ffd9a0", gk: 3.1, gs: "#fff0d8", gy: "#9c8a5e", sk: 1.7, sis: "#e0c096", bulut: 0.35, yon: [-0.62, 0.52, 0.42] },
-  ikindi: { ust: "#7489a8", orta: "#dcc6ab", alt: "#e6c493", gr: "#ffd9a0", gun: "#ffdcaa", gk: 3, gs: "#f4ecdf", gy: "#94845f", sk: 1.55, sis: "#dcc39c", sisY: 120, sisU: 520, bulut: 0.72, yon: [-0.66, 0.5, 0.5] },
+  ikindi: { ust: "#6385b2", orta: "#e2ccab", alt: "#e6c493", gr: "#ffd9a0", gun: "#ffdcaa", gk: 3, gs: "#f4ecdf", gy: "#94845f", sk: 1.55, sis: "#dcc39c", sisY: 120, sisU: 520, bulut: 0.72, yon: [-0.66, 0.5, 0.5] },
   gun: { ust: "#5f93c6", orta: "#cfe0e6", alt: "#dcdccb", gr: "#fff2cf", gun: "#fff1d2", gk: 2.6, gs: "#f2f6ff", gy: "#8f8a5a", sk: 1.35, sis: "#cfd3c2", bulut: 0.3, yon: [-0.5, 0.75, 0.42] },
   kapali: { ust: "#5f6d78", orta: "#98a3a6", alt: "#8d968f", gr: "#c9d2d2", gun: "#dfe6e6", gk: 1.25, gs: "#dfe8ee", gy: "#6a6c55", sk: 1.5, sis: "#8f9a98", bulut: 0.95, yon: [-0.35, 0.85, 0.35] },
   kis: { ust: "#8aa0b4", orta: "#dfe6ea", alt: "#dde3e4", gr: "#fff0da", gun: "#fff0dd", gk: 1.9, gs: "#eaf2ff", gy: "#b4bcc2", sk: 1.5, sis: "#d3dbde", bulut: 0.7, yon: [-0.6, 0.5, 0.45] },
+  bahar: { ust: "#5f9ad2", orta: "#d3e3ec", alt: "#e4e6d4", gr: "#fff4dc", gun: "#fff3de", gk: 2.25, gs: "#f4f8ff", gy: "#98a065", sk: 1.75, sis: "#dbe2d8", sisY: 110, sisU: 520, bulut: 0.5, yon: [-0.5, 0.75, 0.5] },
+  yagmur: { ust: "#717f89", orta: "#b9bfbc", alt: "#a8ada7", gr: "#cfd4d2", gun: "#e8ebe8", gk: 1.3, gs: "#e4ecef", gy: "#857d68", sk: 2.15, sis: "#aab1ae", sisY: 110, sisU: 330, bulut: 0.95, yon: [-0.4, 0.8, 0.45] },
+  ocak: { ust: "#62708e", orta: "#eeb478", alt: "#dc945c", gr: "#ffc27a", gun: "#ffc890", gk: 2.1, gs: "#e6dce6", gy: "#7a6650", sk: 1.3, sis: "#cf9d72", sisY: 120, sisU: 470, bulut: 0.62, yon: [-0.82, 0.3, 0.1] },
   batim: { ust: "#46587e", orta: "#f0a860", alt: "#e88d4c", gr: "#ffb35e", gun: "#ffc080", gk: 2.3, gs: "#ffe2c4", gy: "#5d6a78", sk: 1.2, sis: "#dd9a66", bulut: 0.45, yon: [-0.7, 0.3, -0.55] },
 };
 const GV = new T.Vector3(), DZ = new T.Plane();

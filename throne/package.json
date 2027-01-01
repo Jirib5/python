@@ -1,8 +1,8 @@
 {
   "name": "empeira",
-  "version": "2.73.0",
+  "version": "2.74.0",
   "private": true,
-  "description": "Empeira: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
+  "description": "Emperia: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
   "scripts": {
     "uc": "node tools/uc.mjs",
     "build": "node tools/paket.mjs",

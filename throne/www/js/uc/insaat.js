@@ -3,7 +3,7 @@
 import * as T from "./three.js";
 import { Kalip } from "./kalip.js";
 import { rasgele, k01 } from "./sahne.js";
-const TAU = Math.PI * 2, TAS = ["#e3d3ac", "#d9c79d", "#eadcb8", "#d2be92", "#dfcda4"], KURSUN = "#8296a6", KURSUN2 = "#93a7b6", ALTIN = "#e0b04a", TUGLA = "#b9764f", AHSAP = "#8a5a30", CAM = "#37454f", KIREMIT = "#ab4a33", KOYU = "#3a2c22";
+const TAU = Math.PI * 2, TAS = ["#e3d3ac", "#d9c79d", "#eadcb8", "#d2be92", "#dfcda4"], KURSUN = "#8296a6", KURSUN2 = "#93a7b6", ALTIN = "#e0b04a", TUGLA = "#b9764f", AHSAP = "#8a5a30", CAM = "#37454f", KIREMIT = "#a2523c", KOYU = "#3a2c22";
 let DOKU = null, DOKU_S = null;
 // taşın kenarındaki derz ve ince pürüz; renk kopyadan gelir
 function tasDoku(S) {
@@ -18,14 +18,14 @@ export class Insaat {
   // ara iş: yalnız yapım sürerken görünen parça (iskele, kalıp)
   ara(t0, t1) { return !this.bit && this.p >= t0 && this.p < t1; }
   // Duvar: a[x,z] → b[x,z]; delik: { u (ortası, m), w, y, h, kemer } taşsız kalır. dis: dışa bakan yan (+1 sağ)
-  duvar(a, b, y0, y1, t0, t1, { kal = 1.2, delik = [], renk = TAS, en = 1.7, boy = 0.86, cam = 1, disli = 0.35 } = {}) {
+  duvar(a, b, y0, y1, t0, t1, { kal = 1.2, delik = [], renk = TAS, en = 1.7, boy = 0.86, cam = 1, disli = 0.35, seri = null } = {}) {
     if (this.p < t0) return this; if (this.kaba) { en *= 1.5; boy *= 1.5; } const L = Math.hypot(b[0] - a[0], b[1] - a[1]), yn = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, sira = Math.max(1, Math.round((y1 - y0) / boy)), h = (y1 - y0) / sira, n = Math.max(1, Math.round(L / en)), w = L / n;
     // ilerleyen duvarın başı düz değildir: kolon kolon alçalır yükselir
     const dal = u => 0.5 + 0.5 * Math.sin(u * 0.33 + a[0] * 1.7 + a[1]) * Math.cos(u * 0.13 + 2);
     for (let j = 0; j < sira; j++) for (let i = j % 2 ? 0 : -1; i < n; i++) {
       let x0 = (i + (j % 2 ? 0 : 0.5)) * w, x1 = x0 + w; x0 = Math.max(0, x0); x1 = Math.min(L, x1); if (x1 - x0 < 0.1) continue; const r = this.r(), y = y0 + (j + 0.5) * h, kk = this.parcala(x0, x1, y, h, delik), sr = j / sira;
       if (this.p < t0 + (t1 - t0) * k01(sr * (1 - disli) + dal((x0 + x1) / 2) * disli * Math.min(1, sr * 4 + 0.15) + r * 0.03)) continue;
-      for (const [q0, q1] of kk) { const m = (q0 + q1) / 2; this.B.push([a[0] + ux * m, y, a[1] + uz * m, yn, q1 - q0, h, kal * (0.985 + r * 0.03), renk[Math.floor(r * renk.length)]]); }
+      for (const [q0, q1] of kk) { const m = (q0 + q1) / 2; this.B.push([a[0] + ux * m, y, a[1] + uz * m, yn, q1 - q0, h, kal * (0.985 + r * 0.03), seri && j % 3 === 2 ? seri[Math.floor(r * seri.length)] : renk[Math.floor(r * renk.length)]]); }
     }
     for (const d of delik) if (cam && this.p >= t1 + 0.12 * (1 - t1)) { const m = d.u; this.parca(a[0] + ux * m, 0, a[1] + uz * m, yn, K => { if (d.w < 3.2) { K.kutu(d.w * 1.02, d.h - (d.kemer ? d.w * 0.42 : 0), kal * 0.25, d.kapi ? "#5b3418" : CAM, { y: d.y + (d.h - (d.kemer ? d.w * 0.42 : 0)) / 2 }); if (d.kemer) K.ekle(new T.CylinderGeometry(d.w * 0.5, d.w * 0.5, kal * 0.25, 10), d.kapi ? "#5b3418" : CAM, { y: d.y + d.h - d.w * 0.5, rx: Math.PI / 2 }); } }); }
     return this;
@@ -78,7 +78,7 @@ export class Insaat {
     this.parca(x, y, z, yn, K => { const n = Math.max(3, Math.round(w / 1.6)); if (k < 1) for (let i = 0; i <= n; i++) { const X = -g + 2 * g * i / n, X2 = Math.max(-m, Math.min(m, X)), H = h; for (const s of [-1, 1]) K.cubuk([X, 0, s * e], [X2, H, 0], 0.11, AHSAP, { n: 4 }); } if (k < 1) K.cubuk([-m, h, 0], [m, h, 0], 0.15, AHSAP, { n: 4 });
       if (k > 0.3) { const q = k01((k - 0.3) / 0.7), U = (a, b, c, d2, t) => K.yuzey((u, v) => { const f = v * q, s = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], o = [d2[0] + (c[0] - d2[0]) * u, d2[1] + (c[1] - d2[1]) * u, d2[2] + (c[2] - d2[2]) * u]; return [s[0] + (o[0] - s[0]) * f, s[1] + (o[1] - s[1]) * f, s[2] + (o[2] - s[2]) * f]; }, Math.max(2, n), 3, (u, v) => tm[(Math.round(u * n) + Math.round(v * 3)) % 2]); U([-g, 0, e], [g, 0, e], [m, h, 0], [-m, h, 0]); U([g, 0, -e], [-g, 0, -e], [-m, h, 0], [m, h, 0]); U([g, 0, e], [g, 0, -e], [m, h, -0.05], [m, h, 0.05]); U([-g, 0, -e], [-g, 0, e], [-m, h, 0.05], [-m, h, -0.05]); K.kutu(w + sac * 2, 0.24, d + sac * 2, "#6b4527", { y: -0.06 }); } }); return this;
   }
-  baca(x, y, z, r, h, t0, t1) { const k = this.k(t0, t1); if (k) { this.parca(x, y, z, 0, K => { K.boru(r * 0.75, r, h * k, "#d8c8a4", { y: h * k / 2, n: 8 }); if (k >= 1) { K.boru(r * 1.05, r * 0.95, 0.5, "#efe3c4", { y: h, n: 8 }); K.boru(0.05, r * 1.1, r * 1.9, this.kis ? "#eef3f6" : KURSUN, { y: h + r * 1.5, n: 8 }); } }); if (k >= 1) (this.bacalar = this.bacalar || []).push([x, y + h + r, z, r]); } return this; }
+  baca(x, y, z, r, h, t0, t1, renk = "#d8c8a4") { const k = this.k(t0, t1); if (k) { this.parca(x, y, z, 0, K => { K.boru(r * 0.75, r, h * k, renk, { y: h * k / 2, n: 8 }); if (k >= 1) { K.boru(r * 1.05, r * 0.95, 0.5, "#efe3c4", { y: h, n: 8 }); K.boru(0.05, r * 1.1, r * 1.9, this.kis ? "#eef3f6" : KURSUN, { y: h + r * 1.5, n: 8 }); } }); if (k >= 1) (this.bacalar = this.bacalar || []).push([x, y + h + r, z, r]); } return this; }
   // İskele: a→b cephesinin önünde, duvarla birlikte yükselir. hh(u): o anki boy
   iskele(a, b, h, t0, t1, { uz = 1.5, kat = 3, sik = 3.1 } = {}) {
     if (!this.ara(t0 + 0.015, 1) || this.bit) return this; if (this.p > t1 + 0.14) return this; const H = Math.min(h + 2, 2.5 + (h + 1) * this.k(t0, t1)), L = Math.hypot(b[0] - a[0], b[1] - a[1]), yn = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), n = Math.max(1, Math.round(L / sik)), w = L / n, ks = Math.max(1, Math.floor(H / kat)), c = Math.cos(yn), s = Math.sin(yn);

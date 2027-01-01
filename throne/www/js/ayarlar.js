@@ -45,12 +45,12 @@ const IC = {
         + (o.dev ? is("speed", _t("Saat hızı (geliştirici): ×") + o.hiz, "") : "") : "");
   },
   odul(o) {
-    return `<button type="button" class="ayr-s ayr-p${o.prem ? " on" : ""}" data-set="premium">${resim("premium")}<span class="ayr-y"><b>Empeira Premium</b><small>${o.prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${o.prem ? "✓" : _t("İncele")}</em></button>`
+    return `<button type="button" class="ayr-s ayr-p${o.prem ? " on" : ""}" data-set="premium">${resim("premium")}<span class="ayr-y"><b>Emperia Premium</b><small>${o.prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${o.prem ? "✓" : _t("İncele")}</em></button>`
       + is("nisan", _t("Nişanlar"), _t("Kazandığın nişanlar")) + (o.sehzade || o.saltanat ? is("ihsan", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "");
   },
 };
 const govde = () => `<div class="ayr"><div class="ayr-sek" role="tablist">${Object.keys(SEK).map(k => { const [ad, r] = SEK[k](), on = k === D.sek; return `<button type="button" role="tab" data-ay="${k}" aria-selected="${on}" class="${on ? "on" : ""}">${resim(r)}<span>${ad}</span></button>`; }).join("")}</div>`
-  + `<div class="ayr-ic ayr-${D.sek}" role="tabpanel" aria-label="${SEK[D.sek]()[0]}">${IC[D.sek](D.o)}</div><p class="ayr-not">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${D.o.surum}</p></div>`;
+  + `<div class="ayr-ic ayr-${D.sek}" role="tabpanel" aria-label="${SEK[D.sek]()[0]}">${IC[D.sek](D.o)}</div><p class="ayr-not">${_t("Oyun kendini bu cihaza kaydeder.")} · Emperia ${D.o.surum}</p></div>`;
 const boya = () => resimleriBoya($("m-body"));
 
 // o: { sehzade, saltanat, prem, surum, titrer, ios, dev, hiz } · açıksa yalnız içi yenilenir, pencere kıpırdamaz
