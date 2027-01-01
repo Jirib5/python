@@ -106,7 +106,7 @@ export function drawTalker(ctx, x, y, s, id, o = {}) {
   if (kadin) ortuGerdan(ctx, 0, hyA, HR, HR * 1.14, { shY: top - s * 0.004, w: s * 0.078, d: s * 0.1, lw });
   if (L.pearls) { for (let i = 0; i < 11; i++) { const a = Math.PI * (0.15 + i * 0.07); E(ctx, "#f6efe2", Math.cos(a) * sh * 0.36, top + Math.sin(a) * s * 0.1, s * 0.009, s * 0.009); } E(ctx, "#b0222e", 0, top + s * 0.11, s * 0.016, s * 0.02); }
   // boyun ve baş: konuşurken hafif başını sallar
-  const nod = Math.sin(t * 0.7 + (o.seed || 0)) * 0.02 + bakis(t, o.seed || 0, 2.7) * 0.018 + talk * (Math.sin(t * 2.9) * 0.022) + (o.gaze || 0) * 0.03;
+  const nod = Math.sin(t * 0.7 + (o.seed || 0)) * 0.02 + bakis(t, o.seed || 0, 2.7) * 0.018 + talk * (Math.sin(t * 2.9) * 0.022) + ((Array.isArray(o.gaze) ? o.gaze[0] : o.gaze) || 0) * 0.03;
   // Evet: baş iki kez ağır ağır öne iner (yüz aşağı kayar, çene göğse yaklaşır). Hayır: baş boynun üstünde iki yana döner (yüz yana kayar, kulak saklanır).
   const evet = Math.max(basEvet(o.nodT), J.egil || 0), hayir = basHayir(o.hayirT);
   ctx.save(); ctx.translate(hayir * s * 0.008, top + omz * 1.12 + s * 0.02 + evet * s * 0.012); ctx.rotate(nod * (1 - Math.min(1, Math.abs(hayir) + evet) * 0.7) + hayir * 0.03);

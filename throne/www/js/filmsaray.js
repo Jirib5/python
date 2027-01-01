@@ -5,7 +5,7 @@ import { FW, FH, TAU, sahne, tabaka, mevsimi, arasi, orta, kalabalik, halktan, e
 import { derin } from "./derin.js";
 import { person } from "./life.js";
 import { drawHand } from "./el.js";
-import { drawTalker, baslikKoy } from "./talker.js";
+import { drawTalker, baslikKoy, DON } from "./talker.js";
 import { SADE } from "./sehzadeler.js";
 import { dirsek } from "./insan.js";
 import { geceDur, geceCanli } from "./icoda.js";
@@ -202,8 +202,8 @@ export function tebdilGiyin(c, w, h, t, g) {
     if (t > 1.3) { c.save(); c.beginPath(); c.rect(0, 0, X - ac, FH); c.rect(X + ac, 0, FW, FH); c.clip(); drawTalker(c, X, T0, s, "sen", { ...o, look: { ...Y, ...(t < 2.0 ? bas : { hat: "sarik" }) } }); c.restore();
       if (ac > 1) for (const d of [-1, 1]) { const e = X + d * ac, ust = T0 - s * (0.46 - 0.1 * ac / (0.24 * s)); c.save(); c.beginPath(); c.moveTo(e, ust); for (let i = 1; i <= 8; i++) c.lineTo(e - d * (5 + 5 * Math.sin(i * 1.4 + t * 8)), ust + (FH - ust) * i / 8); c.lineTo(e + d * 30, FH); c.quadraticCurveTo(e + d * 20, (ust + FH) / 2, e + d * 8, ust); c.closePath(); c.fillStyle = yatay(c, e - d * 10, e + d * 30, "#3c3327", [0.4, "#75674f"], [1, "#5d5140"]); c.fill(); c.restore(); } }
     // havadaki kavuk ve sade sarık
-    if (t >= 1.0 && t < 1.8) { const [hx, hy] = yolu(t, [[1.0, 0, 0], [1.25, 0, -0.1], [1.45, -0.2, -0.02], [1.8, -0.31, 0.1]]), k = 1 - 0.6 * arasi(t, 1.3, 1.8); c.save(); c.translate(X + hx * s, BY + hy * s); c.rotate(-0.25 * arasi(t, 1.3, 1.7)); baslikKoy(c, 0, 0, r * k, { yuz: null, ...L }, t); c.restore(); } else if (ver) { baslikKoy(c, P[0] + P[2] * 0.155, P[1] - P[2] * 0.535, 30, { yuz: null, ...L }, t); }
-    if (t > 1.4 && t < 2.0) { const [hx, hy] = yolu(t, [[1.4, 0.42, 0.62], [1.55, 0.36, 0.2], [1.75, 0.16, -0.17], [2.0, 0, 0]]); baslikKoy(c, X + hx * s, BY + hy * s, r, { ...Y, sr: undefined }, t); }
+    if (t >= 1.0 && t < 1.8) { const [hx, hy] = yolu(t, [[1.0, 0, 0], [1.25, 0, -0.1], [1.45, -0.2, -0.02], [1.8, -0.31, 0.1]]), k = 1 - 0.6 * arasi(t, 1.3, 1.8); c.save(); c.translate(X + hx * s, BY + hy * s); c.rotate(-0.25 * arasi(t, 1.3, 1.7)); baslikKoy(c, 0, 0, r * k, { yuz: null, ...L }, t, DON); c.restore(); } else if (ver) { baslikKoy(c, P[0] + P[2] * 0.155, P[1] - P[2] * 0.535, 30, { yuz: null, ...L }, t); }
+    if (t > 1.4 && t < 2.0) { const [hx, hy] = yolu(t, [[1.4, 0.42, 0.62], [1.55, 0.36, 0.2], [1.75, 0.16, -0.17], [2.0, 0, 0]]); baslikKoy(c, X + hx * s, BY + hy * s, r, { ...Y, sr: undefined }, t, DON); }
     { const f = 1 + 0.03 * Math.sin(t * 9) + 0.02 * Math.sin(t * 21), q = c.createRadialGradient(470, 560, 60, 560, 480, 760 * f); q.addColorStop(0, "#fff2dc"); q.addColorStop(0.45, "#dcb49c"); q.addColorStop(1, "#4a3a58"); carp(c, q); }
   });
 }

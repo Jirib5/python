@@ -137,7 +137,7 @@ addFlat("hamam", c => {
     // göbek taşında yüzüstü uzanan; tellak arkasında diz çökmüş, iki eliyle sırtını keseliyor
     const q = Math.sin(t * 2.6), kx = 622 + q * 15, ky = 583, tx = 614 + q * 4, ty = 668, s = 224, tel = () => bather(ctx, tx, ty, s, { t, on: 0.64, front: [(kx + 17 - tx) / s, (ky - ty) / s], back: [(kx - 21 - tx) / s, (ky + 2 - ty) / s], frontPose: "fist", backPose: "open", kese: true, pest: "#7a2a5a", pest2: "#f0d890", beard: "#2a1a10", seed: 1, towel: true, skin: "#c8946a" });
     golge(ctx, 614, 598, 52, 6, 0.3); kirp(ctx, () => { ctx.beginPath(); ctx.rect(500, 380, 240, 217); }, tel);
-    lyingBather(ctx, 712, 617, 236, t, { flip: true, pest: "#2f6a8a", skin: ME.skin, sac: ME.sac }); kirp(ctx, () => { ctx.beginPath(); ctx.rect(570, 556, 96, 40); }, tel);
+    lyingBather(ctx, 712, 617, 236, t, { flip: true, pest: "#2f6a8a", skin: ME.skin, kim: ME }); kirp(ctx, () => { ctx.beginPath(); ctx.rect(570, 556, 96, 40); }, tel);
     for (let j = 0; j < 5; j++) oval(ctx, `rgba(255,255,255,${0.75 - j * 0.07})`, 588 + j * 15 + Math.sin(t + j) * 3, 589 + (j % 2) * 4, 6 - (j % 3), 2.8);
     // peştemalle nalını uzatan hizmetkâr
     { const x = 872, y = 752, S = boy(y); bather(ctx, x, y, S, { t: t + 3, dir: -1, front: [0.15, -0.545], back: [-0.02, -0.535], frontPose: "open", backPose: "open", pest: "#2f6b55", pest2: "#f4e2b0", beard: "#7a5a3a", beardLen: 0.7, seed: 4, towel: true, skin: "#dcae88" }); havlular(ctx, x - S * 0.075, y - S * 0.545, S * 0.22); }

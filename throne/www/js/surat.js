@@ -99,7 +99,7 @@ function goz(c, D, L, o, e, E, acik, R, px) {
   const ic = P(-1, h * 0.3 + 0.004), dis = P(1, -h * 0.06), ust = (q = 0) => K.b(P(-0.66, -h * 1.02 - q), P(0.3, -h * 1.62 - q), dis), alt = () => K.b(P(0.56, h * 0.86), P(-0.36, h * 1.14), ic);
   const badem = () => { c.beginPath(); K.m(ic); ust(); alt(); c.closePath(); };
   const kor = o.goz === "kor", bak = kor ? 0 : o.bak * yan, [A0x] = D.q(...P(-0.35, 0)), [A1x] = D.q(...P(0.35, 0)), kis = max(0.35, min(1, abs(A1x - A0x) / (0.7 * rw)));   // uzak gözün irisi de daralır
-  const ir = (cocuk ? 0.096 : 0.086) * (E.iris || 1), iyb = min(h * 0.8 - ir + 0.012, 0.012) + (E.up || 0), [ix0, iy] = D.q(...P(0, iyb)), ix = ix0 + bak * kis, renk = kor ? "#b9c4c2" : kar(L.eye && L.eye.length === 7 ? L.eye : "#4a3020", "#26140a", 0.34);
+  const ir = (cocuk ? 0.096 : 0.086) * (E.iris || 1), iyb = min(h * 0.8 - ir + 0.012, 0.012) + (E.up || 0) + (o.yuk || 0), [ix0, iy] = D.q(...P(0, iyb)), ix = ix0 + bak * kis, renk = kor ? "#b9c4c2" : kar(L.eye && L.eye.length === 7 ? L.eye : "#4a3020", "#26140a", 0.34);
   badem(); c.fillStyle = kar(kadin || cocuk ? "#f8f0e4" : "#f3e8d8", sk, 0.14); c.fill(); c.save(); badem(); c.clip();
   if (yakin) { const [x, y] = D.q(...P(-0.94, h * 0.26)); oval(c, "rgba(196,112,92,.5)", x, y, 0.028 * kis, 0.022); }
   if (yakin && !kor) { const g = c.createRadialGradient(ix, iy + ir * 0.42, ir * 0.15, ix, iy, ir * 1.02); g.addColorStop(0, koy(renk, 1.62)); g.addColorStop(0.55, koy(renk, 1.1)); g.addColorStop(0.86, koy(renk, 0.72)); g.addColorStop(1, koy(renk, 0.42)); oval(c, g, ix, iy, ir * kis, ir); } else oval(c, renk, ix, iy, ir * kis, ir);
@@ -165,6 +165,15 @@ function ense(c, D, renk, acik) {
   for (const y of [-D.yon, D.yon]) { if (y === D.yon && D.A > 0.17) continue; const L = []; const v0 = acik ? -1.13 : -0.62, n = acik ? 15 : 9; for (let i = 0; i <= n; i++) { const v = v0 + (0.54 - v0) * i / n; L.push([D.x(v * (v > 0 ? s : 1), y, ara(G, v)) + y * (0.045 - max(0, v) * 0.05), D.yd(v * (v > 0 ? s : 1))]); }
     c.fillStyle = koy(renk, 0.74); c.beginPath(); yumusat(c, L); c.lineTo(D.x(0.5, y) * 0.5, D.yd(0.72 * s)); c.lineTo(0, -0.5); c.closePath(); c.fill(); }
 }
+// Başı açık olanın tepesi: kısa saç (ya da yeni kazınmış başın gölgesi), alnın üstünde yumuşak bir çizgiyle biter
+function tepe(c, D, renk, R, kazi) {
+  const hv = u => -0.68 + 0.42 * pow(max(0, (abs(u) - 0.5) / 0.46), 1.6), L = []; for (let i = 0; i <= 12; i++) { const u = 0.96 - 1.92 * i / 12; L.push(D.q(u, hv(u))); }
+  c.save(); basYol(c, D); c.clip(); if (kazi) c.globalAlpha *= 0.3; const yol = (q = 0) => { c.beginPath(); c.moveTo(-1.5, -1.6); c.lineTo(1.5, -1.6); c.lineTo(1.5, D.yd(-0.26)); yumusat(c, L.map(([x, y]) => [x, y + q]), false); c.lineTo(-1.5, D.yd(-0.26)); c.closePath(); };
+  const g = c.createLinearGradient(-0.9, -1.1, 0.9, -0.2); g.addColorStop(0, koy(renk, 1.3)); g.addColorStop(0.5, renk); g.addColorStop(1, koy(renk, 0.72)); c.fillStyle = g; yol(); c.fill();
+  if (R > 9) { c.fillStyle = renk; for (const [q, a] of [[0.05, 0.3], [0.1, 0.16]]) { c.globalAlpha *= a; yol(q); c.fill(); c.globalAlpha /= a; } }
+  if (R > 20 && !kazi) for (let i = 0; i < 15; i++) { const u = -0.84 + i * 0.12, v = hv(u), [x0, y0] = D.q(u * 0.72, v - 0.36), [x1, y1] = D.q(u, v + 0.02); c.strokeStyle = i % 2 ? koy(renk, 1.34) : koy(renk, 0.7); c.lineWidth = max(0.012, 0.5 / R); c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + u * 0.06, (y0 + y1) / 2 - 0.03, x1, y1); c.stroke(); }
+  c.restore();
+}
 function sakak(c, D, renk, alt, kal, R) {
   const N0 = 10, v0 = -0.66, w = D.w;
   const en = v => { const q = max(0, min(1, (v - v0) / (alt - v0))); return kal * (0.085 + 0.12 * Math.sqrt(1 - q) + 0.015 * sin(q * 3.1)) * Math.sqrt(1 - pow(q, 7)); };
@@ -223,19 +232,20 @@ function izler(c, D, L, R) {
 }
 
 // Saç ve kulakla birlikte bütün baş. L: { skin, age, beard, beardLen, mustache, brow, sac, eye, yuz, ks, gz, brn, dd, cil, al, yara, genc, woman, gozluk }
-// o: { R: ekrandaki yarıçap (piksel), t, talk, seed, expr, exprT, gaze, goz: "kapali" | "kor", kis, ortu: saç ve kulak örtülü, ara(c): yüzden sonra, kulaktan önce çizilecek }
+// o: { R: ekrandaki yarıçap (piksel), t, talk, seed, expr, exprT, gaze (yana −1…1 ya da [yana, aşağı]), goz: "kapali" | "kor", kis, ortu: saç ve kulak örtülü, ara(c): yüzden sonra, kulaktan önce çizilecek }
 export function suratCiz(c, D, L, o) {
   const R = o.R, px = w => max(w, 0.62 / R), t = o.t || 0, seed = o.seed || 0, expr = o.expr || "sakin", s = D.Y.y, k = D.yon, sac = o.sac || "#2e1c12", dolu = L.beard && L.beardLen > 0.2, gur = L.mustache || dolu;
   c.save(); c.lineCap = c.lineJoin = "round";
   if (!o.ortu) ense(c, D, sac, o.acik);
   tenCiz(c, D, L, o);
+  if (o.acik && !o.ortu) tepe(c, D, sac, R, o.acik === "kazi");
   if (!o.ortu) sakak(c, D, dolu ? L.beard : sac, dolu ? 0.02 : L.age < 15 ? 0.06 : 0.17, L.age > 60 ? 0.8 : 1, R);
   izler(c, D, { ...L, yara: false }, R);
   if (!o.ortu && !o.acik) alinGolge(c, D, R);
   const acik = min(kirp(t, seed), o.exprT != null && o.exprT < 0.2 ? max(0.1, o.exprT / 0.2) : 1) * (o.kis || 1), E = GOZ[expr] || { o: 1 }, E0 = { ...E, o: E.o * (L.age > 58 ? 0.92 : 1) }, kas0 = KAS[expr] || [-0.02, -0.01, 0.01], kr = L.brow || (L.beard ? (L.age > 55 ? kar("#a8a197", L.beard.length === 7 ? L.beard : "#a8a197", 0.3) : L.beard) : L.sac || "#2a160c"), my = (L.age < 15 ? 0.6 : 0.635) * s;
-  const bak = (o.gaze ? o.gaze * 0.05 : bakis(t, seed) * 0.03) + 0.012 + (E.side || 0) * 0.8, ag = o.talk > 0 ? agiz(t, seed) * min(1, o.talk * 1.6) : 0, saskin = expr === "saskin", jaw = ag * 0.085 + (saskin ? 0.05 : 0);
+  const [gx, gy] = Array.isArray(o.gaze) ? o.gaze : [o.gaze, 0], bak = (gx ? gx * 0.05 : bakis(t, seed) * 0.03) + 0.012 + (E.side || 0) * 0.8, ag = o.talk > 0 ? agiz(t, seed) * min(1, o.talk * 1.6) : 0, saskin = expr === "saskin", jaw = ag * 0.085 + (saskin ? 0.05 : 0);
   cizgiler(c, D, L, expr, my, R, px);
-  for (const e of [k, -k]) { goz(c, D, L, { goz: o.goz, bak }, e, E0, acik, R, px); kas(c, D, L, e, expr === "supheli" && e > 0 ? [-0.02, -0.11, 0.07] : kas0, kr, R); }
+  for (const e of [k, -k]) { goz(c, D, L, { goz: o.goz, bak, yuk: gy * 0.045 }, e, E0, acik, R, px); kas(c, D, L, e, expr === "supheli" && e > 0 ? [-0.02, -0.11, 0.07] : kas0, kr, R); }
   if (L.yara) izler(c, D, { ...L, cil: false }, R);
   if (orta(R) && (expr === "mutlu" || expr === "duygulu" || expr === "ofkeli")) for (const e of [-1, 1]) { const [x, y] = D.q(e * 0.5, 0.28 * s); leke(c, x, y, 0.27, expr === "ofkeli" ? "196,58,44" : "216,92,78", 0.26, e === k ? D.co : 1, 0.75); }
   const DD = L.dd || { w: 1, alt: 0.42, gul: 0, yan: 0 }, gul = (GUL[expr] ?? 0.025) + (DD.gul || 0), mw = (saskin ? 0.15 : 0.25) * DD.w * (L.age < 15 ? 0.9 : 1);
