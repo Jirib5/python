@@ -640,7 +640,7 @@ if (window.ResizeObserver && document.getElementById("top")) new ResizeObserver(
 let sleepT0 = 0, sleepT = 0;
 function sleepFrame(now) {
   const ov = $("busyov");
-  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; if (hooks.uykuBitti) hooks.uykuBitti(); ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
+  if (!S || S.p.state !== "uyuyor") { if (sleepT0) { sleepT0 = 0; if (hooks.uykuBitti) hooks.uykuBitti(); if (hooks.ruyaBosalt) hooks.ruyaBosalt(); ov.classList.remove("sleep", "p-yatis", "p-karanlik", "p-ruya"); } return; }
   if (!sleepT0) { sleepT0 = now; ov.classList.add("sleep"); }
   if (now - sleepT < 33) return; sleepT = now;
   const e = (now - sleepT0) / 1000;

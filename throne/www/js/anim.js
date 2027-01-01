@@ -8,7 +8,6 @@ import { person, ME } from "./life.js";
 import { biniciCiz, eyerCiz, SADE_TAKIM } from "./binici.js";
 import { cinsOf, boyunla, donCiz } from "./atcins.js";
 import { bather } from "./hamamart.js";
-import { drawDream } from "./dreamart.js";
 import { hooks, S } from "./state.js";
 import { SEN } from "./sehzadeler.js";
 
@@ -163,22 +162,22 @@ function life(ctx, w, h, m, t, look, ex = {}) {
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const ease = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
-// ============================================================ uyku: yatağa uzanma (hareket.js, uyuyan.js), ay ışığında uyuyuş, kararma, sonra rüya (dreamart.js)
+// ============================================================ uyku: yatağa uzanma (hareket.js, uyuyan.js), ay ışığında uyuyuş, kararma, sonra rüya (ruyaart.js, ruyaart2.js)
+let ilkKare = "";
 export const RUYA_T = 7;   // rüya, yatıştan bu kadar saniye sonra başlar
 export function drawSleep(ctx, w, h, m, e, look, dream, ex) {
   if (e < RUYA_T - 0.4) {
+    ilkKare = "";
     if (hooks.uyku) hooks.uyku(ctx, w, h, m, e, (look && look.robe) || ME.robe, (look && look.trim) || ME.trim, S && S.w.taht && hooks.tahtLook ? hooks.tahtLook() : SEN);
     ctx.fillStyle = `rgba(4,2,6,${clamp01((e - RUYA_T + 1.6) / 1.1)})`; ctx.fillRect(0, 0, w, h);
     return;
   }
-  ctx.fillStyle = "#050206"; ctx.fillRect(0, 0, w, h);
+  const kara = k => { ctx.fillStyle = `rgba(5,2,6,${k})`; ctx.fillRect(0, 0, w, h); };
   if (hooks.uykuBitti) hooks.uykuBitti();
-  if (e < RUYA_T) return;
-  // rüya (ya da rüyasız, deliksiz bir uyku)
-  const a = ease((e - RUYA_T) / 1.6);
-  ctx.save(); ctx.globalAlpha = a;
-  drawDream(ctx, w, h, dream, e - RUYA_T, look, ex);
-  ctx.restore();
+  if (e < RUYA_T) { if (ilkKare !== dream + "|" + w) { ilkKare = dream + "|" + w; if (hooks.ruya) hooks.ruya(ctx, w, h, dream, 0, look, ex); } return kara(1); }   // ekran karanlıkken rüyanın duran katları hazırlanır, açılışı takılmaz
+  // rüya (ya da rüyasız, deliksiz bir uyku) karanlığın içinden açılır
+  if (hooks.ruya) hooks.ruya(ctx, w, h, dream, e - RUYA_T, look, ex);
+  const a = ease((e - RUYA_T) / 1.6); if (a < 1) kara(1 - a);
 }
 
 export const ACTION_ANIMS = { sahne: life };   // disari, kosu, binis, hediye, timar, uyku: hareket.js · mektup: mektupfilm.js

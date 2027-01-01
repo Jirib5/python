@@ -11,15 +11,16 @@ import { sound, sfx, tone } from "./audio.js";
 import { callout } from "./callout.js";
 import { drawTalker } from "./talker.js";
 import { k01, has, azHareket } from "./canli.js";
+import { yaprak } from "./ruyaart2.js";
 
 const TAU = Math.PI * 2, TAM = 5, lerp = (a, b, k) => a + (b - a) * k;
 const oval = (c, r, x, y, a, b = a, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
 const isik = (c, x, y, r, a, k) => { const g = c.createRadialGradient(x, y, 0, x, y, Math.max(1, r)); g.addColorStop(0, `rgba(${k},${a})`); g.addColorStop(1, `rgba(${k},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
 // her rüyanın parçası nerede, dokununca ne uçuşur
 const RUYA = {
-  savas: { yer: [0.42, 0.9], tur: "kivilcim", ses: () => sound("clang") }, deniz: { yer: [0.63, 0.66], tur: "su", ses: () => sound("pour") }, harfler: { yer: [0.72, 0.42], tur: "harf", ses: () => tone(330 * Math.pow(2, [0, 2, 4, 7, 9, 12][Math.floor(Math.random() * 6)] / 12), 0.5, "triangle", 0.05) },
-  cinar: { yer: [0.505, 0.69], tur: "yaprak", ses: () => sound("yel") }, dede: { yer: [0.79, 0.86], tur: "nur", ses: () => sound("tik") }, kabus: { yer: [0.5, 0.52], tur: "nur" }, manisa: { yer: [0.83, 0.76], tur: "cicek", ses: () => sound("chime") },
-  ulak: { yer: [0.2, 0.72], tur: "yildiz", ses: () => sound("nal") }, at: { yer: [0.72, 0.74], tur: "basak", ses: () => sound("yel") },
+  savas: { yer: [0.66, 0.92], tur: "kivilcim", ses: () => sound("clang") }, deniz: { yer: [0.78, 0.84], tur: "su", ses: () => sound("pour") }, harfler: { yer: [0.72, 0.42], tur: "harf", ses: () => tone(330 * Math.pow(2, [0, 2, 4, 7, 9, 12][Math.floor(Math.random() * 6)] / 12), 0.5, "triangle", 0.05) },
+  cinar: { yer: [0.55, 0.69], tur: "yaprak", ses: () => sound("yel") }, dede: { yer: [0.79, 0.86], tur: "nur", ses: () => sound("tik") }, kabus: { yer: [0.5, 0.52], tur: "nur" }, manisa: { yer: [0.83, 0.76], tur: "cicek", ses: () => sound("chime") },
+  ulak: { yer: [0.16, 0.86], tur: "yildiz", ses: () => sound("nal") }, at: { yer: [0.3, 0.9], tur: "basak", ses: () => sound("yel") },
 };
 const muh = () => { const b = S.w.dreams; return b ? b.muh || (b.muh = {}) : {}; };
 export const muhurSay = () => S && S.w.dreams && S.w.dreams.muh ? Object.keys(S.w.dreams.muh).length : 0;
@@ -40,16 +41,16 @@ function dokun(x, y, bas) {
   if (parcaVar() && Math.hypot(x - Q.yer[0] * D.w, y - Q.yer[1] * D.h) < Math.max(40, u * 0.13)) { D.al = D.t; muh()[D.id] = 1; D.yeni = 1; addCounter("ruya_muhur"); sfx("altin"); sound("chime"); titre(40); sac(Q.yer[0] * D.w, Q.yer[1] * D.h, 22); save(); return; }
   if (bas) { D.hal.push([x, y, D.t]); if (D.hal.length > 8) D.hal.shift(); sac(x, y, 10); if (Q.ses && D.t - D.son > 0.12) { D.son = D.t; Q.ses(); } } else if (D.t - (D.iz || 0) > 0.05) { D.iz = D.t; sac(x, y, 2); }
 }
-const HARF = ["ا", "ب", "ج", "د", "و", "ن"];
+const HARF = ["A", "Ş", "Ğ", "Ü", "Ö", "Ç"];
 function parcacik(c, z, u) {
   const q = D.t - z.t, om = 1.5, a = Math.max(0, 1 - q / om), s = u * 0.022 * z.r, tur = RUYA[D.id].tur, agir = { kivilcim: 260, su: 330, yaprak: 40, basak: 120, cicek: 60, harf: -40, nur: -50, yildiz: -20 }[tur]; if (a <= 0) return;
   c.save(); c.translate(z.x + z.vx * q * (tur === "yaprak" ? 0.6 : 1) + (tur === "yaprak" || tur === "cicek" ? Math.sin(q * 5 + z.g) * 12 : 0), z.y + z.vy * q * 0.7 + agir * q * q); c.rotate(z.g + q * (tur === "harf" || tur === "su" ? 0 : 3)); c.globalAlpha = a;
   if (tur === "kivilcim") { c.fillStyle = z.k % 2 ? "#ffe08a" : "#ff9a3a"; c.fillRect(-s * 1.2, -s * 0.18, s * 2.4, s * 0.36); }
   else if (tur === "su") { oval(c, "rgba(225,240,255,.9)", 0, 0, s * 0.45, s * 0.6); }
-  else if (tur === "yaprak") { c.fillStyle = ["#e0a030", "#c87820", "#f0c050"][z.k % 3]; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.5 : s * 1.2, g = i * TAU / 10; c.lineTo(Math.cos(g) * r, Math.sin(g) * r); } c.fill(); }
+  else if (tur === "yaprak") yaprak(c, 0, 0, s * 0.12, 0, ["#e0a030", "#c87820", "#f0c050"][z.k % 3], "rgba(90,40,16,.5)", 0.4 + 0.6 * Math.abs(Math.cos(q * 3 + z.g)));
   else if (tur === "cicek") { for (let i = 0; i < 5; i++) oval(c, ["#e8485a", "#fff2e0", "#f0a0b8"][z.k % 3], Math.cos(i * TAU / 5) * s * 0.5, Math.sin(i * TAU / 5) * s * 0.5, s * 0.38); oval(c, "#f0c040", 0, 0, s * 0.3); }
   else if (tur === "basak") { c.strokeStyle = "#f0d070"; c.lineWidth = s * 0.3; c.beginPath(); c.moveTo(0, -s * 1.2); c.lineTo(0, s * 1.2); c.stroke(); for (let i = -1; i < 2; i++) for (const k of [-1, 1]) oval(c, "#e0b040", k * s * 0.35, i * s * 0.6, s * 0.22, s * 0.42, k * 0.5); }
-  else if (tur === "harf") { c.fillStyle = "#ffe08a"; c.font = `${Math.round(s * 3)}px serif`; c.textAlign = "center"; c.fillText(HARF[z.k], 0, 0); }
+  else if (tur === "harf") { c.fillStyle = "#ffe08a"; c.font = `700 ${Math.round(s * 3)}px "Cormorant Garamond",Georgia,serif`; c.textAlign = "center"; c.fillText(HARF[z.k], 0, 0); }
   else { isik(c, 0, 0, s * 1.8, 0.8, tur === "yildiz" ? "210,225,255" : "255,214,130"); oval(c, "#fff8e0", 0, 0, s * 0.28); }
   c.restore();
 }
@@ -64,9 +65,9 @@ export function ruyaCiz(c, w, h) {
   for (const [x, y, a] of D.hal) { const q = (t - a) / 1.1; if (q > 1) continue; for (const k of [0, 0.25]) if (q > k) { c.strokeStyle = `rgba(255,236,190,${(1 - q) * 0.6})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, u * 0.24 * (q - k), 0, TAU); c.stroke(); } }
   for (const z of D.p) parcacik(c, z, u); D.p = D.p.filter(z => t - z.t < 1.5);
   if (parcaVar()) { const n = azHareket() ? 0.8 : Math.pow(Math.max(0, Math.sin(t * 2.4)), 3); parca(c, X, Y, u * 0.05, 0.4 + 0.6 * n, D.id); c.globalCompositeOperation = "lighter"; isik(c, X, Y, u * (0.09 + 0.07 * n), 0.35 + 0.5 * n, "255,220,130"); c.globalCompositeOperation = "source-over"; c.strokeStyle = `rgba(255,250,220,${n})`; c.lineWidth = 2; const L = u * 0.07 * n; c.beginPath(); c.moveTo(X - L, Y); c.lineTo(X + L, Y); c.moveTo(X, Y - L); c.lineTo(X, Y + L); c.stroke(); }
-  if (D.al) { const q = t - D.al, k = 1 - Math.pow(1 - k01(q / 0.8), 3), x = lerp(X, w / 2, k), y = lerp(Y, h * 0.6, k); isik(c, x, y, u * 0.4, 0.6 * (1 - k01((q - 2) / 1)), "255,220,130"); muhur(c, x, y, u * lerp(0.05, 0.15, k), t); yazi(c, w, w / 2, h * 0.6 + u * 0.22, _t`Mühür parçası ${Math.min(TAM, muhurSay())}/${TAM}`, u * 0.075, "#ffe39a", k01((q - 0.4) * 3)); }
-  else if (D.bit) yazi(c, w, w / 2, h * 0.6, D.bit === 1 ? _t("Kâbusu kovdun!") : _t("Kan ter içinde sıçradın!"), u * 0.09, D.bit === 1 ? "#ffe39a" : "#ffb0a0", k01((t - D.bt) * 3) * k01(2.6 - (t - D.bt)));
-  else if (t > 1 && t < 4.6 && !D.p.length && (D.id === "kabus" || muhurSay() < 2)) yazi(c, w, w / 2, h * 0.9, D.id === "kabus" ? _t("Işığı üstlerine tut!") : _t("Rüyana dokun"), u * 0.06, "#f8ecd2", Math.min(1, (t - 1) * 2, (4.6 - t) * 2)); c.restore();
+  if (D.al && t - D.al < 4.4) { const q = t - D.al, sol = k01((4.4 - q) / 0.9), k = 1 - Math.pow(1 - k01(q / 0.8), 3), x = lerp(X, w / 2, k), y = lerp(Y, h * 0.6, k); isik(c, x, y, u * 0.4, 0.6 * (1 - k01((q - 2) / 1)), "255,220,130"); c.globalAlpha = sol; muhur(c, x, y, u * lerp(0.05, 0.15, k), t); c.globalAlpha = 1; yazi(c, w, w / 2, h * 0.6 + u * 0.22, _t`Mühür parçası ${Math.min(TAM, muhurSay())}/${TAM}`, u * 0.075, "#ffe39a", k01((q - 0.4) * 3) * sol); }   // mühür görünür, sonra rüyayı kapatmasın diye silinir
+  else if (D.bit && !D.al) yazi(c, w, w / 2, h * 0.6, D.bit === 1 ? _t("Kâbusu kovdun!") : _t("Kan ter içinde sıçradın!"), u * 0.09, D.bit === 1 ? "#ffe39a" : "#ffb0a0", k01((t - D.bt) * 3) * k01(2.6 - (t - D.bt)));
+  else if (t > 1 && t < 4.6 && !D.p.length && !D.al && (D.id === "kabus" || muhurSay() < 2)) yazi(c, w, w / 2, h * 0.9, D.id === "kabus" ? _t("Işığı üstlerine tut!") : _t("Rüyana dokun"), u * 0.06, "#f8ecd2", Math.min(1, (t - 1) * 2, (4.6 - t) * 2)); c.restore();
 }
 // toplanan parçalarla mühür; ad: tam olunca okunan ad
 function muhur(c, x, y, r, t, tam = 0) {

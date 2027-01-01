@@ -37,7 +37,7 @@ function serit(W, V, y0, y1, q, ciz, ust) {
 const kaydir = (c, k, W, H, y, w, off) => { const o = ((off % W) + W) % W; for (let X = -o; X < w + 24; X += W) c.drawImage(k, X, y, W, H); if (o < 24) c.drawImage(k, -o - W, y, W, H); };
 
 // ---------- bitkiler
-function kavak(c, x, y, h, mv, toh) {   // Porsuk kavağı: ince uzun, dalları göğe toplanmış
+export function kavak(c, x, y, h, mv, toh) {   // Porsuk kavağı: ince uzun, dalları göğe toplanmış
   const g = "#7a6a56"; c.fillStyle = yatay(c, x - h * 0.016, x + h * 0.016, acik(g, 0.2), koyu(g, 0.3)); c.beginPath(); c.moveTo(x - h * 0.016, y); c.lineTo(x - h * 0.006, y - h * 0.6); c.lineTo(x + h * 0.006, y - h * 0.6); c.lineTo(x + h * 0.016, y); c.fill();
   if (mv === "kis") { c.strokeStyle = g; for (let i = 0; i < 30; i++) { const v = 0.16 + i * 0.027, d = i % 2 ? 1 : -1, L = h * (0.05 + 0.15 * (1 - v)) * (0.8 + rs(i + toh) * 0.4); c.lineWidth = Math.max(0.4, h * 0.006 * (1.3 - v)); c.beginPath(); c.moveTo(x, y - h * v); c.quadraticCurveTo(x + d * L * 0.42, y - h * v - L * 0.35, x + d * L * 0.46, y - h * v - L * 1.1); c.stroke(); } return; }
   const T = mv === "guz" ? ["#8a661c", "#c6962a", "#eccb5e"] : ["#2f5029", "#527d38", "#8db259"], en = v => h * 0.078 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(Math.max(0, (v - 0.1) / 0.9), 0.62))), 0.75);

@@ -39,7 +39,7 @@ export function sahne(c, w, h, K, ad, durCiz, canli) {
   OLC = Math.min(2, Math.ceil(q0 * 10) / 10);                            // duran resim, kameranın en yakın hâline göre bir kez boyanır (zEn)
   c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.scale(f.k, f.k); c.translate(-f.x, -f.y); c.lineJoin = c.lineCap = "round";
   const D = dur(ad, durCiz, OLC); c.drawImage(D.cv, 0, 0, FW, FH); if (canli) canli(c, D.d, f);
-  c.restore(); kenar(c, w, h);
+  c.restore(); if (!K.kenarsiz) kenar(c, w, h);
 }
 export function tabaka(c, ad, ciz) { const D = dur(ad, ciz, OLC); c.drawImage(D.cv, 0, 0, FW, FH); return D.d; }
 export function kenar(c, w, h, a = 0.5) { const g = c.createRadialGradient(w / 2, h * 0.46, Math.min(w, h) * 0.42, w / 2, h * 0.46, Math.max(w, h) * 0.76); g.addColorStop(0, "rgba(14,6,4,0)"); g.addColorStop(1, `rgba(14,6,4,${a})`); c.fillStyle = g; c.fillRect(0, 0, w, h); }
