@@ -3574,7 +3574,8 @@ body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transit
 #sv button:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
 #sv svg { width: 20px; height: 20px; color: #ffe2a0; }
 @media (max-width: 760px) and (orientation: landscape) { .sv-u .ms { display: none; } #sv button { min-width: 46px; font-size: 11px; } .sv-u { max-width: calc(100% - 276px); } .sv-u .or { padding: 0 6px; margin: 0 5px; } }
-@media (orientation: portrait) { .sv-u { max-width: calc(100% - 16px); } .sv-g, .sv-z { top: calc(max(6px, env(safe-area-inset-top)) + 54px); } }
+@media (max-width: 460px) and (orientation: portrait) { .sv-u .ms { width: 20px; height: 20px; } .sv-u .yn > span { min-width: 62px; } }
+@media (orientation: portrait) { .sv-u { max-width: calc(100% - 16px); } .sv-u .or { padding: 0 9px; margin: 0 7px; } .sv-g, .sv-z { top: calc(max(6px, env(safe-area-inset-top)) + 54px); } }
 
 /* 2.72: 3B şantiye: sahne eski tuvalin altında durur, dokunuş üstteki tuvalden gelir */
 .im.esr .im-l .uc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

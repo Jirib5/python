@@ -24,7 +24,7 @@ function dus(B, e) { if (!B.u3) return; const u = B.u3; B.u3 = null; ucHata("sav
 function ciz(B) {
   const q = s => B.kok.querySelector(s), d = (k, i, y, a) => `<button type="button" data-sv="${k}"${a || ""}>${ic(IK[i])}<span>${y}</span></button>`;
   q(".sv-g").innerHTML = B.u3 ? d("kus", "kus", B.goz === "kus" ? _t("Merkez") : _t("Kuşbakışı")) + d("yer", "yer", B.goz === "yer" ? _t("Yukarı") : _t("Yere in")) : "";
-  q(".sv-z").innerHTML = d("hiz", "hiz", B.hiz + "×", ` aria-label="${_t("Hız")} ${B.hiz}"`) + d("dur", B.dur ? "sur" : "dur", B.dur ? _t("Sürdür") : _t("Durdur"), ` aria-pressed="${B.dur}"`) + d("gec", "gec", _t("Geç")); B.kok.classList.toggle("dur", B.dur); B.yaz = -1;
+  q(".sv-z").innerHTML = d("hiz", "hiz", B.hiz + "×", ` aria-label="${_t("Hız")} ${B.hiz}"`) + d("dur", B.dur ? "sur" : "dur", B.dur ? _t("Sürdür") : _t("Duraklat"), ` aria-pressed="${B.dur}"`) + d("gec", "gec", _t("Geç")); B.kok.classList.toggle("dur", B.dur); B.yaz = -1;
 }
 function ust(B) {   // üst bar: iki taraf, o anki sayı ve moral; kayıttaki ilk ve son sayı arasında yürür
   const k = Math.round(B.bt * 5); if (B.yaz === k) return; B.yaz = k; const b = B.b, el = B.kok.querySelector(".sv-u"), ad = PROV[b.p] ? PROV[b.p].name : "";
