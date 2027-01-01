@@ -74,7 +74,7 @@ export class Insaat {
   }
   // Kırma çatı: önce mertekler, sonra kiremit
   cati(x, y, z, w, d, h, t0, t1, { yn = 0, renk = KIREMIT, sac = 1, kir = 0.5 } = {}) {
-    if (this.p < t0) return this; const k = this.k(t0, t1), g = w / 2 + sac, e = d / 2 + sac, m = Math.max(0.06, g - e * 2 * kir), tm = this.kis ? ["#eef3f6", "#e2eaef"] : [renk, "#9b412d"];
+    if (this.p < t0) return this; const k = this.k(t0, t1), g = w / 2 + sac, e = d / 2 + sac, m = Math.max(0.06, g - e * 2 * kir), tm = this.kis ? ["#eef3f6", "#e2eaef"] : [renk, "#" + new T.Color(renk).multiplyScalar(0.86).getHexString()];
     this.parca(x, y, z, yn, K => { const n = Math.max(3, Math.round(w / 1.6)); if (k < 1) for (let i = 0; i <= n; i++) { const X = -g + 2 * g * i / n, X2 = Math.max(-m, Math.min(m, X)), H = h; for (const s of [-1, 1]) K.cubuk([X, 0, s * e], [X2, H, 0], 0.11, AHSAP, { n: 4 }); } if (k < 1) K.cubuk([-m, h, 0], [m, h, 0], 0.15, AHSAP, { n: 4 });
       if (k > 0.3) { const q = k01((k - 0.3) / 0.7), U = (a, b, c, d2, t) => K.yuzey((u, v) => { const f = v * q, s = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], o = [d2[0] + (c[0] - d2[0]) * u, d2[1] + (c[1] - d2[1]) * u, d2[2] + (c[2] - d2[2]) * u]; return [s[0] + (o[0] - s[0]) * f, s[1] + (o[1] - s[1]) * f, s[2] + (o[2] - s[2]) * f]; }, Math.max(2, n), 3, (u, v) => tm[(Math.round(u * n) + Math.round(v * 3)) % 2]); U([-g, 0, e], [g, 0, e], [m, h, 0], [-m, h, 0]); U([g, 0, -e], [-g, 0, -e], [-m, h, 0], [m, h, 0]); U([g, 0, e], [g, 0, -e], [m, h, -0.05], [m, h, 0.05]); U([-g, 0, -e], [-g, 0, e], [-m, h, 0.05], [-m, h, -0.05]); K.kutu(w + sac * 2, 0.24, d + sac * 2, "#6b4527", { y: -0.06 }); } }); return this;
   }

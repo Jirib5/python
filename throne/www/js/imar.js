@@ -17,7 +17,8 @@ import { sound } from "./audio.js";
 import { simgeSvg } from "./simge.js";
 import { KW, KH, iz, ters, yapiResmi } from "./kasaba.js";
 import { sahneCiz, sahneSil } from "./izosahne.js";
-import { k01, cik, yay, has as rnd } from "./canli.js";
+import { ucAcik, ucAl, ucHata, ucYavasSoz } from "./ucyukle.js";
+import { azHareket, k01, cik, yay, has as rnd } from "./canli.js";
 
 const TAU = Math.PI * 2;
 const TW = KW, TH = KH;   // kasaba resminin ölçüsü (kasaba.js)
@@ -244,6 +245,19 @@ function order(g, p, i, id, cb) {
 
 // ============================================================ görünüm: harita ve kasaba
 const V = { open: false, g: null, mode: "map", cam: { x: 0, y: 0, z: 1 }, tcam: { x: TW / 2, y: TH / 2, z: 1 }, sel: null, hover: null, p: null, hp: -1, t0: 0, ptr: new Map(), drag: null, pinch: null, tap: null, onClose: null, onChange: null };
+// ---- 3B şehir (uc/imar3.js): aynı arsalar, aynı kamera sayıları. Kurulamazsa ya da düşerse 2B resim sürer
+const U3 = { s: null, no: "", mod: null, bek: 0 };
+const uc3 = () => V.mode === "town" ? U3.s : null;
+function uc3Kapat() { if (U3.s) { const s = U3.s; U3.s = null; U3.no = ""; s.birak(); } const d = $("rw-imar"); if (d) d.classList.remove("uc"); }
+const uc3Dus = e => { ucHata("imar", e); uc3Kapat(); };
+const uc3Iste = () => { if (ucAcik() && !U3.mod && !U3.bek) { U3.bek = performance.now(); ucAl("imar").then(m => { U3.mod = m; }, e => ucHata("imar", e)).finally(() => { U3.bek = 0; }); } };
+// dönen: "ciz" 3B çizildi, "bek" iniyor (bulut dursun), "" 2B çizilsin
+function uc3Ciz(ctx, w, h, T, P, o, cam, now) {
+  if (!ucAcik()) { if (U3.s) uc3Kapat(); return ""; } if (!U3.mod) { uc3Iste(); return U3.bek && now - U3.bek < 6000 && !V.iki ? "bek" : (V.iki = true, ""); } if (V.iki) return "";   // 2B açıldıysa şehirdeyken değişmez, sonraki girişte 3B gelir
+  const no = [T.p, o.ay, o.ev, o.yol, o.anit].join("|");
+  try { if (U3.no !== no) { uc3Kapat(); U3.s = U3.mod.imar3($("rw-imar"), { T, P, o, kayip: uc3Dus, yavas: ucYavasSoz }); U3.no = no; $("rw-imar").classList.add("uc"); } U3.s.kam(cam.x, cam.y, cam.z); U3.s.ciz(now, ctx, w, h, P, o.hay, o.hayT, V.sec, V.hp, azHareket()); return "ciz"; } catch (e) { uc3Dus(e); return ""; }
+}
+window.__imr3 = () => U3.s;
 const vcam = () => V.mode === "map" ? V.cam : V.tcam;
 const dims = () => { const c = $("rwi-cv"), r = c.getBoundingClientRect(); return [r.width, r.height]; };
 function ensureDom() {
@@ -268,7 +282,7 @@ function ensureDom() {
     if (!prev) { hoverAt(e.offsetX, e.offsetY); return; }
     V.ptr.set(e.pointerId, [e.offsetX, e.offsetY]);
     if (V.pinch && V.ptr.size === 2) { const [a, b] = [...V.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / (V.pinch.d || d)); V.pinch.d = d; return; }
-    if (V.drag) { const c = vcam(), dx = e.offsetX - prev[0], dy = e.offsetY - prev[1]; V.drag.moved += Math.abs(dx) + Math.abs(dy); c.x -= dx / c.z; c.y -= dy / c.z; V.hed = null; clampV(); }
+    if (V.drag) { const c = vcam(), dx = e.offsetX - prev[0], dy = e.offsetY - prev[1]; V.drag.moved += Math.abs(dx) + Math.abs(dy); if (uc3()) { const a = s2w(...prev), b = s2w(e.offsetX, e.offsetY); c.x += a[0] - b[0]; c.y += a[1] - b[1]; } else { c.x -= dx / c.z; c.y -= dy / c.z; } V.hed = null; clampV(); }
   });
   const up = e => {
     const had = V.ptr.has(e.pointerId); V.ptr.delete(e.pointerId);
@@ -280,10 +294,10 @@ function ensureDom() {
   cv.addEventListener("pointerleave", () => { V.hover = null; V.hp = -1; });
   cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
 }
-const s2w = (sx, sy) => { const [w, h] = dims(), c = vcam(); return [(sx - w / 2) / c.z + c.x, (sy - h / 2) / c.z + c.y]; };
+const s2w = (sx, sy) => { const u = uc3(), q = u && u.yer(sx, sy); if (q) return iz(q[0], q[1]); const [w, h] = dims(), c = vcam(); return [(sx - w / 2) / c.z + c.x, (sy - h / 2) / c.z + c.y]; };
 function zoomAt(sx, sy, k) {
   const c = vcam(), [wx, wy] = s2w(sx, sy), [w, h] = dims();
-  c.z = clamp(c.z * k, minZ(), V.mode === "map" ? 6 : 3); V.hed = null;
+  c.z = clamp(c.z * k, minZ(), V.mode === "map" ? 6 : 3); V.hed = null; if (uc3()) { uc3().kam(c.x, c.y, c.z); const [ax, ay] = s2w(sx, sy); c.x += wx - ax; c.y += wy - ay; clampV(); return; }
   c.x = wx - (sx - w / 2) / c.z; c.y = wy - (sy - h / 2) / c.z; clampV();
 }
 function minZ() { const [w, h] = dims(); return V.mode === "map" ? Math.max(w / WW, h / WH) : Math.max(Math.min(w / TW, h / TH), 0.42); }
@@ -301,6 +315,7 @@ function cityAt(sx, sy) {
 }
 // yapılar yukarı doğru yükselir: önce dokunulan nokta, sonra biraz altındaki zemin denenir
 function plotAt(sx, sy) {
+  if (uc3()) return uc3().arsa(sx, sy);
   const [X, Y] = s2w(sx, sy), T = town(V.p); for (const dy of [0, 12, 24, 36]) { const [x, y] = ters(X, Y + dy), i = T.plots.findIndex(pl => x >= pl.x - 3 && x <= pl.x + pl.w + 3 && y >= pl.y - 3 && y <= pl.y + pl.h + 3); if (i >= 0) return i; } return -1;
 }
 function hoverAt(sx, sy) {
@@ -359,18 +374,18 @@ export function openImar(g, o = {}) {
 }
 export const imarOpen = () => V.open;
 export function closeImar() {
-  V.open = false; $("rw-imar").hidden = true; terrFor(V.g, null);
+  uc3Kapat(); V.iki = false;  V.open = false; $("rw-imar").hidden = true; terrFor(V.g, null);
   const cb = V.onClose; V.onClose = null; if (cb) cb();
 }
 // çift dokunuş: harita şehre dalar, bulutlar kapanır, açılınca kasabadasın
 function girSehir(p) { if (!p || V.gec) return; V.sel = null; info(); V.gec = { p, t: performance.now(), x: V.cam.x, y: V.cam.y, z: V.cam.z }; sound("yel"); }
 function enterTown(p) {
-  if (!p) return;
+  if (!p) return; V.iki = false; uc3Iste();
   V.mode = "town"; V.p = p; V.hp = -1; V.cek = null; V.hed = null; settle(V.g, p); $("rwi-info").hidden = true; kapatSec(); setHead(); V.acT = performance.now();
   const [w, h] = dims(); V.tcam.z = Math.max(minZ(), Math.min(h / 400, w / 430)); V.tcam.x = 545; V.tcam.y = 285 - 24 / V.tcam.z; clampV();
   sound("page");
 }
-function toMap() { kapatSec(); V.mode = "map"; setHead(); info(); }
+function toMap() { uc3Kapat(); V.iki = false; kapatSec(); V.mode = "map"; setHead(); info(); }
 function changed() { setHead(); if (V.onChange) V.onChange(); }
 
 // ---------- arsa paneli: önce arsa anlatılır, sonra yapı seçilir; seçilen yapı arsanın üstünde hayal gibi belirir
@@ -397,12 +412,12 @@ function plotModal(i) {
   b.innerHTML = `${kapa}<div class="rwi-bas"><span class="rwi-tur ${bos ? "bos" : pl.kind}">${simgeSvg(bos ? "tac" : pl.kind === "vakif" ? "cami" : "kilit")}</span><div><b>${esc(ad)}</b><small>${esc(acik)}</small></div><span class="rwi-boy">${pul(pl.sz)}<small>${esc(pl.area === "out" ? _t("Tarla") : pl.area === "sea" ? _t("Rıhtım") : BOY[pl.sz]())}</small></span></div><div class="rwi-opts">${kart || `<p>${esc(_t("Burada yapılacak bir şey kalmadı."))}</p>`}</div>${alt}`;
   const y2 = b.querySelector(".rwi-opts"); if (ayni && y2) { y2.scrollTop = st; y2.scrollLeft = st; }
   b.querySelectorAll("[data-imb]").forEach(q => q.addEventListener("click", () => { V.hay = V.hay === q.dataset.imb ? null : q.dataset.imb; V.hayT = performance.now(); sound("wood"); plotModal(i); }));
-  const k = b.querySelector("[data-imk]"); if (k) k.addEventListener("click", () => { const id = k.dataset.imk; order(g, p, i, id, () => { changed(); if (V.open && V.mode === "town" && V.p === p && S.pl[i] && S.pl[i].b) { V.hay = null; V.toz = { i, t: performance.now() }; for (let q = 0; q < 4; q++) setTimeout(() => sound(q % 2 ? "wood" : "pick"), q * 170); plotModal(i); } }); });
+  const k = b.querySelector("[data-imk]"); if (k) k.addEventListener("click", () => { const id = k.dataset.imk; order(g, p, i, id, () => { changed(); if (V.open && V.mode === "town" && V.p === p && S.pl[i] && S.pl[i].b) { V.hay = null; V.toz = { i, t: performance.now() }; if (uc3()) uc3().toz(i); for (let q = 0; q < 4; q++) setTimeout(() => sound(q % 2 ? "wood" : "pick"), q * 170); plotModal(i); } }); });
 }
 // seçilen arsa panelin örtmediği yere kayar
 function odakla(pl) { const [w, h] = dims(), [X, Y] = iz(pl.x + pl.w / 2, pl.y + pl.h / 2), z = V.tcam.z, dik = h > w; V.hed = { x: X + (dik ? 0 : w * 0.24 / z), y: Y + (dik ? h * 0.2 / z : -10) }; }
 function cekicVur(i) {
-  const g = V.g, x = tst(g, V.p).pl[i], now = monthIdx(g); if (!x || !x.b || x.e <= now) return; V.vur = { i, t: performance.now() }; sound(Math.random() < 0.5 ? "pick" : "wood"); if (x.yar) return;
+  const g = V.g, x = tst(g, V.p).pl[i], now = monthIdx(g); if (!x || !x.b || x.e <= now) return; V.vur = { i, t: performance.now() }; if (uc3()) uc3().vur(i); sound(Math.random() < 0.5 ? "pick" : "wood"); if (x.yar) return;
   if (!V.cek || V.cek.i !== i || V.cek.p !== V.p) V.cek = { i, p: V.p, n: 0 }; V.cek.n++;
   if (V.cek.n >= 8) { x.yar = 1; x.e = Math.max(now, x.e - 1); V.cek = null; if (x.e <= now) { x.e = now; } sound("alkis"); toast(_t("Ustalar coştu: bir ay kazandın.")); changed(); }
   plotModal(i);
@@ -461,8 +476,8 @@ function durum(g, p) { const S = tst(g, p), now = monthIdx(g), P = {}; for (cons
 function drawTown(ctx, w, h, t) {
   const g = V.g, p = V.p, T = town(p), P = durum(g, p), c = V.tcam, D = ensureIm(g).duz || {}, now = performance.now(), L = LANDMARK[p], dpr = Math.min(2, window.devicePixelRatio || 1), o = { ay: g.m, ev: D.ev || 0, yol: D.yol || 0, anit: !!L && !(L.from && g.y < L.from), hay: V.sec >= 0 && V.hay && T.plots[V.sec] && !(P[V.sec] || {}).b ? [V.sec, V.hay] : null, hayT: V.hayT || 0 };
   const ac = k01((now - (V.acT || 0)) / 900); if (V.hed) { const k = 0.12; c.x += (V.hed.x - c.x) * k; c.y += (V.hed.y - c.y) * k; if (Math.hypot(V.hed.x - c.x, V.hed.y - c.y) < 0.6) V.hed = null; }
-  const z = c.z * (0.72 + 0.28 * cik(ac)); if (!sahneCiz(ctx, w, h, dpr, { x: c.x, y: c.y, z }, T, P, o, t, now, V.sec, V.hp)) { V.acT = now; ctx.fillStyle = "#d8cdb8"; ctx.fillRect(0, 0, w, h); bulut(ctx, w, h, 1); return; }
-  if (V.toz) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else { ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } ctx.restore(); } }
+  const z = c.z * (0.72 + 0.28 * cik(ac)); const u3 = uc3Ciz(ctx, w, h, T, P, o, { x: c.x, y: c.y, z }, now); if (u3 === "bek" || (!u3 && !sahneCiz(ctx, w, h, dpr, { x: c.x, y: c.y, z }, T, P, o, t, now, V.sec, V.hp))) { V.acT = now; ctx.fillStyle = "#d8cdb8"; ctx.fillRect(0, 0, w, h); bulut(ctx, w, h, 1); return; }
+  if (V.toz && !u3) { const k = (now - V.toz.t) / 900, pl = T.plots[V.toz.i]; if (k >= 1 || !pl) V.toz = null; else { ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(z, z); ctx.translate(-c.x, -c.y); for (let i = 0; i < 18; i++) { const A = i / 18 * TAU, [X, Y] = iz(pl.x + pl.w / 2 + Math.cos(A) * pl.w * (0.3 + k * 0.5), pl.y + pl.h / 2 + Math.sin(A) * pl.h * (0.3 + k * 0.6)); ctx.fillStyle = `rgba(226,200,150,${0.7 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y - k * 16, 4 + k * 9, 0, TAU); ctx.fill(); } ctx.restore(); } }
   const gr = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.5, w / 2, h / 2, Math.max(w, h) * 0.76); gr.addColorStop(0, "rgba(255,190,90,0)"); gr.addColorStop(1, "rgba(50,14,16,.34)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
   if (ac < 1) bulut(ctx, w, h, 1 - cik(ac));
 }

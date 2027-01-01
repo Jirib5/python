@@ -3580,3 +3580,5 @@ body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transit
 .im.esr .im-l .uc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .im.esr.uc #esr-cv { touch-action: none; cursor: grab; }
 @media (orientation: portrait) { .im.esr.uc #esr-cv { touch-action: pan-y; } }
+
+#rw-imar > .uc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #rw-imar.uc #rwi-cv { background: none; }

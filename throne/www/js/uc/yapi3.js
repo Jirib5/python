@@ -35,7 +35,7 @@ function malzeme(az) {
   K.kutu(4.4, 0.7, 3, "#7a4f2a", { x: 24, y: 0.35, z: 30 }); K.kutu(4, 0.1, 2.6, "#f4f1e6", { x: 24, y: 0.72, z: 30 }); K.ekle(new T.ConeGeometry(1.8, 1.5, 9), "#d8c294", { x: 29.5, y: 0.7, z: 30 }); return K.bitir();
 }
 // ---------- insanlar: küçük kalabalık, yürüyüş ve çekiç kolu ekran kartında
-class Kisiler {
+export class Kisiler {
   constructor(S, L) {
     this.L = L; this.g = []; const tur = [...new Set(L.map(k => k.m))]; this.U = { uT: { value: 0 } };
     for (const ad of tur) { const Q = L.filter(k => k.m === ad), G = asker(ad, S.kad > 0), A = new T.InstancedBufferAttribute(new Float32Array(Q.length * 4), 4); G.setAttribute("iA", A); const M = new T.MeshLambertMaterial({ vertexColors: true }), U = this.U; M.onBeforeCompile = s => { s.uniforms.uT = U.uT; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 bb; attribute vec4 iA; uniform float uT; attribute vec3 iR;\nvoid _d(inout vec3 p, float y, float a){ float c = cos(a), s = sin(a); vec2 q = vec2(p.y - y, p.z); p.y = y + q.x * c - q.y * s; p.z = q.x * s + q.y * c; }").replace("#include <color_vertex>", "#include <color_vertex>\nif (bb.y > 0.5) vColor.rgb = iR;").replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat w = uT * 5.5 + iA.x; if (bb.x > 0.5 && bb.x < 2.5) _d(transformed, 0.86, -sin(w) * 0.5 * iA.y * (bb.x < 1.5 ? 1.0 : -1.0)); if (bb.x > 2.5 && bb.x < 3.5) _d(transformed, 1.36, -iA.z * (0.55 + 0.75 * max(0.0, sin(uT * 6.0 + iA.x)))); if (bb.x < 0.5 || bb.x > 2.5) _d(transformed, 0.9, iA.w + iA.z * 0.18 * max(0.0, sin(uT * 6.0 + iA.x))); transformed.y += abs(sin(w)) * 0.05 * iA.y;"); };
@@ -48,7 +48,7 @@ class Kisiler {
   }
   at() { for (const { m } of this.g) { this.S.s.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); } }
 }
-const yolYap = P => { let u = 0; const L = P.map((p, i) => { if (i) u += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); return [p[0], p[1], u]; }); L.u = u; return L; };
+export const yolYap = P => { let u = 0; const L = P.map((p, i) => { if (i) u += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); return [p[0], p[1], u]; }); L.u = u; return L; };
 
 // ---------- sahne
 const HAVASI = { bahar: "gun", yaz: "ikindi", guz: "ikindi", kis: "kis" };

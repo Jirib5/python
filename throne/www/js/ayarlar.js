@@ -36,7 +36,7 @@ const IC = {
       + grup(_t("Mektup dili"), `<div class="ayr-mek">${resim("mektup", ` data-dil="${lang()}"`)}<label><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></div>`, "tam");
   },
   oyun(o) {
-    const uc = anahtar("uc", _t("3B sahneler"), ucVar() ? _t("Savaşlar ve şantiyeler üç boyutlu görünür") : _t("Bu cihaz 3B çizemiyor"), ucIstek() && ucVar(), !ucVar());
+    const uc = anahtar("uc", _t("3B sahneler"), ucVar() ? _t("Savaşlar, şantiyeler ve şehirler üç boyutlu görünür") : _t("Bu cihaz 3B çizemiyor"), ucIstek() && ucVar(), !ucVar());
     return uc + (o.saltanat ? "" : anahtar("kisa", _t("Kısa saltanat"), _t("Padişahlık iki cevaplı kararlarla ilerler"), settings.kisa === true))
       + (o.sehzade ? anahtar("guide", _t("Başlangıç görevleri"), _t("İlk günlerde birer birer verilen görevler"), settings.guide !== false) : "")
       + is("kelime", _t("Eski kelimeler"), _t("Oyunda geçen Osmanlı sözlerinin anlamı"))
