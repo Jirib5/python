@@ -860,3 +860,4 @@ html.saltanat body:has(#rw-taht:not([hidden])) #toasts#toasts#toasts{top:calc(74
   #scene:not(.asking):not(.mg) { grid-template-columns: minmax(0, min(62%, (100vh - 130px) * 4 / 3)) minmax(360px, 1fr); }
   #s-saray { padding-inline: max(28px, calc((100% - 1720px) / 2)); }
 }
+@media (orientation: landscape) and (max-height: 520px) { body:has(#co-serit:not(.git)) #toasts { margin-bottom: 62px; } }   /* alttaki görev şeridi bildirimi örtmesin */

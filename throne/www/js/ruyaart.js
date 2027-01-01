@@ -210,7 +210,7 @@ function ulakSehir(c) {   // ufkun altın şehri: yamaç yamaç evler, ortada se
 const SEHCAM = g => { const Y = x => 470 - 66 * Math.exp(-Math.pow((x - 300) / 210, 2)); for (let i = 0; i < 90; i++) { const x = 12 + rs(i * 3) * 650, y = Math.min(496, Y(x) + 16 + rs(i * 7) * 56); isik(g, x, y, 7, "255,196,104", 0.5); kut(g, "#ffe2a0", x - 1, y - 1.5, 2, 3); } isik(g, 312, 380, 90, "255,214,140", 0.35); for (let i = -2; i < 3; i++) { kut(g, "#ffe6ac", 312 + i * 15 - 2, 372, 4, 8); isik(g, 312 + i * 15, 376, 12, "255,206,120", 0.5); } };
 let ISK = null;   // meşalenin aydınlattığı yer, kendi küçük tuvalinde
 DUS.ulak = { K: (w, h) => kam(w, h, 600, 430, 770), dur: ulakGok, canli(c, D, f, d) {
-  const s = Math.max(176, Math.min(268, f.vw * 0.475, f.vh * 0.5)), dik = f.vw < 480, X = f.x + f.vw * (dik ? 0.5 : 0.44), hiz = 2.45 * s, yol = d * hiz + 300, Y = 716, seh = yumusak(k01((d - 11) / 8));
+  const s = Math.max(176, Math.min(268, f.vw * 0.475, f.vh * 0.5)), dik = f.vw < 480, X = f.x + f.vw * (dik ? 0.5 : 0.44), hiz = 2.45 * s, yol = d * hiz + 300, Y = 716, seh = yumusak(k01((d - 5) / 6));
   for (let i = 0; i < 5; i++) { const x = wrap(rs(i) * 1700 - d * (3 + i), -300, 1400); c.globalAlpha = 0.34; pofBulut(c, x, 120 + i * 56, 260 + i * 34, 30); c.globalAlpha = 1; }
   serit(c, f, "ulUzak", 1600, 360, 540, yol * 0.018, ulakUzak, UT.uzak);
   if (seh > 0) { const sx = f.x + f.vw * (dik ? 0.5 : 0.7) - 320; c.save(); c.globalAlpha *= seh; isik(c, sx + 320, 440, 330, "255,206,130", 0.34); const v = seritTuval(c, "ulSehir", 680, 250, 502, ulakSehir, "#7d78b4", SEHCAM); c.drawImage(v, sx, 268, 680, 252); c.restore(); }

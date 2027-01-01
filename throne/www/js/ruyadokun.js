@@ -22,7 +22,7 @@ const RUYA = {
   cinar: { yer: [0.55, 0.69], tur: "yaprak", ses: () => sound("yel") }, dede: { yer: [0.79, 0.86], tur: "nur", ses: () => sound("tik") }, kabus: { yer: [0.5, 0.52], tur: "nur" }, manisa: { yer: [0.83, 0.76], tur: "cicek", ses: () => sound("chime") },
   ulak: { yer: [0.16, 0.86], tur: "yildiz", ses: () => sound("nal") }, at: { yer: [0.3, 0.9], tur: "basak", ses: () => sound("yel") },
 };
-const muh = () => { const b = S.w.dreams; return b ? b.muh || (b.muh = {}) : {}; };
+const muh = () => { const b = S.w.dreams || (S.w.dreams = { last: [], seen: {}, none: 0 }); return b.muh || (b.muh = {}); };
 export const muhurSay = () => S && S.w.dreams && S.w.dreams.muh ? Object.keys(S.w.dreams.muh).length : 0;
 let D = null;
 const basla = id => { D = { id, t: 0, son: 0, near: 0, kov: 0, p: [], hal: [], el: null, al: 0, bit: 0 }; };
