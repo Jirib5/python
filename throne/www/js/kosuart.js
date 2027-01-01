@@ -73,7 +73,7 @@ export function ufuk(c, w, h, off, tur = "kosu", hor = 0.525) {
 }
 
 // yağmurdan kalan su: kıyısı eğri büğrü, çevresi ıslak toprak, içinde göğün ve ağaçların aksi
-function golcuk(g, x, y, a, b, i) {
+export function golcuk(g, x, y, a, b, i) {
   const yol = k => { g.beginPath(); for (let j = 0; j <= 18; j++) { const u = j / 18 * Math.PI * 2, q = k * (0.84 + 0.16 * Math.sin(u * 2 + i * 1.7) + 0.13 * Math.sin(u * 3 + i) + 0.05 * Math.sin(u * 7 + i * 2)), X = x + Math.cos(u) * a * q, Y = y + Math.sin(u) * b * q * (Math.sin(u) > 0 ? 1.1 : 0.9); j ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); };
   yol(1.3); g.fillStyle = "rgba(66,42,22,.34)"; g.fill(); yol(1.1); g.fillStyle = "rgba(48,30,16,.5)"; g.fill();
   const r = g.createLinearGradient(0, y - b, 0, y + b); r.addColorStop(0, "#6f6a60"); r.addColorStop(0.35, "#8c9ca6"); r.addColorStop(1, "#b9c8ce"); g.save(); yol(1); g.fillStyle = r; g.fill(); g.clip();
