@@ -15,8 +15,9 @@ const no = () => dayIndex() % OYUN_SAYI, ad = () => oyunAdi(no());
 SCENES.karagoz = () => {
   const oyun = no(), isim = oyunAdi(oyun);
   const sc = makeScene({ title: _t("Karagöz oyunu · ") + isim, life: "karagoz", draw: (ctx, w, h) => perdeUzak(ctx, w, h) });
-  sc.canLeave = () => !sc.busy;
+  sc.canLeave = () => !sc.busy; let basladi = false;
   async function oyna() {
+    if (basladi) return; basladi = true;   // perde bir kez açılır
     const o = await perdeAc({ no: oyun, yagis: ["yagmur", "kar"].includes(weatherOf().id) }); if (R.scene !== sc) return; if (!o.bitti) return sc.leave();
     // Satırlar arasında saat akmaz; oyun bitince toplam yarım saat geçmiş olur.
     await sc.run({ title: _t("Oyun bitiyor, seyirciler alkışlıyor"), minutes: 30, kind: "sakin", mental: -12, physical: -2, traits: { sosyal: .6, zeka: .2, sabir: .2 }, live: false, real: 1.5, hemen: true });
@@ -26,7 +27,7 @@ SCENES.karagoz = () => {
     sc.setText(_t`Perdenin arkasından hayalî çıkıp eğiliyor. Seyirciler gülüyor, alkışlıyor; muhafızlardan biri hâlâ Karagöz'ün sözünü tekrarlıyor: "${o.soz}"\n\nHayalî sana dönüp göz kırpıyor: "Perde bir aynadır, şehzadem. Gülen kendine güler."\n\nYarım saat su gibi geçti. Gülmek iyi geldi; zihnin dinlendi.`);
     sc.setChoices([{ text: _t("Avludan ayrıl"), fn: sc.leave }]);
   }
-  sc.enter = () => { S.p.loc = "avlu"; sc.setText(["yagmur", "kar"].includes(weatherOf().id) ? _t("Yağış yüzünden Karagöz perdesi avlunun revakları altına kuruldu. Kandiller sönüyor.") : _t("Avluda kandiller sönüyor, perdenin arkasında bir ışık yanıyor.")); sc.setChoices([{ text: _t("Oyunu izle"), main: true, fn: oyna }, { text: _t("Kalk"), small: true, fn: sc.leave }]); oyna(); };
+  sc.enter = () => { S.p.loc = "avlu"; sc.setText(["yagmur", "kar"].includes(weatherOf().id) ? _t("Yağış yüzünden Karagöz perdesi avlunun revakları altına kuruldu. Kandiller sönüyor.") : _t("Avluda kandiller sönüyor, perdenin arkasında bir ışık yanıyor.")); sc.setChoices([]); oyna(); };   // oyun kendiliğinden başlar; perdenin köşesindeki düğmeyle kalkılır
   return sc;
 };
 

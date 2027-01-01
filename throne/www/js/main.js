@@ -83,7 +83,7 @@ import { drawSleep, RUYA_T } from "./anim.js";
 import { playerLook, kumas } from "./shop.js";
 import { kayitYuzu } from "./sehzadesec.js";
 import { azHareket } from "./canli.js";
-import { settings, saveSettings, setSound, initAudio, sound, surfaceOf } from "./audio.js";
+import { settings, saveSettings, setSound, setDuzey, initAudio, sound, surfaceOf } from "./audio.js";
 import { kanalKapali } from "./miks.js";
 import { titre, titrerMi } from "./titresim.js";
 import { VERSION, princeName } from "./config.js";
@@ -91,9 +91,9 @@ import { kelimeKur, kelimeListe } from "./kelime.js";
 import "./shop.js";
 import { buy, buyBlock, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
-import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
+import { yonBaslat, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
-import { LANGS, lang } from "./lang.js";
+import { ayarlarAc } from "./ayarlar.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from "./util.js";
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
 import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
@@ -113,6 +113,7 @@ import { realmSlotInfo, hasRealmSave } from "./realm.js";
 import { gerilimOn, kavgaUyum, filmYukle } from "./gerilim.js";
 
 // Geliştirici kipi (adres sonunda ?dev): saat hızı gibi deneme ayarlarını açar.
+const tahtKipi = () => document.documentElement.classList.contains("realm-on");   // saltanat ekranı açık
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 const DEV = /[?&]dev\b/.test(location.search) || (() => { try { return localStorage.getItem("throne-dev") === "1"; } catch (e) { return false; } })();
 
@@ -216,47 +217,15 @@ const ACTIONS = {
   sel: id => { R.mapSel = id; R.html.saray = null; render(); },
   preview: () => { closeModal(); showPreview(); },
   letter: i => openLetter(+i),
-  settings() {
-    // Düzenli ayarlar: bölümler, anahtarlar, dil seçimi, premium kartı, oyun işleri
-    const sw = (id, label, on, sub = "") => `<button type="button" class="st-row" data-set="${id}" role="switch" aria-checked="${on}"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="st-sw${on ? " on" : ""}" aria-hidden="true"></i></button>`;
-    const seg = (id, label, opts, cur) => `<div class="st-row st-segrow"><span><b>${label}</b></span><span class="st-seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-set="${id}:${v}" class="${v === cur ? "on" : ""}" aria-pressed="${v === cur}">${t}</button>`).join("")}</span></div>`;
-    const tile = (id, ic, label, sub) => `<button type="button" class="st-tile" data-set="${id}"><i aria-hidden="true">${ic}</i><b>${label}</b><small>${sub}</small></button>`;
-    const prem = isPremium();
-    let h = `<div class="st">`
-      + `<section><h4>${_t("Ses ve görünüm")}</h4>`
-      + sw("sound", _t("Ses"), !!settings.sound, IOS ? _t("Ses gelmiyorsa telefonun sessiz düğmesini kapat") : _t("Bütün sesleri açar, kapatır"))
-      + (settings.sound ? sw("ortam", _t("Arka plan sesleri"), settings.ortam !== false, _t("Kuş, rüzgâr, çeşme, çarşı kalabalığı"))
-        + sw("muzik", _t("Müzik"), settings.muzik !== false, _t("Ut, kanun ve ney ezgileri")) : "")
-      + (titrerMi() && matchMedia("(pointer: coarse)").matches ? sw("titresim", _t("Titreşim"), settings.titresim !== false, _t("Şah çekilince telefon titrer")) : "")
-      + seg("text", _t("Yazı boyutu"), [["n", _t("Normal")], ["b", _t("Büyük")]], settings.bigText ? "b" : "n")
-      + sw("kisa", _t("Kısa saltanat"), settings.kisa === true, _t("Padişahlık iki cevaplı kararlarla ilerler"))
-      + `<button type="button" class="st-row" data-set="kelime"><span><b>${_t("Eski kelimeler")}</b><small>${_t("Oyunda geçen Osmanlı sözlerinin anlamı")}</small></span><i class="st-ok" aria-hidden="true">›</i></button>`
-      + `</section>`
-      + `<section><h4>Dil · Language</h4>` + seg("lang", isEN ? "Language" : "Dil", [["tr", "Türkçe"], ["en", "English"]], isEN ? "en" : "tr")
-        + `<label class="st-row"><span><b>${_t("Mektup dili")}</b><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small></span><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></section>`
-      + `<button type="button" class="st-prem${prem ? " on" : ""}" data-set="premium"><span class="st-crown" aria-hidden="true">♛</span><span><b>Empeira Premium</b><small>${prem ? _t("Açık · desteğin için teşekkürler") : _t("3×·5× hız, reklamsız ödüller, tek seferlik")}</small></span><em>${prem ? "✓" : _t("İncele")}</em></button>`
-      + `<section><h4>${_t("Ödüller")}</h4><div class="st-tiles">`
-      + tile("nisan", "✪", _t("Nişanlar"), _t("Kazandığın nişanlar"))
-      + (S ? tile("ihsan", "✦", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "")
-      + `</div></section>`;
-    if (S) h += `<section><h4>${_t("Oyun")}</h4>` + sw("guide", _t("Başlangıç görevleri"), settings.guide !== false, _t("İlk günlerde birer birer verilen görevler")) + `<div class="st-acts">`
-      + `<button type="button" class="b s" data-set="ogretici">${_t("Ekran rehberini yeniden aç")}</button>`
-      + `<button type="button" class="b s" data-set="preview">${_t("Oyun özetini yeniden gör")}</button>`
-      + `<button type="button" class="b s" data-set="olcum">${_t("Oyun izi")}</button>`
-      + `<button type="button" class="b s" data-set="save">${_t("Şimdi kaydet")}</button>`
-      + `<button type="button" class="b s" data-set="title">${_t("Ana ekran")}</button>`
-      + (DEV ? `<button type="button" class="b s" data-set="speed">${_t("Saat hızı (geliştirici): ×") + S.speed}</button>` : "")
-      + `<button type="button" class="b s danger" data-set="new">${_t("Yeni oyun")}</button></div></section>`;
-    h += `<p class="st-note">${_t("Oyun kendini bu cihaza kaydeder.")} · Empeira ${VERSION}</p></div>`;
-    modal(_t("Ayarlar"), h, [{ text: _t("Kapat"), small: true, main: true }], "", true);
-    $("modal").classList.add("setm");
+  settings() {   // görünüşü ayarlar.js'te; düğmelerin işi aşağıda (data-set)
+    ayarlarAc({ sehzade: !!S && !tahtKipi(), saltanat: tahtKipi(), prem: isPremium(), surum: VERSION, titrer: titrerMi() && matchMedia("(pointer: coarse)").matches, ios: IOS, dev: DEV, hiz: S ? S.speed : 1 });
   },
   olcum() {
     modal(_t("Oyun izi"), olcumMetni() + "\n\n" + _t("Bu bilgiler yalnız bu cihazda durur, hiçbir yere gönderilmez."), [{ text: _t("Kapat"), main: true },
       { text: _t("Kopyala"), small: true, fn: () => { try { navigator.clipboard.writeText(olcumMetni()).then(() => toast(_t("Kopyalandı.")), () => {}); } catch (e) {} } }, { text: _t("Sil"), small: true, fn: () => { olcumSil(); toast(_t("Silindi.")); } }]);
   },
   about() {
-    modal("Empeira " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
+    modal("Emperia " + VERSION, _t("1566 güzünde Kütahya'daki şehzade sarayında geçen bir hayat ve hanedan oyunu. Şehzade Selim ile Nurbanu'nun kurgusal küçük oğlusun.\n\nTarihî kişiler ve olaylar gerçektir; ayrıntılar ve konuşmalar kurgudur.\n\nOyun bu cihaza kendini kaydeder.") + "\n\n" + _t("Yapımcılar: ") + "Şeref Ali Kalaycı · Kerem Kaya");
   },
   save() { toast(save() ? _t("Oyun kaydedildi.") : _t("Kayıt yapılamadı.")); },
   speed: s => { S.speed = clamp(+s, 0.25, 60); render(); },
@@ -278,7 +247,7 @@ const ACTIONS = {
     const vote = myVote();
     const body = _t`<div class="pm">
       <div class="pm-hero"><div class="pm-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 44 L14 20 L24 32 L32 14 L40 32 L50 20 L54 44 Z" fill="url(#pmg)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="46" width="44" height="6" rx="2" fill="url(#pmg)"/><circle cx="32" cy="12" r="3" fill="#fff3c4"/><defs><linearGradient id="pmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#c8902e"/></linearGradient></defs></svg></div>
-        <h2>${on ? _t("Premium açık") : _t("Empeira Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
+        <h2>${on ? _t("Premium açık") : _t("Emperia Premium")}</h2><p>${on ? _t("Desteğin için teşekkürler, şehzadem.") : _t("Hikâyenin tamamı ücretsiz. Premium yalnızca rahatlık verir.")}</p></div>
       <div class="pm-grid">
         ${tile("»", _t("3× ve 5× hız"), _t("Saatin üstündeki düğmeyle"))}
         ${tile("✦", _t("Reklamsız"), _t("İhsan doğrudan iki kat"))}
@@ -320,7 +289,7 @@ document.addEventListener("click", e => {
 // Saat: konuşma, sahne, çarşı ya da bir pencere açıkken kendiliğinden durur; bir iş sürerken akar.
 hooks.speedMult = speedMult;
 olcumBaslat(() => { const rl = $("realm"); if (rl && !rl.hidden) return { yer: _t("Padişahlık") }; if (!$("title").hidden || !S) return { yer: _t("Ana menü") }; return { yer: (LOCATIONS[S.p.loc] || S.p.loc), gun: dayIndex() + 1, bolum: S.w.chapter }; });
-hooks.yeniOyun = () => showSlots();
+hooks.yeniOyun = () => showSlots(); hooks.ayarlar = () => ACTIONS.settings();
 // Şehzadelikten padişahlığa: sorulmaz. Kayıt "cag" ile işaretlenir; o kayda dönülünce kaldığı saltanat açılır.
 // Asıl padişahlık şehzade düzenindeki uzun saltanattır (realmui.js); iki cevaplı kısa hâli (tahtta.js) Ayarlar'dan açılır.
 const detayli = () => settings.kisa !== true && !/[?&]kisa=1/.test(location.search);
@@ -366,7 +335,7 @@ hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
 // bir yerden çıkınca, harita açıkken sırların haberi sorulur (sim.js cagriSor)
 { let bos = 0; setInterval(() => { bos = S && $("title").hidden && !R.scene && !R.travelling && !document.hidden ? bos + 1 : 0; if (bos === 3 || bos > 3 && bos % 20 === 0) cagriSor(); }, 400); }
-hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || hayaletOn() || simyaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || hayaletOn() || simyaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
@@ -380,9 +349,9 @@ $("bo-wake").addEventListener("click", wakeEarly);
   const fs = $("fs"); fs.hidden = !tamEkranVar();
   fs.addEventListener("click", async () => {
     if (tamEkranda()) return tamEkranKapat();
-    if (await tamEkranAc() === "yok") { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); }
+    if (!await tamEkranAc()) { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); }
   });
-  yonBaslat();
+  yonBaslat(() => !!S && $("title").hidden && $("modal").hidden && !R.scene && !R.callout, () => toast(_t("Dik de yatay da oynayabilirsin. Telefonu yan çevirince resimler genişler."), 5600));
 }
 
 // ---------- klavye
@@ -605,6 +574,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const [k, v] = b.dataset.set.split(":"); sound("click");
   if (k === "sound") { setSound(!settings.sound); return ACTIONS.settings(); }
+  if (k === "duzey") { setDuzey(+v); return ACTIONS.settings(); }
   if (k === "ortam" || k === "muzik") { settings[k] = settings[k] === false; saveSettings(); kanalKapali(k, settings[k] === false); return ACTIONS.settings(); }
   if (k === "titresim") { settings.titresim = settings.titresim === false; saveSettings(); titre([120, 60, 120]); return ACTIONS.settings(); }
   if (k === "kisa") { settings.kisa = settings.kisa !== true; saveSettings(); return ACTIONS.settings(); }

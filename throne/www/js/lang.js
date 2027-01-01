@@ -5,7 +5,7 @@ import { settings } from "./audio.js";
 
 // [kod, kendi adıyla, Türkçe adı, yön]
 export const LANGS = [
-  ["tr", _t("Türkçe"), _t("Türkçe"), "ltr"], ["ota", _t("Osmanlıca · عثمانلیجه"), _t("Osmanlı Türkçesi"), "rtl"],
+  ["tr", _t("Türkçe"), _t("Türkçe"), "ltr"],
   ["en", _t("English"), _t("İngilizce"), "ltr"], ["de", _t("Deutsch"), _t("Almanca"), "ltr"], ["fr", _t("Français"), _t("Fransızca"), "ltr"],
   ["es", "Español", _t("İspanyolca"), "ltr"], ["it", _t("Italiano"), _t("İtalyanca"), "ltr"], ["pt", "Português", _t("Portekizce"), "ltr"],
   ["ru", "Русский", _t("Rusça"), "ltr"], ["uk", "Українська", _t("Ukraynaca"), "ltr"], ["pl", _t("Polski"), _t("Lehçe"), "ltr"],
@@ -20,7 +20,6 @@ export const LANGS = [
 // Mektup: başlık ve altı satır (ağabeye yazılan aynı mektup, her dilde)
 const L = {
   tr: ["Bismillâhirrahmânirrahîm", "Saadetli kardeşim hazretlerine,", "selam ve duadan sonra malûm ola ki", "bu tarafta cümlemiz sıhhat ve afiyetteyiz.", "Pederimiz hazretleri dahi hayır iledirler.", "Sizi gayet özledik, mektubunuza muntazırız.", "Bâki, daima Hak Teâlâ hıfzeylesin."],
-  ota: ["بسم الله الرحمن الرحیم", "سعادتلو قرنداشم حضرتلرینه", "سلام و دعادن صکره معلوم اوله که", "بو طرفده جمله مز صحت و عافیتده یز", "پدرمز حضرتلری دخی خیر ایله درلر", "سزی غایت اوزلدك، مکتوبکزه منتظرز", "باقی دائم حق تعالی حفظ ایلیه"],
   en: ["In the Name of God, the Merciful", "To my most fortunate brother,", "after greetings and prayers, be it known", "that all of us here are in good health.", "Our noble father, too, is well.", "We miss you dearly and await your letter.", "May God Almighty keep you always."],
   de: ["Im Namen Gottes, des Barmherzigen", "An meinen hochgeschätzten Bruder,", "nach Gruß und Gebet sei dir kundgetan,", "dass wir hier alle wohlauf sind.", "Auch unserem Vater geht es gut.", "Wir vermissen dich und warten auf deinen Brief.", "Gott der Allmächtige behüte dich stets."],
   fr: ["Au nom de Dieu, le Miséricordieux", "À mon très cher frère,", "après le salut et les prières, sache", "que nous sommes tous ici en bonne santé.", "Notre père, lui aussi, se porte bien.", "Tu nous manques ; nous attendons ta lettre.", "Que Dieu Tout-Puissant te garde toujours."],
@@ -51,11 +50,11 @@ const L = {
 };
 
 // Mektup dili ayrı bir ayardır (mlang); seçilmediyse arayüz diliyle yazılır
-export const lang = () => settings.mlang || settings.lang || LANG;
+export const lang = () => LANGS.some(l => l[0] === settings.mlang) ? settings.mlang : settings.lang || LANG;   // kaldırılan bir dil seçiliyse oyunun dili
 export const langInfo = (c = lang()) => LANGS.find(l => l[0] === c) || LANGS[0];
 export function letterScript(c = lang()) {
   const t = L[c] || L.tr, info = langInfo(c), rtl = info[3] === "rtl";
-  const arabic = ["ota", "ar", "fa", "ur"].includes(c);
+  const arabic = ["ar", "fa", "ur"].includes(c);
   const cjk = ["ja", "zh", "ko"].includes(c);
   return {
     head: t[0], lines: t.slice(1), rtl,

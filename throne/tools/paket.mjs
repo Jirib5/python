@@ -32,6 +32,6 @@ const ucsuz = new Set(), gez2 = y => { if (ucsuz.has(y)) return; ucsuz.add(y); f
 const UC = CIK.map(([y]) => y).filter(y => !ucsuz.has(y)); if (!UC.length) throw new Error("3B parçaları bulunamadı");
 const js = (await readdir(D + "js")).filter(f => !UC.includes(f)).map(f => `"./js/${f}"`).join(", ");
 let sw = await readFile(D + "sw.js", "utf8");
-sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./${AD["style.css"]}", "./${AD["oyunlar.css"]}", "./${SIMGE}", "./manifest.json", "./icons/icon.svg", ${js}];`);
+sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./${AD["style.css"]}", "./${AD["oyunlar.css"]}", "./${SIMGE}", "./manifest.json", "./icons/ikon-64.png", "./icons/ikon-180.png", "./icons/ikon-192.png", ${js}];`);
 await writeFile(D + "sw.js", sw);
 console.log("dist/ hazır:", js.split(",").length, "js dosyası, açılışta", ilk, "kB; sonradan inen 3B:", (await Promise.all(UC.map(kb))).reduce((a, b) => a + b, 0), "kB");

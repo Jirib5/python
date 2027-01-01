@@ -138,7 +138,7 @@ import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
 import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { kelimeListe } from "./kelime.js";
-import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
+import { tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { yanDiz, bolgeBar } from "./yandiz.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
 import { sound, sfx } from "./audio.js";
@@ -847,7 +847,7 @@ function reignEnd() {
   const heir = canContinue(G), dl = dynLine(G);
   if (dl && !heir) E.text += "\n\n" + dl;
   if (heir) E.text += "\n\n" + _t`Taht şimdi Şehzade ${heir.name} için bekliyor.`;
-  const sup = isSupporter() ? _t("\n\nEmpeira'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
+  const sup = isSupporter() ? _t("\n\nEmperia'yı destekleyenler\n✦ ") + ((G.c[G.player].ruler || [])[0] || _t("Kurucu destekçi")) + _t(" · kurucu destekçi\nDesteğin için teşekkürler.") : "";
   const S = SONLAR[sonBul(G)];   // her son kendi adıyla ve kendi sözüyle açılır
   story(S[0] + " " + S[1], S[2] + "\n\n" + E.text + sup, [
     ...(heir ? [{ text: _t`Hanedanla devam et: Sultan ${heir.name}`, main: true, fn: () => { closeModal(); const sc = continueDynasty(G, G.court.collapsed ? { hal: 1 } : {}); G.over = 0; U.busy = false; renderAll(); saveRealm(); if (sc) showCourt(sc, G, () => { renderAll(); saveRealm(); }); } }] : []),
@@ -975,7 +975,7 @@ function renderNav() {
 }
 function flowBlocked() {
   return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || fasilOn() || dolapOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || delilOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
-    || yildizVar(G) || tutorialOn() || calloutOpen() || yonAcik() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
+    || yildizVar(G) || tutorialOn() || calloutOpen() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
   modal(_t("Yapılacaklar"), ajandaHtml(G), [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm");
@@ -1850,7 +1850,7 @@ function act0(name, arg) {
 }
 function menu() {
   const tp = tipsOn();
-  modal(_t("Menü"), `<div class="pn">${tiles(tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
+  modal(_t("Menü"), `<div class="pn">${tiles(tile("⚙", _t("Ayarlar"), `data-mn="ayar"`) + tile("💾", _t("Kayıt yuvaları"), `data-mn="slots"`)
     + tile("📜", cokIs() ? _t("Huzura gelen iş: çok") : _t("Huzura gelen iş: az"), `data-mn="isler"`, { cls: cokIs() ? "on" : "" })
     + tile("ⓘ", tp ? _t("Açıklamalar: açık") : _t("Açıklamalar: kapalı"), `data-mn="tips"`, { cls: tp ? "on" : "", title: _t("Açıklamaları göster ya da gizle") })
     + tile("🧭", _t("Saray rehberi"), `data-mn="rehber"`) + tile("🔍", _t("Bul"), `data-mn="bul"`) + tile("📖", _t("Eski kelimeler"), `data-mn="kelime"`)
@@ -1860,8 +1860,9 @@ function menu() {
   $("modal").classList.add("rwm");
 }
 function menuAct(k) {
+  if (k === "ayar") return hooks.ayarlar && hooks.ayarlar();
   if (k === "slots") return slotMenu();
-  if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (s === "yok") toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
+  if (k === "tam") { closeModal(); if (tamEkranda()) tamEkranKapat(); else tamEkranAc().then(s => { if (!s) toast(_t("Bu görünümde tam ekran açılamadı.")); }); return; }
   if (k === "isler") { cokIsYaz(!cokIs()); return menu(); }
   if (k === "tips") { toggleTips(); return menu(); }
   if (k === "rehber") { closeModal(); return act("rehber"); }
