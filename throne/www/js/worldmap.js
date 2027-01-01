@@ -211,7 +211,8 @@ export function banner(ctx, x, y, s, col, t, cult) {
   for (let i = 0; i <= 6; i++) { const u = i / 6; ctx.lineTo(x + u * s * 0.9, y - s * 1.6 + Math.sin(t * 5 + u * 4) * s * 0.06 * u); }
   for (let i = 6; i >= 0; i--) { const u = i / 6; ctx.lineTo(x + u * s * 0.9 - (i === 6 ? s * 0.15 : 0), y - s * 1.12 + Math.sin(t * 5 + u * 4) * s * 0.06 * u); }
   ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(30,15,10,.6)"; ctx.lineWidth = Math.max(0.6, s * 0.025); ctx.stroke();
-  if (cult === "osm" || cult === "kir" || cult === "fas" || cult === "tatar") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.beginPath(); ctx.arc(x + s * 0.4, y - s * 1.36, s * 0.13, 0.6, TAU - 0.6); ctx.arc(x + s * 0.44, y - s * 1.36, s * 0.1, TAU - 0.6, 0.6, true); ctx.fill(); }
+  if (cult === "osm" && s > 9) { ctx.fillStyle = "rgba(255,245,220,.92)"; for (const [u, v] of [[0.24, 1.46], [0.24, 1.26], [0.56, 1.36]]) { const X = x + s * u, Y = y - s * v + Math.sin(t * 5 + u * 4.4) * s * 0.06 * u, r = s * 0.075; ctx.beginPath(); ctx.arc(X, Y, r, 0.6, TAU - 0.6); ctx.arc(X + r * 0.36, Y, r * 0.78, TAU - 0.72, 0.72, true); ctx.fill(); } }   // üç hilalli sancak
+  else if (cult === "osm" || cult === "kir" || cult === "fas" || cult === "tatar") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.beginPath(); ctx.arc(x + s * 0.4, y - s * 1.36, s * 0.13, 0.6, TAU - 0.6); ctx.arc(x + s * 0.44, y - s * 1.36, s * 0.1, TAU - 0.6, 0.6, true); ctx.fill(); }
   else if (cult === "saf") { ctx.fillStyle = "rgba(255,226,140,.95)"; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = s * (i % 2 ? 0.085 : 0.14); ctx.lineTo(x + s * 0.42 + Math.cos(a) * r, y - s * 1.36 + Math.sin(a) * r); } ctx.fill(); }
   else if (cult === "eu" || cult === "rus") { ctx.fillStyle = "rgba(255,245,220,.9)"; ctx.fillRect(x + s * 0.38, y - s * 1.52, s * 0.07, s * 0.32); ctx.fillRect(x + s * 0.28, y - s * 1.4, s * 0.27, s * 0.07); }
 }

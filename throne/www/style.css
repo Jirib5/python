@@ -1425,6 +1425,7 @@ button.ayr-s:active, .ayr-k:active { transform: translateY(1px); }
 .ayr-oyun { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .ayr-oyun .ayr-s { grid-column: span 2; }
 .ayr-oyun .ayr-s[role] { grid-column: span 3; }
+.ayr-oyun .ayr-s[role]:nth-child(3) + .ayr-s:not([role]) { grid-column: span 3; }
 .ayr-oyun .ayr-kir { grid-column: 1 / -1; justify-self: center; min-width: min(330px, 100%); padding-right: 22px; }
 .ayr-oyun .ayr-s { gap: 10px; padding-right: 9px; }
 .ayr-oyun .ayr-r { width: 58px; height: 58px; }
@@ -1447,7 +1448,7 @@ button.ayr-s:active, .ayr-k:active { transform: translateY(1px); }
   .ayr-sek .ayr-r { width: 46px; height: 46px; }
   .ayr-ic { grid-template-columns: minmax(0, 1fr); }
   .ayr-oyun { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ayr-oyun .ayr-s { grid-column: auto; }
+  .ayr-oyun .ayr-s, .ayr-oyun .ayr-s[role]:nth-child(3) + .ayr-s:not([role]) { grid-column: auto; }
   .ayr-oyun .ayr-s[role], .ayr-oyun .ayr-kir { grid-column: 1 / -1; justify-self: stretch; }
   .ayr-oyun .ayr-s:not([role]) { align-content: start; align-items: center; } .ayr-oyun .ayr-r { width: 50px; height: 50px; }
   .ayr-oyun .ayr-s:not([role], .ayr-kir) { grid-template-columns: auto minmax(0, 1fr); gap: 6px 9px; } .ayr-oyun .ayr-s:not([role], .ayr-kir) .ayr-y { display: contents; } .ayr-oyun .ayr-s:not([role], .ayr-kir) small { grid-column: 1 / -1; padding-left: 2px; }

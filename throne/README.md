@@ -23,6 +23,20 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.73.0: yumuşak yüzler, çeşitli insanlar, okunabilir Türkçe yazılar ve 3B sahneler
+
+- **Yüzler:** Herkesin yüzü yumuşadı: ince çizgiler, yuvarlak çene, sakin gözler, yanağa karışan sakal. Baş sağa sola dönünce göz, burun, bıyık ve ağız birlikte ve orantılı döner.
+- **Arka plandaki insanlar:** Kıyafet, başlık, sakal, yaş ve duruş birbirinden farklı. Askerler, atlılar ve hanedanın çocukları da çeşitlendi.
+- **3B sahneler (Kerem'in 2.72.0'ı ile birleşti):** Savaşlar, şantiyeler ve şehir imarı üç boyutlu. Deniz gerçek dalgalarla çizilir, batan gemi bütünüyle suya gömülür. Ayarlar › Oyun › 3B sahneler düğmesiyle kapatılabilir.
+- **Ayarlar:** Üstte dört resimli bölüm (Ses, Dil ve yazı, Oyun, Ödüller). Her satırın resmi var, ses yüksekliği çubukla ayarlanır. Padişahlıktaki menüden de açılır.
+- **Elçiler, Halk ve Tersane sayfaları** baştan çizildi: elçi konakları ve bayraklar, At Meydanı'nda halk, tezgâhta yükselen gemi.
+- **Yazılar Türkçe:** Resimlerdeki eski yazıların yerini okunabilir Türkçe aldı: kapılar, duvarlar, fermanlar, mektuplar, mühürler, kitap sayfaları. Kara mühürlü mektubun altına şehzade kendi adıyla imza atar. Menülerdeki ve sahnelerdeki ağır Osmanlıca sözler sadeleşti. Mektup dillerinden Osmanlıca kalktı.
+- **Ekran yönü:** Oyun ana ekrana eklenince dik de yatay da açılır; "Telefonu yan çevir" ekranı kalktı.
+- **Simge:** Ana ekrandaki simge artık "Akşamüstü avlu" resmi.
+- **Uzun saltanatlar:** Kapıya gelenler için 98 yeni hikâye ve 23 yeni yüz eklendi. Görülen bir sahne yıllarca tekrar gelmez.
+- **Karagöz:** Gösteri kendiliğinden başlar; ikinci kez başlatan düğme kalktı.
+- **Takvim:** Oyun 1 Rebiülevvel 974 günü başlar.
+
 ## 2.72.0: 3B sahneler
 
 - **Savaşlar üç boyutlu**: kareli meydan, kara, deniz ve kuşatma savaşları 3B sahnede geçer. Kurallar, zar ve sonuçlar 2B ile aynıdır.
