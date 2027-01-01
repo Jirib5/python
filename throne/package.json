@@ -4,14 +4,16 @@
   "private": true,
   "description": "Empeira: 1566 Kütahya Sarayı'nda geçen hayat ve hanedan simülasyonu",
   "scripts": {
+    "uc": "node tools/uc.mjs",
     "build": "node tools/paket.mjs",
     "serve": "python3 -m http.server 8080 --directory www",
     "android": "npx cap sync android && npx cap open android",
     "ios": "npx cap sync ios && npx cap open ios"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
-    "@capacitor/cli": "^6.1.0"
+    "esbuild": "0.25.12",
+    "@capacitor/cli": "^6.1.0",
+    "three": "0.188.0"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.0",

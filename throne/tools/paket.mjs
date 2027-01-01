@@ -27,8 +27,11 @@ let html = (await readFile(D + "index.html", "utf8")).replace(/data-kb="\d+" dat
 for (const [eski, yeni] of Object.entries(AD)) { if (html.split(`"${eski}"`).length !== 2) throw new Error("index.html içinde bir kez geçmeli: " + eski); html = html.replace(`"${eski}"`, `"${yeni}"`); }
 html = html.replace("</head>", [...ilkler].filter(y => y !== ana).map(y => `<link rel="modulepreload" href="js/${y}">`).join("") + "</head>");
 await writeFile(D + "index.html", html);
-const js = (await readdir(D + "js")).map(f => `"./js/${f}"`).join(", ");
+// 3B sahneler (js/uc/) yalnız ilk savaşta ya da şantiyede iner: açılışta indirilen listeye girmez, sw.js ilk kullanımda saklar
+const ucsuz = new Set(), gez2 = y => { if (ucsuz.has(y)) return; ucsuz.add(y); for (const i of BUL[y].imports) { const a = i.path.split("/").pop(); if (!(i.kind === "dynamic-import" && (BUL[a].entryPoint || "").includes("js/uc/"))) gez2(a); } }; gez2(ana);
+const UC = CIK.map(([y]) => y).filter(y => !ucsuz.has(y)); if (!UC.length) throw new Error("3B parçaları bulunamadı");
+const js = (await readdir(D + "js")).filter(f => !UC.includes(f)).map(f => `"./js/${f}"`).join(", ");
 let sw = await readFile(D + "sw.js", "utf8");
 sw = sw.replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = ["./", "./index.html", "./${AD["style.css"]}", "./${AD["oyunlar.css"]}", "./${SIMGE}", "./manifest.json", "./icons/icon.svg", ${js}];`);
 await writeFile(D + "sw.js", sw);
-console.log("dist/ hazır:", js.split(",").length, "js dosyası, açılışta", ilk, "kB");
+console.log("dist/ hazır:", js.split(",").length, "js dosyası, açılışta", ilk, "kB; sonradan inen 3B:", (await Promise.all(UC.map(kb))).reduce((a, b) => a + b, 0), "kB");

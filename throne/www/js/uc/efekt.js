@@ -1,0 +1,31 @@
+// Duman, toz, alev, su ve mermi: hepsi ekran kartında uçar; işlemci yalnız doğduğu anı yazar.
+import * as T from "./three.js";
+import { zar } from "./sahne.js";
+const V = `attribute vec4 iP; attribute vec4 iH; attribute vec4 iR; attribute vec2 iZ; uniform float uT; varying vec2 vU; varying vec4 vR; varying float vK;
+void main(){ float k = (uT - iZ.x) / iZ.y; vU = position.xy; vK = k; if (k < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } float s = iZ.y * k, yav = iR.a > 1.5 ? s : (1.0 - exp(-s * 1.6)) / 1.6; vec3 p = iP.xyz + iH.xyz * yav; if (iR.a > 1.5) p.y -= 4.9 * s * s; float b = iR.a > 2.5 ? iP.w * (1.0 - k * 0.5) : iR.a > 1.5 ? iP.w : iP.w * (0.35 + iH.w * k);
+  vec4 m = modelViewMatrix * vec4(p, 1.0); float a = iZ.x * 37.0 + k * 0.5; vec2 q = vec2(position.x * cos(a) - position.y * sin(a), position.x * sin(a) + position.y * cos(a)); m.xy += q * b; gl_Position = projectionMatrix * m; vR = iR; }`;
+const F = `varying vec2 vU; varying vec4 vR; varying float vK; void main(){ float d = length(vU); if (d > 1.0) discard; float a; vec3 c = vR.rgb;
+  if (vR.a > 1.5) a = smoothstep(1.0, 0.6, d); else { float n = sin(vU.x * 5.0 + vU.y * 3.0) * sin(vU.y * 6.0 - vU.x * 2.0) * 0.16; a = smoothstep(1.0, 0.12, d + n) * vR.a * (1.0 - vK) * smoothstep(0.0, 0.06, vK); c *= 1.0 + 0.16 * vU.y; }
+  gl_FragColor = vec4(c, a);
+#include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+export class Efekt {
+  constructor(sahne, n = 420) {
+    this.n = n; this.i = 0; this.S = sahne; const G = new T.InstancedBufferGeometry(); G.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); G.setIndex([0, 1, 2, 0, 2, 3]); this.A = {}; for (const [k, b] of [["iP", 4], ["iH", 4], ["iR", 4], ["iZ", 2]]) { const a = this.A[k] = new T.InstancedBufferAttribute(new Float32Array(n * b), b); a.setUsage(T.DynamicDrawUsage); G.setAttribute(k, a); } this.A.iZ.array.fill(-99); for (let i = 0; i < n; i++) this.A.iZ.array[i * 2 + 1] = 1; G.instanceCount = n;
+    const ort = k => new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, transparent: true, depthWrite: false, uniforms: this.U || (this.U = { uT: { value: 0 } }), ...k }); this.m = new T.Mesh(G, ort({})); this.m.frustumCulled = false; this.m.renderOrder = 6; sahne.s.add(this.m); this.C = new T.Color();
+  }
+  // tür: duman/toz (saydam, a<=1), serpinti (2: yere düşer), kıvılcım (3)
+  at(t, x, y, z, o) { const i = this.i = (this.i + 1) % this.n, A = this.A, c = this.C.set(o.renk); A.iP.setXYZW(i, x, y, z, o.boy); A.iH.setXYZW(i, o.hx || 0, o.hy || 0, o.hz || 0, o.buyu == null ? 1.5 : o.buyu); A.iR.setXYZW(i, c.r * (o.isik || 1), c.g * (o.isik || 1), c.b * (o.isik || 1), o.a); A.iZ.setXY(i, t, o.sure); for (const k in A) A[k].needsUpdate = true; }
+  duman(t, x, y, z, yx, yz, n = 5, k = 1, rnd = zar) { for (let i = 0; i < n; i++) this.at(t + i * 0.02, x + (rnd() - 0.5) * k, y + rnd() * 0.3 * k, z + (rnd() - 0.5) * k, { renk: rnd() < 0.5 ? "#e9e2d2" : "#cfc7b6", a: 0.62, boy: (1.1 + rnd() * 0.9) * k, sure: 2.2 + rnd() * 1.6, hx: yx * (2 + rnd() * 3.4) + 0.5, hy: 0.7 + rnd() * 0.9, hz: yz * (2 + rnd() * 3.4), buyu: 1.9 }); }
+  alev(t, x, y, z, yx, yz, k = 1) { this.at(t, x + yx * 0.4 * k, y, z + yz * 0.4 * k, { renk: "#ffd27a", isik: 2.6, a: 1, boy: 1.15 * k, sure: 0.16, buyu: 1.2, hx: yx * 3, hz: yz * 3 }); this.at(t, x + yx * 1.1 * k, y, z + yz * 1.1 * k, { renk: "#ff8a35", isik: 2, a: 0.9, boy: 0.8 * k, sure: 0.2, buyu: 1.3, hx: yx * 5, hz: yz * 5 }); }
+  toz(t, x, y, z, n = 6, k = 1, renk = "#c9ae7c", rnd = zar) { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, v = 0.6 + rnd() * 1.6; this.at(t, x + Math.cos(a) * 0.5 * k, y + 0.3, z + Math.sin(a) * 0.5 * k, { renk, a: 0.42, boy: (0.9 + rnd() * 0.7) * k, sure: 1.1 + rnd() * 0.8, hx: Math.cos(a) * v, hy: 0.5 + rnd() * 0.6, hz: Math.sin(a) * v }); } }
+  sac(t, x, y, z, n, k, renk, rnd = zar) { for (let i = 0; i < n; i++) { const a = rnd() * 6.283, v = (1 + rnd() * 3) * k; this.at(t, x, y + 0.2, z, { renk, a: 2, boy: (0.08 + rnd() * 0.12) * k, sure: 0.7 + rnd() * 0.5, hx: Math.cos(a) * v, hy: (3.5 + rnd() * 4) * k, hz: Math.sin(a) * v }); } }
+  su(t, x, z, k = 1, rnd = zar) { this.sac(t, x, 0.1, z, 10, 1.5 * k, "#eef8f8", rnd); for (let i = 0; i < 5; i++) this.at(t + i * 0.03, x, 0.3 + i * 0.5 * k, z, { renk: "#e6f4f4", a: 0.7, boy: (0.5 + 0.2 * i) * k, sure: 0.9, hy: 3.2 * k, buyu: 1.2 }); }
+}
+// Mermiler: gülle ve ok, yay çizerek gider
+const MV = `attribute vec4 iA; attribute vec4 iB; attribute vec3 iT; uniform float uT; varying float vS; void main(){ float k = (uT - iA.w) / iB.w; if (k < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } vec3 d = iB.xyz - iA.xyz, p = iA.xyz + d * k; p.y += sin(3.14159 * k) * iT.x; vec3 f = normalize(d + vec3(0.0, cos(3.14159 * k) * iT.x * 3.14159, 0.0)), s = normalize(cross(f, vec3(0.0, 1.0, 0.001))), u = cross(s, f); vec3 q = position; if (iT.y > 0.5) q *= vec3(0.16, 0.16, 3.4); q *= iT.z; vS = 0.6 + 0.4 * normal.y; gl_Position = projectionMatrix * viewMatrix * vec4(p + s * q.x + u * q.y + f * q.z, 1.0); }`;
+export class Mermi {
+  constructor(sahne, n = 160) { this.n = n; this.i = 0; const G0 = new T.IcosahedronGeometry(0.26, 1), G = new T.InstancedBufferGeometry(); G.setAttribute("position", G0.attributes.position); G.setAttribute("normal", G0.attributes.normal); this.A = { iA: new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(-99), 4), iB: new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(1), 4), iT: new T.InstancedBufferAttribute(new Float32Array(n * 3), 3) }; for (const k in this.A) G.setAttribute(k, this.A[k]); G.instanceCount = n; this.U = { uT: { value: 0 } }; this.m = new T.Mesh(G, new T.ShaderMaterial({ vertexShader: MV, fragmentShader: "varying float vS; void main(){ gl_FragColor = vec4(vec3(0.12, 0.09, 0.07) * vS, 1.0); }", uniforms: this.U })); this.m.frustumCulled = false; sahne.s.add(this.m); }
+  at(t, a, b, sure, yay, ok, boy = 1) { const i = this.i = (this.i + 1) % this.n, A = this.A; A.iA.setXYZW(i, a[0], a[1], a[2], t); A.iB.setXYZW(i, b[0], b[1], b[2], sure); A.iT.setXYZ(i, yay, ok ? 1 : 0, boy); for (const k in A) A[k].needsUpdate = true; }
+}
