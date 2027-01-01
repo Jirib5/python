@@ -1,5 +1,5 @@
 // THRONE — Hicrî takvim, mübarek günler ve kandiller.
-// Tablo usulü Hicrî takvim: oyunun ilk günü (16 Eylül 1566) = 29 Safer 974.
+// Tablo usulü Hicrî takvim: oyunun ilk günü (16 Eylül 1566) = 1 Rebiülevvel 974; II. Selim'in tahta çıktığı 24 Eylül = 9 Rebiülevvel.
 // Doğum günü kutlanmazdı; sevgi bayram ziyaretinde, el öpmede ve harçlıkta gösterilirdi.
 import { _t, isEN } from "./i18n.js";
 import { S, R, hooks, dayIndex, mod, isBetween, flag, setFlag, journal, addCounter } from "./state.js";
@@ -14,7 +14,7 @@ const LEAP = [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29];
 const isLeap = y => LEAP.includes(((y - 1) % 30) + 1);
 const yearLen = y => isLeap(y) ? 355 : 354;
 const monthLen = (y, m) => m === 12 ? (isLeap(y) ? 30 : 29) : (m % 2 ? 30 : 29);
-const START = { y: 974, m: 2, d: 29 };
+const START = { y: 974, m: 3, d: 1 };
 
 export function hijri(di = dayIndex()) {
   let { y, m, d } = START, r = di;

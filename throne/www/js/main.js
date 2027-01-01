@@ -91,7 +91,7 @@ import { kelimeKur, kelimeListe } from "./kelime.js";
 import "./shop.js";
 import { buy, buyBlock, useItem, wear, ITEM, sell, sellPrice } from "./shop.js";
 import { HORSES, switchHorse, equip, horseDraw } from "./horse.js";
-import { yonBaslat, yonAcik, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
+import { yonBaslat, tamEkranVar, tamEkranAc, tamEkranKapat, tamEkranda } from "./yon.js";
 import { newGameFlow, darkAnnounce, secilenZorluk } from "./intro.js";
 import { ayarlarAc } from "./ayarlar.js";
 import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from "./util.js";
@@ -335,7 +335,7 @@ hooks.goPlace = id => { if (R.scene) closeScene(); goTo(id); };
 // Şehir çarşısında ve saray çarşısı sekmesinde saat akar (kalabalığın içindesin, gün geçiyor).
 // bir yerden çıkınca, harita açıkken sırların haberi sorulur (sim.js cagriSor)
 { let bos = 0; setInterval(() => { bos = S && $("title").hidden && !R.scene && !R.travelling && !document.hidden ? bos + 1 : 0; if (bos === 3 || bos > 3 && bos % 20 === 0) cagriSor(); }, 400); }
-hooks.frozen = () => yonAcik() || golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || hayaletOn() || simyaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
+hooks.frozen = () => golgeOn() || takipOn() || dehlizOn() || gokOn() || sahinOn() || kurtOn() || sandikOn() || aynaOn() || kuyuOn() || zirhOn() || gozcuOn() || kuklaOn() || buzOn() || karaOn() || minyaOn() || isikOn() || hayaletOn() || simyaOn() || duvarOn() || !!S && $("title").hidden && !R.spend && (!!R.callout || (!!R.scene && !R.scene.flow) || !$("modal").hidden
   || (R.tab === "saray" && !!R.mapSel && R.mapSel !== S.p.loc && !R.travelling));
 // Hız düğmesi: herkese 1× → 2×; Premium'da 3× ve 5× de var.
 const speedClick = () => {
@@ -349,9 +349,9 @@ $("bo-wake").addEventListener("click", wakeEarly);
   const fs = $("fs"); fs.hidden = !tamEkranVar();
   fs.addEventListener("click", async () => {
     if (tamEkranda()) return tamEkranKapat();
-    if (await tamEkranAc() === "yok") { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); }
+    if (!await tamEkranAc()) { fs.hidden = true; toast(_t("Bu görünümde tam ekran açılamadı.")); }
   });
-  yonBaslat();
+  yonBaslat(() => !!S && $("title").hidden && $("modal").hidden && !R.scene && !R.callout, () => toast(_t("Dik de yatay da oynayabilirsin. Telefonu yan çevirince resimler genişler."), 5600));
 }
 
 // ---------- klavye

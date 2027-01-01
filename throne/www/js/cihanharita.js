@@ -7,7 +7,6 @@ import { sound } from "./audio.js";
 import { azHareket } from "./canli.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { GEO, pxy, nodeXY, landPath, seaPath, atWar, allied, recallFleet } from "./realm.js";
-import { yonAcik } from "./yon.js";
 import { drawWorld, cam, clampCam, focusOn, screenToWorld, hitTest, kfmt } from "./worldmap.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -147,7 +146,6 @@ function dongu() {
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     const ctx = cv.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0);
     const su = performance.now(); kamera(Math.min(60, su - (H.son || su)), w, h); H.son = su;
-    if (H.A && yonAcik()) H.A.t0 = performance.now() - H.A.k * SURE;   // telefon dikken canlandırma bekler
     if (H.A) { const gecti = performance.now() - H.A.t0; H.A.k = Math.min(1, gecti / SURE); if (gecti > SURE + 900) { H.A = null; ozet(); } }
     drawWorld(ctx, w, h, H.g, { t: (performance.now() - H.t0) / 1000, sel: H.T ? (H.T.p ? { p: H.T.p } : null) : H.sel, anim: H.A, preview: H.yol });
   }
