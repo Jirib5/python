@@ -31,9 +31,13 @@ export const MASRAF = { az: [0.6, 35, _t("Tutumlu")], olagan: [1.4, 60, _t("Ola�
 export const ageOf = (g, k) => Math.floor((monthIdx(g) - k.born) / 12);
 const sons = H => H.kids.filter(k => k.alive && k.g === "e");
 const cek = a => { const y = ogulYuzu(); return y && { ...y, beard: a >= 17 ? y.beard : undefined }; };   // oğulları babalarına benzer
-export const kidLook = (k, a) => k.g === "e"
-  ? { full: true, age: Math.max(8, a), skin: "#ecc4a2", robe: "#7a2a4a", trim: "#e8c27a", inner: "#f0e4c8", hat: "kavuk", top: "#f4ede0", plume: a >= 12, beard: a >= 17 ? "#5a3018" : undefined, beardLen: a >= 17 ? 0.3 : 0, mustache: a >= 16, ...cek(a) }
-  : { full: true, age: Math.max(8, a), woman: true, skin: "#f0d2b8", hair: "#4a2216", robe: "#6a3a7a", trim: "#f0d79a", inner: "#f4e6cc", hat: "hotoz", cap: "#2a5a5a", veil: a >= 12, pearls: true };
+// Her çocuğun kendi kılığı vardır (sıra numarasına ve adına göre); küçüklerin omzu dar, kız çocukları hotozlu, 12'sinden sonra duvaklıdır.
+const KR = [["#7a2a4a", "#e8c27a"], ["#2f5a7a", "#e0c98a"], ["#3f6a3f", "#e8d08a"], ["#9a5226", "#f0d79a"], ["#5a3a7a", "#e8c27a"], ["#a03a34", "#f0d79a"], ["#2a6660", "#e6cf9a"]], KZ = [["#6a3a7a", "#2a5a5a"], ["#a8446a", "#4a3a7a"], ["#2f6a74", "#8a2a4a"], ["#94602c", "#2f5a7a"], ["#4a5a9a", "#a04a3a"], ["#8a3440", "#2f6a50"], ["#4c7648", "#7a3a6a"]], KD = ["nokta", "yaprak", "lale", "nar", "yok", "bulut", "serit"];
+export function kidLook(k, a) {
+  let h = 7; for (const x of `${k.id}${k.name}`) h = (h * 31 + x.charCodeAt(0)) % 100003; const e = k.g === "e", q = Math.floor(h / 7), [robe, ek] = (e ? KR : KZ)[h % 7], ten = ["#ecc4a2", "#e7bb96", "#f0ccac", "#e3b48e"][q % 4], goz = ["#4a3020", "#5c4526", "#3f5646", "#46566e"][(q >> 2) % 4], gen = a < 6 ? 0.7 : a < 9 ? 0.76 : a < 12 ? 0.83 : a < 15 ? 0.9 : 1;
+  return e ? { full: true, age: Math.max(8, a), skin: ten, eye: goz, robe, trim: ek, inner: ["#f0e4c8", "#e6ecdf", "#f2e2d2"][q % 3], hat: a < 7 ? "takke" : "kavuk", cap: robe, top: "#f4ede0", plume: a >= 12, yaka: a < 9 ? "dik" : q % 3 === 1 ? "kakum" : q % 3 === 2 ? "cubbe" : undefined, astar: ek, des: KD[q % 7], gen, beard: a >= 17 ? "#5a3018" : undefined, beardLen: a >= 17 ? 0.3 : 0, mustache: a >= 16, ...cek(a) }
+    : { full: true, age: Math.max(8, a), woman: true, skin: ten, eye: goz, hair: "#4a2216", robe, trim: "#f0d79a", inner: ["#f4e6cc", "#eef0e2", "#f6e0d8"][q % 3], hat: "hotoz", cap: ek, veil: a >= 12, pearls: a >= 9, yaka: q % 3 === 1 ? "dik" : undefined, des: KD[(q + 2) % 7], gen };
+}
 function showKid(g, k) { const id = "kid" + k.id; EXTRA_LOOKS[id] = kidLook(k, ageOf(g, k)); WHO_NAME[id] = kidName(k); return id; }
 export const kidName = k => k.g === "e" ? _t`Şehzade ${k.name}` : _t`${k.name} Sultan`;
 
