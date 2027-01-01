@@ -3575,3 +3575,8 @@ body.mg-on #taht, body.mg-on #akce { opacity: .45; pointer-events: none; transit
 #sv svg { width: 20px; height: 20px; color: #ffe2a0; }
 @media (max-width: 760px) and (orientation: landscape) { .sv-u .ms { display: none; } #sv button { min-width: 46px; font-size: 11px; } .sv-u { max-width: calc(100% - 276px); } .sv-u .or { padding: 0 6px; margin: 0 5px; } }
 @media (orientation: portrait) { .sv-u { max-width: calc(100% - 16px); } .sv-g, .sv-z { top: calc(max(6px, env(safe-area-inset-top)) + 54px); } }
+
+/* 2.72: 3B şantiye: sahne eski tuvalin altında durur, dokunuş üstteki tuvalden gelir */
+.im.esr .im-l .uc-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.im.esr.uc #esr-cv { touch-action: none; cursor: grab; }
+@media (orientation: portrait) { .im.esr.uc #esr-cv { touch-action: pan-y; } }

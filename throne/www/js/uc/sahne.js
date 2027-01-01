@@ -28,6 +28,7 @@ void main(){ vec3 d = normalize(vY); float y = d.y; vec3 c = y < 0.0 ? uAlt : mi
 }`;
 export const HAVA = {
   aksam: { ust: "#6f8fb0", orta: "#f0cf9a", alt: "#e6b57c", gr: "#ffcf8a", gun: "#ffd9a0", gk: 3.1, gs: "#fff0d8", gy: "#9c8a5e", sk: 1.7, sis: "#e0c096", bulut: 0.35, yon: [-0.62, 0.52, 0.42] },
+  ikindi: { ust: "#7489a8", orta: "#dcc6ab", alt: "#e6c493", gr: "#ffd9a0", gun: "#ffdcaa", gk: 3, gs: "#f4ecdf", gy: "#94845f", sk: 1.55, sis: "#dcc39c", sisY: 120, sisU: 520, bulut: 0.72, yon: [-0.66, 0.5, 0.5] },
   gun: { ust: "#5f93c6", orta: "#cfe0e6", alt: "#dcdccb", gr: "#fff2cf", gun: "#fff1d2", gk: 2.6, gs: "#f2f6ff", gy: "#8f8a5a", sk: 1.35, sis: "#cfd3c2", bulut: 0.3, yon: [-0.5, 0.75, 0.42] },
   kapali: { ust: "#5f6d78", orta: "#98a3a6", alt: "#8d968f", gr: "#c9d2d2", gun: "#dfe6e6", gk: 1.25, gs: "#dfe8ee", gy: "#6a6c55", sk: 1.5, sis: "#8f9a98", bulut: 0.95, yon: [-0.35, 0.85, 0.35] },
   kis: { ust: "#8aa0b4", orta: "#dfe6ea", alt: "#dde3e4", gr: "#fff0da", gun: "#fff0dd", gk: 1.9, gs: "#eaf2ff", gy: "#b4bcc2", sk: 1.5, sis: "#d3dbde", bulut: 0.7, yon: [-0.6, 0.5, 0.45] },
@@ -70,13 +71,13 @@ export class Sahne {
     addEventListener("pointermove", e => {
       const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (!this.surdu && Math.hypot(p.x - p.x0, p.y - p.y0) < 9) return; if (!this.surdu) { this.surdu = true; }
       if (P.size > 1) { const b = olc(), a = this.iki; if (a && b && a.d > 4) { this.yaklas(a.d / b.d); let da = b.a - a.a; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2; this.g.yon += da; this.kaydir(b.x - a.x, b.y - a.y); } this.iki = b; }
-      else if (p.sag) { this.g.yon -= dx * 0.006; this.egimKoy(this.g.egim + dy * 0.004); } else this.kaydir(dx, dy); this.elle = true;
+      else if (p.sag || this.o.don) { this.g.yon -= dx * 0.006; this.egimKoy(this.g.egim + dy * 0.004); } else this.kaydir(dx, dy); this.elle = true;
     }, sg);
     const bit = e => { if (P.delete(e.pointerId)) this.iki = olc(); }; addEventListener("pointerup", bit, sg); addEventListener("pointercancel", bit, sg);
     c.addEventListener("wheel", e => { e.preventDefault(); this.yaklas(Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.0016)))); this.elle = true; }, { passive: false, signal: A.signal }); c.addEventListener("contextmenu", e => e.preventDefault(), sg);
     this.cv.addEventListener("webglcontextlost", e => { e.preventDefault(); if (!this.bitti && this.o.kayip) this.o.kayip(new Error("WebGL bağlamı koptu")); }, sg);
   }
-  egimKoy(a) { this.g.egim = Math.max((this.o.kam || {}).egimAz || 0.16, Math.min(1.5, a)); }
+  egimKoy(a) { this.g.egim = Math.max((this.o.kam || {}).egimAz || 0.16, Math.min((this.o.kam || {}).egimCok || 1.5, a)); }
   yaklas(k) { const o = this.o.kam || {}; this.g.uzak = Math.max(o.enaz || 12, Math.min(o.encok || 150, this.g.uzak * k)); }
   kaydir(dx, dy) { const b = this.g.uzak * 2 * Math.tan(this.k.fov * Math.PI / 360) / this.h, s = Math.sin(this.g.yon), c = Math.cos(this.g.yon), f = dy / Math.max(0.35, Math.sin(this.g.egim)); this.g.x -= (dx * c + f * s) * b; this.g.z -= (f * c - dx * s) * b; this.sinirla(); }
   sinirla() { const S = (this.o.kam || {}).sinir; if (S) { this.g.x = Math.max(S[0], Math.min(S[1], this.g.x)); this.g.z = Math.max(S[2], Math.min(S[3], this.g.z)); } }

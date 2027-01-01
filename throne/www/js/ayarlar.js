@@ -5,6 +5,7 @@ import { settings } from "./audio.js";
 import { modal } from "./ui.js";
 import { LANGS, lang } from "./lang.js";
 import { resimleriBoya } from "./ayarresim.js";
+import { ucVar, ucIstek } from "./ucyukle.js";
 
 const D = { sek: "ses", o: null }, $ = id => document.getElementById(id);
 const acikMi = () => !$("modal").hidden && $("modal").classList.contains("setm");
@@ -35,7 +36,8 @@ const IC = {
       + grup(_t("Mektup dili"), `<div class="ayr-mek">${resim("mektup", ` data-dil="${lang()}"`)}<label><small>${_t("Kalemin yazdığı mektuplar bu dilde ve alfabede görünür")}</small><select id="st-mlang" class="st-sel">${LANGS.map(([c, n, t]) => `<option value="${c}"${c === lang() ? " selected" : ""}>${n === t ? n : n + " · " + t}</option>`).join("")}</select></label></div>`, "tam");
   },
   oyun(o) {
-    return anahtar("kisa", _t("Kısa saltanat"), _t("Padişahlık iki cevaplı kararlarla ilerler"), settings.kisa === true)
+    const uc = anahtar("uc", _t("3B sahneler"), ucVar() ? _t("Savaşlar ve şantiyeler üç boyutlu görünür") : _t("Bu cihaz 3B çizemiyor"), ucIstek() && ucVar(), !ucVar());
+    return uc + (o.saltanat ? "" : anahtar("kisa", _t("Kısa saltanat"), _t("Padişahlık iki cevaplı kararlarla ilerler"), settings.kisa === true))
       + (o.sehzade ? anahtar("guide", _t("Başlangıç görevleri"), _t("İlk günlerde birer birer verilen görevler"), settings.guide !== false) : "")
       + is("kelime", _t("Eski kelimeler"), _t("Oyunda geçen Osmanlı sözlerinin anlamı"))
       + (o.sehzade ? is("ogretici", _t("Ekran rehberi"), _t("Düğmeleri tek tek yeniden gösterir")) + is("preview", _t("Oyun özeti"), _t("Oyunun kısa tanıtımını yeniden gösterir")) + is("olcum", _t("Oyun izi"), _t("Ne kadar oynadığını gösterir"))
@@ -47,7 +49,7 @@ const IC = {
       + is("nisan", _t("Nişanlar"), _t("Kazandığın nişanlar")) + (o.sehzade || o.saltanat ? is("ihsan", _t("Günlük ihsan"), _t("Her gün küçük bir hediye")) : "");
   },
 };
-const govde = () => `<div class="ayr"><div class="ayr-sek" role="tablist">${Object.keys(SEK).filter(k => k !== "oyun" || !D.o.saltanat).map(k => { const [ad, r] = SEK[k](), on = k === D.sek; return `<button type="button" role="tab" data-ay="${k}" aria-selected="${on}" class="${on ? "on" : ""}">${resim(r)}<span>${ad}</span></button>`; }).join("")}</div>`
+const govde = () => `<div class="ayr"><div class="ayr-sek" role="tablist">${Object.keys(SEK).map(k => { const [ad, r] = SEK[k](), on = k === D.sek; return `<button type="button" role="tab" data-ay="${k}" aria-selected="${on}" class="${on ? "on" : ""}">${resim(r)}<span>${ad}</span></button>`; }).join("")}</div>`
   + `<div class="ayr-ic ayr-${D.sek}" role="tabpanel" aria-label="${SEK[D.sek]()[0]}">${IC[D.sek](D.o)}</div><p class="ayr-not">${_t("Oyun kendini bu cihaza kaydeder.")} · Emperia ${D.o.surum}</p></div>`;
 const boya = () => resimleriBoya($("m-body"));
 
