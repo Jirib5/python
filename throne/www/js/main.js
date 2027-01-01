@@ -6,7 +6,7 @@ import { S, R, hooks, save, load, mod, dayIndex, SLOTS, curSlot, setSlot, setS, 
 import { CHAPTERS } from "./story.js";
 import { PLACES, LOCATIONS } from "./config.js";
 import { growTrait, placeNow, availableNow, cagriSor } from "./sim.js";
-import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame, walkMinutes } from "./sim.js";
+import { gec, gecBlock, gecOptions, gecDur, step, rest, sleep, sleepBlock, sleepOptions, wakeEarly, newGame } from "./sim.js";
 import { heybeInfo } from "./heybe.js";
 import { render, showTab, modal, closeModal, toast, notice, getModalActs, drawHero, drawWho, drawMapNow, letterHtml } from "./ui.js";
 import { pickSound, tabSound } from "./yerses.js";
@@ -98,7 +98,6 @@ import { $, clamp, fmtDate, fmtTime, fmtDur, dateFor, firstSentence, sayi } from
 import { ac as tahtAc, cevir, tahtaCik, tahtOzet, TAHT_TEST } from "./tahtta.js";
 import { openRealm, tahtYukle, TAHT } from "./tahtkapi.js";
 import { tahtYeri } from "./tahtses.js";
-import { haritaAcik } from "./cihanharita.js";
 import "./ticker.js";
 import "./davet.js";
 import "./advisor.js";
@@ -476,7 +475,7 @@ function updateAmbient() {
   // tam ekran sahnelerin kendi arka planı: dehliz, gece sokağı, Karagöz seyircisi; taht kavgası filmi kendi sesini çalar
   const ust = USTTE.find(([id]) => $(id)), taht = (rl => rl && !rl.hidden)($("realm"));
   if (ust && (taht || !S)) return ambience(ust[1], ust[2] || 720, 5, "acik", 1);
-  if (taht && TAHT.durum) return ambience(...tahtYeri(TAHT.durum, haritaAcik()));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
+  const td = taht && TAHT.durum; if (td) return ambience(...tahtYeri(td, td.harita));   // padişahlıkta her sayfanın kendi sesi var (tahtses.js)
   if (!S) return ambience("");
   let di = 0; try { di = dayIndex(); } catch (e) { return; }
   if (ust) return ambience(ust[1], ust[2] || mod(), dateFor(di).mo, weatherOf(di).id, 1);

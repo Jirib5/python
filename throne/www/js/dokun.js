@@ -6,9 +6,7 @@ import { esc } from "./util.js";
 import { sound, sfx } from "./audio.js";
 import { azHareket, k01, cik, has as rnd } from "./canli.js";
 import { scaledCost } from "./court.js";
-import { daireCiz } from "./canlidaire.js";
 import { simgeSvg } from "./simge.js";
-import { HALLS } from "./sarayview.js";
 
 const TAU = Math.PI * 2, W = 400, H = 200;
 const oval = (c, r, x, y, a, b, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), q, 0, TAU); c.fill(); };
@@ -71,7 +69,9 @@ const O = {
 const S = { id: "", kisi: [], v: null, soz: null, el: null, son: 0 };
 const temiz = id => { if (S.id !== id) { S.id = id; S.kisi = []; S.v = null; S.soz = null; S.dedi = {}; } };
 export const sirSay = g => Object.keys((g && g.court && g.court.srr) || {}).length;
-export const sirTop = () => HALLS.filter(h => O[h.id]).length;
+// Oda resmi ve salon listesi padişahlık paketinden gelir (canlidaire.js yüklenince doldurur): şehzade tarafı onları indirmez
+export const DAIRE = { ciz: null, salon: [] };
+export const sirTop = () => DAIRE.salon.filter(h => O[h.id]).length;
 export const sirAcik = (g, id) => !!(g && g.court && g.court.srr && g.court.srr[id]);
 export const dokunur = id => !!O[id];
 // canlidaire.js çizerken: kişilerin yeri kaydedilir, dokunulan kişi sıçrar ya da eğilir
@@ -115,7 +115,7 @@ function kenar(c, cv, q, m, u) {
 }
 export function odaKapat() { if (kok) { const k = kok, f = bit; kok = bit = null; k.remove(); if (f) f(); } }
 export function odaGez(g, id, sirda, bitince) {
-  odaKapat(); bit = bitince || null; const L = HALLS.filter(h => O[h.id]); let i = Math.max(0, L.findIndex(h => h.id === id));
+  odaKapat(); bit = bitince || null; const L = DAIRE.salon.filter(h => O[h.id]); let i = Math.max(0, L.findIndex(h => h.id === id));
   const el = kok = document.createElement("div"); el.id = "odk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", _t("Sarayı gez"));
   el.innerHTML = `<canvas></canvas><div class="od-u"><b></b><span></span></div><p class="od-s" role="status" hidden></p><button type="button" class="od-g" data-o="-1" aria-label="${_t("Önceki oda")}">‹</button><button type="button" class="od-g r" data-o="1" aria-label="${_t("Sonraki oda")}">›</button><button type="button" class="od-x" data-o="x" aria-label="${_t("Kapat")}">✕</button>`;
   document.body.appendChild(el); const cv = el.querySelector("canvas"), soz = el.querySelector(".od-s"); let t0 = performance.now(), zt = 0;
@@ -132,7 +132,7 @@ export function odaGez(g, id, sirda, bitince) {
   const dongu = now => {
     if (kok !== el) return; requestAnimationFrame(dongu); const m = olcu(), q = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(m.w * q) || cv.height !== Math.round(m.h * q)) { cv.width = Math.round(m.w * q); cv.height = Math.round(m.h * q); }
     const c = cv.getContext("2d"); c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = "#14060a"; c.fillRect(0, 0, m.w, m.h); const u = azHareket() ? 1 : cik(k01((now - t0) / 420));
-    c.save(); c.globalAlpha = u; c.translate(m.x, m.y); c.beginPath(); c.rect(0, 0, W * m.s, H * m.s); c.clip(); daireCiz(c, W * m.s, H * m.s, now / 1000, L[i].id, null, now, g); c.restore();
+    c.save(); c.globalAlpha = u; c.translate(m.x, m.y); c.beginPath(); c.rect(0, 0, W * m.s, H * m.s); c.clip(); DAIRE.ciz(c, W * m.s, H * m.s, now / 1000, L[i].id, null, now, g); c.restore();
     kenar(c, cv, q, m, u);
   };
   yaz(); requestAnimationFrame(dongu); el.querySelector(".od-x").focus(); sound("kapi");

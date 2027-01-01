@@ -71,7 +71,7 @@ import { ambarSayfa, ambarCiz, ambarTut, ambarBirak, ambarOldu, ambarKus } from 
 import { gizliSayfa, gizliCiz, gizliTut, gizliBirak, gizliSec, gizliKon } from "./gizlioda.js";
 import { kubbeSayfa, kubbeCiz, kubbeTut, kubbeBirak, kubbeIs } from "./kubbealti.js";
 import { kislaSayfa, kislaCiz, kislaTut, kislaBirak, kislaTepki, kislaIs } from "./kisla.js";
-import { tarafMonth, kilit, kilitSoz, sozSahne, bahOde, dinle, R as tarafR, KUDRET, yanSay } from "./taraf.js";
+import { tarafMonth, kilit, kilitSoz, sozSahne, bahOde, dinle, R as tarafR, KUDRET } from "./taraf.js";
 import { tarafSayfa, tarafCiz, tarafSec, tarafBirak, tarafAc } from "./tarafsayfa.js";
 import { iknaMonth, ocakKonus, halkKonus, pasaKonus, HUY_IS } from "./ikna.js";
 import { kasaSayfa, kasaCiz, kasaKaydir, kasaTut, kasaIs } from "./kasa.js";
@@ -134,14 +134,13 @@ import { drawBattle, BATTLE_LEN } from "./battle.js";
 import { drawTalker } from "./talker.js";
 import { callout, calloutOpen } from "./callout.js";
 import { startTutorial, tutorialOn, SALTANAT } from "./ogretici.js";
-import { person } from "./life.js";
 import { $, esc, clamp, firstSentence, num1, sayi, fmtTime } from "./util.js";
 import { modal, closeModal, toast } from "./ui.js";
 import { kelimeListe } from "./kelime.js";
 import { yonAcik, tamEkranVar, tamEkranda, tamEkranAc, tamEkranKapat } from "./yon.js";
 import { yanDiz, bolgeBar } from "./yandiz.js";
 import { kapali, satir, ring, stat, tile, tiles, strip, hub, autoHub, hubClick, hubSet, mbar, empty, goodCol, badCol, applyTips, toggleTips, tipsOn, bedel } from "./pano.js";
-import { sound, sfx, settings, saveSettings, setSound } from "./audio.js";
+import { sound, sfx } from "./audio.js";
 import { cagAy } from "./cag2.js";
 import { yarAy, yaradilis } from "./yaradilis.js";
 import { defterAy } from "./defter.js";
@@ -151,7 +150,7 @@ import { SECTORS, BUILDINGS, TECHS } from "./devlet.js";
 import { topAc, topOn, topKapat } from "./kusat.js";
 import { sulhBagla, topBagla, zehirBagla, delilBagla, kacisBagla, oyunBagla, showCourt, courtActive, courtSahne, drawCourtFrame } from "./courtui.js";
 import { adaletMonth, halkHtml, canConvene, conveneNow, teftis, ihsan, ensureAdl, LAYERS } from "./adalet.js";
-import { haremMonth, haremHtml, haremAct, ensureHarem, kidName, valAd } from "./harem.js";
+import { haremMonth, haremHtml, haremAct, ensureHarem, valAd } from "./harem.js";
 import { kizlarMonth, kizlarHtml, kizAct, kiz, kizName } from "./kizlar.js";
 import { ocakMonth, ocakHtml, ocakAct, ensureOcak } from "./ocak.js";
 import { enderunMonth, enderunHtml, enderunAct, ensureEnd } from "./enderun.js";
@@ -168,7 +167,7 @@ import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluR
 import { tatBasla, tatBitti, tatOyunda } from "./tatbikat.js";
 import { evSay, EV_SAY, evOdul, evlerHtml, evlerCiz } from "./evan.js";
 import { avCiz, avSoz, avTut, avSay, AV_SAY, avOdul, avlarHtml, avlarCiz } from "./avluan.js";
-import { UNITS, UNIT, canRecruit, unitCost, recruitType, armyMul, SHIPS, SHIP, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, sinanAlive, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
+import { UNITS, canRecruit, unitCost, recruitType, armyMul, SHIPS, fleetMul, isYard, slipways, shipOrderCost, shipMonths, shipLock, orderShips, seferCost, spyNet, seferTargets, seferArmies, startSefer, seferEl, cruiseCost, cruiseSeason, cruiseFleets, startCruise, PROJ, PROJ_BY, padEpilogue, projLock, projCost, startProj, ensurePad, padisahMonth, archOf, MAX_WORKS, monthName, cekicVur } from "./padisah.js";
 import { seasonOf } from "./mevsim.js";
 import { drawCulus } from "./culusart.js";
 import { buyut } from "./yillar.js";
@@ -2104,7 +2103,7 @@ export function initRealmUI() {
   });
 }
 // arka plan sesi hangi sayfada, hangi savaşta olduğumuzu buradan öğrenir (tahtses.js)
-export const tahtDurum = () => ({ g: G, sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
+export const tahtDurum = () => ({ g: G, harita: haritaAcik(), sahne: courtSahne(), sek: U.sek || "bugun", oyun: U.mode === "play" && !!(G && G.court) && el("realm").classList.contains("rw-palace"), savas: U.battle ? U.battle.b.kind || "kara" : "", dk: U.anim ? GUN1 : saatDk() });
 // Deneme kancaları
 export const REALM_TEST = { saatKoy: k => { flowT = k * FLOW.ay; if (G) G.saat = k; navTick(true); }, renderAll: () => renderAll(), U, nextEvent, act, sayfaAc, huzuraAl, ayIsle, FLOW, navTick, nextMonth, nextBattle, select, clickWorld, clickPalace, endMontage, HALLS, get G() { return G; }, courtActive, culusLine };
 void focusOn; void soldier; void banner; void galley; void monthIdx;

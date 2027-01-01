@@ -23,6 +23,22 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.71.0: baştan çizilen saray, şehir ve geceler; adı yeniden Empeira
+
+- **Ad:** Oyunun adı her yerde yeniden Empeira (başlık, sekme, menüler, Premium; Türkçe ve İngilizce). Kayıtlar olduğu gibi açılır.
+- **Giriş ekranı:** Akşam vakti Kütahya: tepede kale, yamaçta ışıkları yanan evler, Ulu Cami, önde atının üstünde şehzade ve fenerli yaveri. Yazı ekranın tam ortasında.
+- **Şehzade sarayı:** Avlu, oda, annenin dairesi, selamlık, dershane, kütüphane, mutfak, hamam, şifahane, ahır, bahçe, talim meydanı ve okmeydanı baştan çizildi. Resim, o gün okuduğun yazıda ne varsa onu gösterir; mevsime ve saate göre değişir.
+- **Kütahya:** Saray haritası, çarşı, Ulu Cami ve kervansaray yeniden çizildi.
+- **Geceler:** İlk gece, gece takibi, rüyalar, gölge oyunu ve bütün gizli gece oyunları baştan çizildi. Seçtiğin rüya artık daha uzun sürer.
+- **At koşusu ve cirit:** Porsuk çayırında seyirciler, otağlar ve kavaklarla yeni bir meydan.
+- **İnsanlar:** Dört şehzadenin yüzü ayrı ayrı elden geçti; Ahmed genç, Korkud'un sarığı başına oturuyor. Kollar gövdeye bağlı, oturanlar ince, ata binenin bacağı gerçek boyunda.
+- **Yazı ne diyorsa resim de onu yapar:** Ağlayan gözünü siler, sakalını sıvazlayan sıvazlar, omuz silken omzunu oynatır.
+- **Atlar:** Arka plandaki atlar on iki ayrı cins; çarşıdan alınan atlar onlardan farklı. Tımar edilmemiş at tozlu durur, temizlenince parlar.
+- **Mektuplar:** Herkese her şey yazılmaz. Yakınlaştıkça ve öğrendikçe yazabileceğin konular çoğalır; Sokollu Paşa'ya resmî dille yazılır.
+- **Padişahlık:** Taht odası, sarayın 21 odası, Divan, konuşma sahneleri, İmar, Ocak, Ambar, Yapılar, Külliye, Büyük Kazılar, bütün ara filmler, taht kavgası ve on üç son baştan çizildi. Divanda oturanların yüzü, boyu ve kıyafeti birbirinden farklı.
+- **Örtülen yüzler:** Sancak, tuğ ve perde artık kimsenin yüzünü kapatmıyor.
+- **Bilgisayar ve tablet:** Resimler ekranı dolduruyor; dik tablette sayfalar kesilmiyor.
+
 ## 2.70.1: oyunun adı Emperia
 
 - Oyunun adı artık **Emperia**: açılış, üst çubuk, sekme, ayarlar, Hakkında, Premium ve paylaşım yazısı (Türkçe ve İngilizce).

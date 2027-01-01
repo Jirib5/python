@@ -9,7 +9,8 @@ import { person } from "./life.js";
 import { seyrek } from "./katman.js";
 import { yavasKademe } from "./akici.js";
 import { has as rnd, k01, azHareket } from "./canli.js";
-import { dokBas, dokKisi, dokCiz } from "./dokun.js";
+import { dokBas, dokKisi, dokCiz, DAIRE } from "./dokun.js";
+import { HALLS } from "./sarayview.js";
 import { ODA } from "./odalar.js";
 import { sabit } from "./mimari.js";
 import { seated } from "./oturan.js";
@@ -65,6 +66,7 @@ function dusen(c, t, n) {   // kar taneleri ya da güz yaprakları, insanların 
 }
 const DIS = new Set(["harem", "ocak", "tersane", "hassa", "adalet", "saadet", "selam", "humayun", "yali"]);
 export const daireSahne = id => !!ODA[id];
+DAIRE.ciz = daireCiz; DAIRE.salon = HALLS;   // dokun.js (oda gezme, oda sırları) buradan alır
 // tepki: { tur, at } — ihsanda altın yağar ve herkes sıçrar; gazapta oda kararır, herkes eğilir
 export function daireCiz(c, w, h, t, id, tepki, now, g = null) {
   const D = ODA[id]; if (!D) return; const s = Math.max(w / W, h / H), u = tepki ? (now - tepki.at) / 1000 : 9, ih = tepki && tepki.tur === "ihsan" && u < 2.4, gz = tepki && tepki.tur === "gazap" && u < 2.4; let n = 0;
