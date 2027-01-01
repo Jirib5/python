@@ -1,6 +1,6 @@
 // Hamam insanları: peştemalli yıkananlar, göbek taşında uzanan, kese süren tellak, tas ve nalın.
 // Sade düz çizim; kollar omuzdan çıkan tek parça ten (insan.js kol), eller el.js drawHand ile.
-import { drawFace } from "./face.js";
+import { basCiz, donus } from "./basciz.js";
 import { drawHand } from "./el.js";
 import { kol, kapsul, dirsek } from "./insan.js";
 
@@ -88,8 +88,7 @@ export function bather(ctx, x, y, s, o = {}) {
   ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = Math.max(1, s * 0.008); ctx.beginPath(); ctx.moveTo(s * 0.09, sh + s * 0.05); ctx.quadraticCurveTo(s * 0.1, sh + s * 0.12, s * 0.085, sh + s * 0.2); ctx.stroke();
   // boyun ve baş
   ctx.fillStyle = sk2; ctx.fillRect(-s * 0.026, sh - s * 0.05, s * 0.052, s * 0.056);
-  E(ctx, skin, s * 0.01, hc, hr, hr * 1.13);
-  drawFace(ctx, { eye: o.eye, fx: s * 0.01, hc, s, hr, ry: hr * 1.13, ex: s * 0.016, skin, beard: o.beard, beardLen: o.beardLen ?? 0.9, t, sd, talking: false, detail: true });
+  basCiz(ctx, s * 0.01, hc, hr, { ...o, skin, beardLen: o.beardLen ?? 0.9 }, donus(0.1), { t, sd, acik: !o.towel });
   if (o.towel) {   // başa sarılı ak havlu
     ctx.fillStyle = "#f4efe4"; ctx.strokeStyle = "#c8bea8"; ctx.lineWidth = Math.max(1, s * 0.005);
     ctx.beginPath(); ctx.ellipse(s * 0.01, hc - hr * 0.55, hr * 1.08, hr * 0.62, 0, Math.PI, TAU); ctx.lineTo(s * 0.01 + hr * 1.08, hc - hr * 0.45); ctx.quadraticCurveTo(s * 0.01, hc - hr * 0.25, s * 0.01 - hr * 1.08, hc - hr * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();

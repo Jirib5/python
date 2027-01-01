@@ -2,7 +2,11 @@
 // başın üstünde havada durmaz; alında hafif gölge, tepede renkli külah, üstünde eğri sargı çizgileri,
 // sağda gölge, solda ışık. İstenirse ortada sorguç (tüy ve mücevher).
 // Konuşan kişiler (talker.js), sahne insanları (flat.js, life.js) ve küçük figürler (art.js) bunu kullanır.
+// 2.72: baş yana dönünce sarık da döner. o.don: başın dönüşü (radyan, + sağ). Alın kenarı uzak yanda kalkar, yakın yanda kulağın gerisine iner;
+// sorguç ve kalem dönen sarığın üstünde kayar. Aynı eğimi öteki başlıklar da (basliklar.js, halk.js) kullanır: egikTak.
 import { sarikUcu, sarikSerit, kalem, karanfil, sorguc } from "./sariksus.js";
+export const egikTak = (c, don) => { if (don) { const q = Math.sin(don); c.transform(1, -0.36 * q, 0.12 * q, 1, 0, 0); } };
+export const agiz = (r, o) => r * (o.en || 1) * (o.don == null ? 1.01 : 0.935 + 0.1 * Math.abs(Math.sin(o.don)));   // başlığın ağzının yarı eni
 const TAU = Math.PI * 2;
 const E = (ctx, c, x, y, rx, ry, a = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), a, 0, TAU); ctx.fill(); };
 function dk(hex, f) {
@@ -23,11 +27,11 @@ const SARIM = [
   [[1, 0.4, 1.0], [-1, 0.36, 0.98], [1, 0.74, 1.34], [-1, 0.72, 1.34], [1, 1.1, 1.62], [-1, 1.1, 1.62]],
 ];
 export function drawSarik(ctx, x, y, r, o = {}) {
-  const w = o.w || 1, h = o.h || 1, en = o.en || 1, ry = o.ry || r * 1.12, col = o.color || "#f4efe4", ln = o.line || "#c8baa0";
+  const w = o.w || 1, h = o.h || 1, en = o.en || 1, don = o.don || 0, sD = Math.sin(don), ry = o.ry || r * 1.12, col = o.color || "#f4efe4", ln = o.line || "#c8baa0";
   const detail = r > 5, ince = r > 13, lw = Math.max(0.8, r * 0.045);
   // yükseklik: alın çizgisinin (−0.18r) üstü h kadar uzar
-  const Y = v => -0.18 * r + (v + 0.18 * r) * h, B = r * en * 1.01, yb = -0.17 * r, X = v => v * r * w;
-  ctx.save(); ctx.translate(x, y); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const Y = v => -0.18 * r + (v + 0.18 * r) * h, B = agiz(r, o), yb = -0.17 * r, X = v => v * r * w;
+  ctx.save(); ctx.translate(x, y); egikTak(ctx, don); ctx.lineJoin = "round"; ctx.lineCap = "round";
   const alin = () => {   // alın kenarı: iki kulağın üstünden alnın ortasına yükselir
     ctx.moveTo(-B, yb); ctx.bezierCurveTo(-B * 0.8, -0.43 * r, -B * 0.4, -0.55 * r, 0, -0.55 * r); ctx.bezierCurveTo(B * 0.4, -0.55 * r, B * 0.8, -0.43 * r, B, yb);
   };
@@ -40,7 +44,7 @@ export function drawSarik(ctx, x, y, r, o = {}) {
     ctx.bezierCurveTo(X(-1.08), Y(-1.62 * r), X(-1.3), Y(-1.42 * r), X(-1.34), Y(-1.02 * r)); ctx.bezierCurveTo(X(-1.37), Y(-0.62 * r), -yan + 0.02 * r, yb - 0.1 * r, -B - 0.17 * r, yb - 0.02 * r);
     ctx.bezierCurveTo(-B - 0.12 * r, yb + 0.06 * r, -B - 0.04 * r, yb + 0.07 * r, -B, yb); ctx.closePath();
   };
-  if (o.uc) sarikUcu(ctx, r, Y, w, o, ln, lw, o.t || 0);
+  if (o.uc) { ctx.save(); if (don < 0) ctx.scale(-1, 1); sarikUcu(ctx, r, Y, w, o, ln, lw, o.t || 0); ctx.restore(); }
   // tepedeki külah (sarığın ardından görünür); yakında dilim dikişleri
   if (o.cap !== false) {
     const cp = o.cap || "#a8452f", uzun = o.kap > 1.3, ky = Y(-1.7 * r), kh = uzun ? 0.48 * r * o.kap : 0, k2 = 0.3 * r * Math.min(h, 1.3) * (o.kap || 1);
@@ -54,7 +58,7 @@ export function drawSarik(ctx, x, y, r, o = {}) {
     if (detail) { ctx.strokeStyle = dk(cp, 0.6); ctx.lineWidth = lw * 0.7; ctx.stroke(); }
   }
   // alında sarığın düşürdüğü gölge (yüzün içinde kalır)
-  if (detail) {
+  if (detail && o.don == null) {
     ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r * en, ry, 0, 0, TAU); ctx.clip();
     for (const [k, a] of ince ? [[0.3, 0.09], [0.18, 0.12], [0.09, 0.14]] : [[0.16, 0.22]]) { ctx.strokeStyle = `rgba(96,48,28,${a})`; ctx.lineWidth = r * k; ctx.beginPath(); alin(); ctx.stroke(); } ctx.restore();
   }
@@ -87,9 +91,11 @@ export function drawSarik(ctx, x, y, r, o = {}) {
   ctx.restore();
   body(); ctx.strokeStyle = ince ? dk(ln, 0.82) : ln; ctx.lineWidth = lw * 0.8; ctx.stroke();
   ctx.strokeStyle = dk(ln, 0.74); ctx.lineWidth = lw * (ince ? 0.8 : 1.1); ctx.beginPath(); alin(); ctx.stroke();
-  if (o.kalem && r > 3) kalem(ctx, r, Y, w, lw);
-  if (o.cicek && r > 3) karanfil(ctx, r, Y, w, lw, o.t || 0);
-  // sorguç: ortada tüy, altında altın yuvada yakut
+  const yanTak = f => { ctx.save(); if (don > 0.02) ctx.scale(-1, 1); ctx.translate(-Math.abs(sD) * 0.45 * r, 0); f(); ctx.restore(); };   // kalem ve karanfil yakın yanda durur
+  if (o.kalem && r > 3) yanTak(() => kalem(ctx, r, Y, w, lw));
+  if (o.cicek && r > 3) yanTak(() => karanfil(ctx, r, Y, w, lw, o.t || 0));
+  // sorguç: ortada tüy, altında altın yuvada yakut; baş dönünce alnın üstünde kalır
+  if (o.plume && don) ctx.translate(sD * 1.2 * r * w, 0);
   if (o.plume && o.tuy) sorguc(ctx, r, Y(-1.22 * r), o, lw, detail, o.t || 0);
   else if (o.plume) {
     const pc = typeof o.plume === "string" ? o.plume : "#fbf7ee", px = 0, py = Y(-1.22 * r), sway = o.t ? Math.sin(o.t * 1.4) * 0.05 * r : 0;

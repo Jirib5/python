@@ -1,8 +1,8 @@
 // Uyuyan insan: sağ yanına yatmış, sağ eli yanağının altında, sol kolu yorganın üstünde, dizleri hafif bükülü.
 // Yüz, yakından konuşmadaki yüzün aynısıdır (talker.js); gözler o.goz ile kapanır (1 açık … 0 kapalı).
 // Ölçüler yatak odası sahnesinindir: döşeğin üstü y 560, yastık x 250–430, ayak ucu x 880 (sahne2.js "yatak").
-import { yuzCiz } from "./talker.js";
-import { kafa } from "./sehzadeciz.js";
+import { duzen, ceneli, suratCiz, basYol } from "./surat.js";
+import { sacRengi } from "./kisiyuz.js";
 import { drawHand } from "./el.js";
 import { kol, ton } from "./insan.js";
 
@@ -49,28 +49,19 @@ function yaka(c, renk) {   // boynun dibinde ince yaka ve göğse inen yırtmaç
 
 // Baş: kendi eksenine göre dik çizilir, sonra yastığa yatırılır
 function bas(c, L, o, n) {
-  const r = HR, Y = L.yuz, kw = r * (Y ? Y.g : 1), kh = r * 1.14 * (Y ? Y.y : 1), sk = L.skin, lw = r * 0.045, gz = o.goz ?? 0;
+  const r = HR, Y = L.yuz, kw = r * (Y ? 0.2 + Y.g * 0.8 : 1), sk = L.skin, lw = r * 0.045, gz = o.goz ?? 0;
   // boyun: çenenin altından omuzların arasına; altı gölgede
   c.save(); c.translate(BAS[0], BAS[1] - n * 0.3); c.rotate(AC + (o.egim || 0));
   const kal = L.gen > 1.05 ? 1.14 : 1;
   c.fillStyle = ton(sk, 0.88); c.beginPath(); c.moveTo(-r * 0.46 * kal, r * 0.6); c.bezierCurveTo(-r * 0.42 * kal, r * 1.2, -r * 0.5 * kal, r * 1.4, -r * 0.62, r * 1.75); c.lineTo(r * 0.8, r * 1.68); c.bezierCurveTo(r * 0.5, r * 1.4, r * 0.42 * kal, r * 1.2, r * 0.48 * kal, r * 0.6); c.closePath(); c.fill();
   c.fillStyle = "rgba(80,34,16,.2)"; c.beginPath(); c.ellipse(0, r * 1.06, r * 0.56, r * 0.26, 0, 0, TAU); c.fill();
   c.strokeStyle = "rgba(90,44,24,.32)"; c.lineWidth = lw; c.lineCap = "round"; c.beginPath(); c.moveTo(r * 0.3, r * 1.02); c.quadraticCurveTo(r * 0.24, r * 1.3, r * 0.04, r * 1.56); c.stroke();
-  // üstte kalan kulak
-  c.fillStyle = ton(sk, 0.94); c.strokeStyle = ton(sk, 0.68); c.lineWidth = lw; c.beginPath(); c.ellipse(kw * 1.0, r * 0.06, r * 0.17, r * 0.27, 0.12, 0, TAU); c.fill(); c.stroke();
-  c.beginPath(); c.arc(kw * 1.03, r * 0.05, r * 0.1, -1.9, 1.4); c.stroke();
-  kafa(c, 0, 0, r, kh, Y || { g: 1, y: 1, c: 0, e: 0, u: 0.4 }); c.fillStyle = sk; c.fill(); c.strokeStyle = ton(sk, 0.68); c.stroke();
-  // yüz: uyurken gözler kapalı; dalarken kapaklar ağır ağır iner
-  yuzCiz(c, 0, 0, r, { ...L, woman: false, dd: { ...(L.dd || { w: 1, alt: 0.4 }), w: (L.dd ? L.dd.w : 1) * 0.76, gul: 0, yan: 0 } }, gz > 0.75 ? "sakin" : "dusunceli", 0.6, 0, 0, gz > 0.06 ? { gaze: 0, exprT: 0.2 * gz } : { goz: "kapali" });
-  const kapali = gz <= 0.06, gw = r * 0.17 * (L.gz ? L.gz.w : 1), ex = r * 0.38 * (Y ? 0.4 + Y.g * 0.6 : 1), ey = -r * 0.08;
-  if (kapali) for (const k of [-1, 1]) {   // kirpikler ve göz kapağının yumuşak gölgesi
-    c.strokeStyle = ton(L.brow || "#3a2214", 0.8); c.lineWidth = r * 0.024; for (let i = 0; i < 5; i++) { const a = Math.PI * (0.16 + i * 0.17), x = k * ex + Math.cos(a) * gw, y = ey + Math.sin(a) * r * 0.085; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.045, y + r * 0.055); c.stroke(); }
-    c.fillStyle = "rgba(120,60,40,.1)"; c.beginPath(); c.ellipse(k * ex, ey + r * 0.13, gw * 1.1, r * 0.06, 0, 0, TAU); c.fill();
-  }
+  // yüz: hafifçe yastığa dönük, kulağı üstte; uyurken gözler kapalı, dalarken kapaklar ağır ağır iner
+  const psi = -0.34, D = duzen(Y, psi, 0, ceneli(L)), m = c.getTransform(), R = r * Math.hypot(m.a, m.b), dd = L.dd || { w: 1, alt: 0.4 };
+  c.save(); c.scale(r, r); suratCiz(c, D, { ...L, dd: { ...dd, w: dd.w * 0.84, gul: 0, yan: 0 } }, { R, t: 0.6, expr: gz > 0.75 ? "sakin" : "dusunceli", gaze: 0, sac: sacRengi(L), ...(gz > 0.06 ? { exprT: 0.2 * gz } : { goz: "kapali" }) });
   // yüzün ışığı: üstteki yanak aydınlık, yastığa gelen yan gölgeli ve al
-  c.save(); kafa(c, 0, 0, r, kh, Y || { g: 1, y: 1, c: 0, e: 0, u: 0.4 }); c.clip();
-  const g = c.createLinearGradient(-kw, 0, kw, 0); g.addColorStop(0, "rgba(70,26,16,.4)"); g.addColorStop(0.34, "rgba(90,36,20,.12)"); g.addColorStop(0.62, "rgba(255,240,214,0)"); g.addColorStop(1, "rgba(255,240,214,.24)"); c.fillStyle = g; c.fillRect(-r * 1.2, -r * 1.3, r * 2.4, r * 2.7);
-  for (const k of [-1, 1]) { const q = c.createRadialGradient(k * r * 0.52, r * 0.26, 0, k * r * 0.52, r * 0.26, r * 0.32); q.addColorStop(0, "rgba(214,92,74,.24)"); q.addColorStop(1, "rgba(214,92,74,0)"); c.fillStyle = q; c.fillRect(-r * 1.2, -r * 0.2, r * 2.4, r * 0.9); }
+  basYol(c, D); c.clip(); const g = c.createLinearGradient(-1, 0, 1, 0); g.addColorStop(0, "rgba(70,26,16,.4)"); g.addColorStop(0.34, "rgba(90,36,20,.12)"); g.addColorStop(0.62, "rgba(255,240,214,0)"); g.addColorStop(1, "rgba(255,240,214,.2)"); c.fillStyle = g; c.fillRect(-1.3, -1.4, 2.6, 3);
+  for (const k of [-1, 1]) { const [x, y] = D.q(k * 0.5, 0.28), q = c.createRadialGradient(x, y, 0, x, y, 0.32); q.addColorStop(0, "rgba(214,92,74,.2)"); q.addColorStop(1, "rgba(214,92,74,0)"); c.fillStyle = q; c.fillRect(-1.3, -0.2, 2.6, 0.9); }
   c.restore();
   // gece takkesi: dikişli ak bez
   const T = L.takke || "#f7f2e6", tk = () => { c.beginPath(); c.moveTo(-kw * 1.05, -r * 0.5); c.bezierCurveTo(-kw * 1.12, -r * 1.02, -kw * 0.66, -r * 1.42, 0, -r * 1.42); c.bezierCurveTo(kw * 0.66, -r * 1.42, kw * 1.12, -r * 1.02, kw * 1.05, -r * 0.46); c.bezierCurveTo(kw * 0.5, -r * 0.74, -kw * 0.5, -r * 0.78, -kw * 1.05, -r * 0.5); c.closePath(); };

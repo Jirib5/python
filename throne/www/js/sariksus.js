@@ -49,7 +49,7 @@ export function karanfil(c, r, Y, w, lw, t) {   // kırmızı karanfil: dişli t
 export function sorguc(c, r, py, o, lw, detay, t) {
   const s = t ? Math.sin(t * 1.4) * 0.05 * r : 0, tas = o.tas || "#c0392b", y0 = py;
   c.lineJoin = "round"; c.lineCap = "round";
-  if (o.buyuk) { inci(c, r, y0, lw, detay); c.save(); c.translate(0, y0); c.scale(1.2, 1.2); c.translate(0, -y0); }   // mücevherli sorguç: iri taş, uzun tüy, iki yana inci dizisi
+  if (o.buyuk) { inci(c, r, y0, lw, detay, o.don || 0); c.save(); c.translate(0, y0); c.scale(1.2, 1.2); c.translate(0, -y0); }   // mücevherli sorguç: iri taş, uzun tüy, iki yana inci dizisi
   if (o.tuy === "ince") {   // balıkçıl teli: ince teller bir demet hâlinde yükselir, uçları dışa kıvrılır
     const tel = (i, n, on) => { const q = i / (n - 1) * 2 - 1, L = (1.72 - Math.abs(q) * 0.42 + Math.sin(i * 5.1) * 0.08) * r, a = q * 0.42, x2 = Math.sin(a) * L * 1.12 + s * (1 + Math.abs(q)), y2 = y0 - Math.cos(a) * L; c.beginPath(); c.moveTo(q * 0.05 * r, y0); c.bezierCurveTo(q * 0.1 * r, y0 - L * 0.55, Math.sin(a) * L * 0.72, y0 - L * 1.02, x2 + q * 0.16 * r, y2 + 0.05 * r * Math.abs(q)); c.strokeStyle = on; c.stroke(); };
     if (detay && r > 13) { c.lineWidth = r * 0.034; for (let i = 0; i < 15; i++) tel(i, 15, i % 2 ? "rgba(214,222,230,.9)" : "rgba(188,180,164,.75)"); c.lineWidth = r * 0.03; for (let i = 0; i < 12; i++) tel(i, 12, i % 3 ? "#fdfaf2" : "#e6eef6"); }
@@ -71,9 +71,9 @@ export function sorguc(c, r, py, o, lw, detay, t) {
   if (detay) { for (let i = 0; i < 6; i++) { const a = i * TAU / 6; E(c, "#fbf3dc", Math.cos(a) * 0.155 * r, y0 + 0.03 * r + Math.sin(a) * 0.155 * r, 0.025 * r, 0.025 * r); } E(c, "rgba(255,255,255,.75)", -0.035 * r, y0 - 0.01 * r, 0.03 * r, 0.022 * r, -0.5); }
   if (o.buyuk) { c.restore(); E(c, "#b8862a", 0, y0 - 0.3 * r, 0.15 * r, 0.17 * r); E(c, "#f0d590", 0, y0 - 0.31 * r, 0.115 * r, 0.135 * r); E(c, tas, 0, y0 - 0.31 * r, 0.07 * r, 0.09 * r); E(c, "#e8c27a", 0, y0 + 0.36 * r, 0.05 * r, 0.05 * r); E(c, "#fbf7ee", 0, y0 + 0.46 * r, 0.07 * r, 0.095 * r); if (detay) E(c, "rgba(255,255,255,.9)", -0.02 * r, y0 + 0.43 * r, 0.02 * r, 0.03 * r); }
 }
-function inci(c, r, y0, lw, detay) {   // taştan sarığın iki yanına sarkan inci dizisi
-  for (const k of [-1, 1]) { const x2 = k * 0.98 * r, y2 = y0 + 0.1 * r, P = q => { const u = 1 - q; return [2 * u * q * k * 0.5 * r + q * q * x2, u * u * y0 + 2 * u * q * (y0 + 0.62 * r) + q * q * y2]; };
+function inci(c, r, y0, lw, detay, don) {   // taştan sarığın iki yanına sarkan inci dizisi
+  for (const k of [-1, 1]) { const x2 = don ? (Math.sin(k * 0.92 + don) - Math.sin(don)) * 1.22 * r : k * 0.98 * r, y2 = y0 + 0.1 * r, P = q => { const u = 1 - q; return [2 * u * q * x2 * 0.51 + q * q * x2, u * u * y0 + 2 * u * q * (y0 + 0.62 * r) + q * q * y2]; };
     if (detay) for (let i = 1; i <= 9; i++) { const [x, y] = P(i / 9); E(c, "#cbbf9f", x, y + 0.012 * r, 0.058 * r, 0.058 * r); E(c, "#fdfaf0", x, y, 0.05 * r, 0.05 * r); }
-    else { c.strokeStyle = "#f4ecd6"; c.lineWidth = Math.max(0.8, r * 0.08); c.beginPath(); c.moveTo(0, y0); c.quadraticCurveTo(k * 0.5 * r, y0 + 0.62 * r, x2, y2); c.stroke(); }
+    else { c.strokeStyle = "#f4ecd6"; c.lineWidth = Math.max(0.8, r * 0.08); c.beginPath(); c.moveTo(0, y0); c.quadraticCurveTo(x2 * 0.51, y0 + 0.62 * r, x2, y2); c.stroke(); }
     E(c, "#d8b25a", x2, y2, 0.075 * r, 0.075 * r); }
 }

@@ -2,6 +2,7 @@
 // üstündeki giysi (kısa cepken ve şalvar, cübbe, yelek, önlük, yollu kutnu, aba) ve taşıdığı yük değişir.
 // Taşınan her şeyin bir tutuş yeri vardır: el kulpta, ip omuzda, tabla başta durur; hiçbir şey havada asılı kalmaz.
 import { ton } from "./insan.js";
+import { egikTak } from "./sarik.js";
 const TAU = Math.PI * 2;
 const oval = (c, r, x, y, a, b, q = 0) => { c.fillStyle = r; c.beginPath(); c.ellipse(x, y, Math.abs(a), Math.abs(b), q, 0, TAU); c.fill(); };
 const cizgi = (c, r, w, ...n) => { c.strokeStyle = r; c.lineWidth = w; c.beginPath(); n.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
@@ -136,7 +137,8 @@ export function salvarCiz(c, s, r, wy) {
   c.fillStyle = r; c.fill(); c.strokeStyle = ton(r, 0.55); c.lineWidth = lw * 1.6; c.stroke(); c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = lw; c.beginPath(); for (const k of [-1, 1]) { c.moveTo(k * s * 0.07, wy + s * 0.08); c.quadraticCurveTo(k * s * 0.11, -s * 0.22, k * s * 0.07, -s * 0.08); } c.moveTo(0, wy + s * 0.05); c.lineTo(0, -s * 0.15); c.stroke();
 }
 // halkın öteki başlıkları: düz keçe külah, gevşek dolama, kürklü kalpak
-export function halkBaslik(c, hat, fx, hc, hr, o) {
+export function halkBaslik(c, hat, fx, hc, hr, o) {   // o.don: başın dönüşü (sarik.js egikTak)
+  if (o.don) { c.save(); c.translate(fx, hc); egikTak(c, o.don); const q = halkBaslik(c, hat, 0, 0, hr * 0.97, { ...o, don: 0 }); c.restore(); return q; }
   const lw = Math.max(0.7, hr * 0.1), r = o.hatColor || "#8a6a40", l = ton(r, 0.58); c.lineJoin = "round"; c.lineCap = "round";
   if (hat === "keceli") { c.fillStyle = r; c.strokeStyle = l; c.lineWidth = lw; c.beginPath(); c.moveTo(fx - hr * 1.02, hc - hr * 0.42); c.bezierCurveTo(fx - hr * 1.02, hc - hr * 1.3, fx - hr * 0.6, hc - hr * 1.75, fx, hc - hr * 1.78); c.bezierCurveTo(fx + hr * 0.6, hc - hr * 1.75, fx + hr * 1.02, hc - hr * 1.3, fx + hr * 1.02, hc - hr * 0.42); c.quadraticCurveTo(fx, hc - hr * 0.72, fx - hr * 1.02, hc - hr * 0.42); c.fill(); c.stroke(); c.strokeStyle = ton(r, 1.25); c.lineWidth = hr * 0.2; c.beginPath(); c.moveTo(fx - hr * 0.98, hc - hr * 0.52); c.quadraticCurveTo(fx, hc - hr * 0.82, fx + hr * 0.98, hc - hr * 0.52); c.stroke(); return true; }
   if (hat === "dolama") { c.fillStyle = r; c.beginPath(); c.ellipse(fx, hc - hr * 0.85, hr * 0.82, hr * 0.72, 0, Math.PI, TAU); c.fill(); const L = ["#e8dcc0", "#d8c8a4", "#efe6d2"]; for (let i = 0; i < 3; i++) { c.strokeStyle = "#a89670"; c.lineWidth = hr * 0.4; c.beginPath(); c.moveTo(fx - hr * 0.98, hc - hr * (0.48 + i * 0.2 + (i % 2) * 0.08)); c.quadraticCurveTo(fx, hc - hr * (0.78 + i * 0.24), fx + hr * 0.98, hc - hr * (0.5 + i * 0.2 - (i % 2) * 0.08)); c.stroke(); c.strokeStyle = L[i]; c.lineWidth = hr * 0.31; c.stroke(); } c.strokeStyle = "#a89670"; c.lineWidth = hr * 0.3; c.beginPath(); c.moveTo(fx - hr * 0.95, hc - hr * 0.55); c.quadraticCurveTo(fx - hr * 1.35, hc - hr * 0.1, fx - hr * 1.2, hc + hr * 0.5); c.stroke(); c.strokeStyle = "#e8dcc0"; c.lineWidth = hr * 0.21; c.stroke(); return true; }

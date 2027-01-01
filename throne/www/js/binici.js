@@ -1,19 +1,18 @@
 // Ata binmiş insan, yandan (2.71). Ölçüler yetişkin insanınki: uyluk ve baldır gerçek boyunda, diz eyerin önünde, çizme üzengide, ayak atın karnı hizasında.
 // Kaftanın eteği uyluğu örtüp dizin altına iner, arkası sağrıya yayılır; kol omuzdan gövdeyle tek parçadır (insan.js) ve dizgini tutar.
 // Duran, yürüyen (flat.js) ve koşan (anim.js) at aynı biniciyi taşır. (0,0) eyerin oturağı, birim atın boyu (s).
-import { drawFace } from "./face.js";
 import { drawSarik } from "./sarik.js";
 import { baslikCiz, baslikArkasi, drawBork, VEZIR } from "./basliklar.js";
-import { basCiz, basPx, YAKIN } from "./basciz.js";
-import { kafa } from "./sehzadeciz.js";
+import { basCiz } from "./basciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 import { kol, dirsek, kumas } from "./insan.js";
 import { alevGur } from "./mimari.js";
-import { halkBaslik, biyikCiz } from "./halk.js";
+import { halkBaslik } from "./halk.js";
 import { RANK, shadeHex } from "./life.js";
 
 const TAU = Math.PI * 2;
 const E = (c, f, x, y, rx, ry, q = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), q, 0, TAU); c.fill(); };
+const PSI = 0.68;   // binici yolun ilerisine bakar (radyan)
 export const EL = [0.2, -0.118];   // dizgini tutan elin yeri: dizgin buraya gelir
 const hex6 = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);
 
@@ -84,18 +83,15 @@ export function biniciCiz(c, s, r, o = {}) {
   if (r.elde) { c.save(); c.translate(ex * s, ey * s); r.elde(c, s); c.restore(); }   // savur 0…1: kol havadan öne iner · elde(c, s): elin tuttuğu
   kolu();
   // boyun, baş, başlık: ayaktaki insanlarla aynı ölçüde
-  const hx = 0.044 * s, hy = -0.452 * s, hr = s * 0.071, hat = r.hat || (r.head === "sipahi" ? "migfer" : r.head === "bork" ? "bork" : "sarik"), bo = { cap: r.hatColor, en: r.yuz ? r.yuz.g : 1, ry: hr * 1.13, plume: r.plume, t };
+  const hx = 0.044 * s, hy = -0.452 * s, hr = s * 0.071, hat = r.hat || (r.head === "sipahi" ? "migfer" : r.head === "bork" ? "bork" : "sarik"), bo = { cap: r.hatColor, en: r.yuz ? r.yuz.g : 1, ry: hr * 1.13, plume: r.plume, t, don: PSI };
   c.beginPath(); M(0.006, -0.345); L(0.014, -0.41); L(0.078, -0.41); L(0.076, -0.342); Q(0.042, -0.328, 0.006, -0.345); c.fillStyle = S(ten, 0.84); c.fill();
   baslikArkasi(c, hat, hx, hy, hr, bo); const sakal = r.beard === null ? null : r.beard || "#3a2414";
-  if (!(k > 0.97 && basPx(c, hr) >= YAKIN && basCiz(c, hx, hy, hr, { ...r, hat, skin: ten, beardLen: r.beardLen ?? 0.8, beard: sakal }, 0.3, { t, sd: r.seed || 0 }))) {
-    if (r.yuz) { E(c, S(ten, 0.9), hx - hr * r.yuz.g * 0.9, hy + hr * 0.08, hr * 0.15, hr * 0.24); kafa(c, hx, hy, hr, hr * 1.13 * r.yuz.y, r.yuz); c.fillStyle = skin; c.fill(); } else { E(c, S(ten, 0.88), hx - hr * 0.72, hy + hr * 0.1, hr * 0.2, hr * 0.26); E(c, skin, hx, hy, hr, hr * 1.13); }
-    drawFace(c, { eye: r.eye, ks: r.ks, gz: r.gz, yuz: r.yuz, dd: r.dd, cil: r.cil, al: r.al, yara: r.yara, fx: hx, hc: hy, s: s * 0.99, hr, ry: hr * 1.13, ex: s * 0.028, skin, beard: sakal && S(sakal), beardLen: r.beardLen ?? 0.8, brow: r.brow, t, sd: r.seed || 0, detail: iri }); if (r.biyik && !sakal && iri) biyikCiz(c, s * 0.99, S(r.biyik), hx + s * 0.025, hy);
-  }
+  basCiz(c, hx, hy, hr, { ...r, hat, skin: S(ten), beardLen: r.beardLen ?? 0.8, beard: sakal && S(sakal), biyik: r.biyik && S(r.biyik), brow: r.brow && S(r.brow) }, PSI, { t, sd: r.seed || 0 });
   if (r.rank === "vezir" || VEZIR[hat]) baslikCiz(c, VEZIR[hat] ? hat : "kallavi", hx, hy, hr, bo);
-  else if (hat === "bork") drawBork(c, hx, hy, hr, { plume: r.plume, en: bo.en });
-  else if (hat === "kalpak" || hat === "dolama" || hat === "keceli") halkBaslik(c, hat, hx, hy, hr, { hatColor: r.hatColor });
+  else if (hat === "bork") drawBork(c, hx, hy, hr, { plume: r.plume, en: bo.en, don: PSI });
+  else if (hat === "kalpak" || hat === "dolama" || hat === "keceli") halkBaslik(c, hat, hx, hy, hr, { hatColor: r.hatColor, don: PSI });
   else if (hat !== "sarik" && hat !== "kavuk" && baslikCiz(c, hat, hx, hy, hr, bo)) { /* külah, takke, miğfer, frenk… */ }
-  else { const K = RANK[r.rank] || { w: 1, h: 0.95 }; drawSarik(c, hx, hy, hr, { cap: r.hatColor || K.cap || "#a8452f", w: K.w, h: K.h, en: bo.en, ...(r.sr || null), plume: r.plume ? "#fbf7ee" : K.plume, t, ry: hr * 1.13 }); }
+  else { const K = RANK[r.rank] || { w: 1, h: 0.95 }; drawSarik(c, hx, hy, hr, { cap: r.hatColor || K.cap || "#a8452f", w: K.w, h: K.h, en: bo.en, ...(r.sr || null), plume: r.plume ? "#fbf7ee" : K.plume, t, ry: hr * 1.13, don: PSI }); }
   if (r.basta) { c.save(); c.translate(hx, hy); r.basta(c, hr); c.restore(); }   // başın üstüne çizilen (kukuleta, maske)
   c.restore();
 }

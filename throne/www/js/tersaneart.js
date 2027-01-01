@@ -151,7 +151,7 @@ export function masaDur(c) {
   kut(c, dusey(c, MASA + 50, 900, koyu(r, 0.1), koyu(r, 0.5)), -10, MASA + 50, W + 20, 70); kut(c, acik(r, 0.3), -10, MASA + 50, W + 20, 3); kut(c, "rgba(20,6,2,.4)", -10, MASA + 53, W + 20, 5); for (let i = 0; i < 8; i++) { const x = 6 + i * 150; c.strokeStyle = "rgba(226,178,96,.3)"; c.lineWidth = 2; c.strokeRect(x, MASA + 64, 138, 40); }
 }
 export const model = (c, id, x, alindi) => { const s = id === "kal" ? 93 : 105; if (!alindi) dongu(c, "tnmdl" + id, 1, 0, x - 6, 799, [s, s * 1.16, s, 36], g => gemiCiz(g, 0, 0, s, 1.3, id, 1, { kara: true, model: true })); kizakAyak(c, x, 824); };
-function kizakAyak(c, x, y) {   // tezgâhtaki modelin altlığı: gövdeyi iki çatal tutar (modelden sonra çizilir)
+export function kizakAyak(c, x, y) {   // tezgâhtaki modelin altlığı: gövdeyi iki çatal tutar (modelden sonra çizilir)
   dongu(c, "tnayak", 1, 0, x, y, [90, 30, 90, 12], g => { for (const d of [-38, 34]) { cokgen(g, "#4a2814", [[d - 7, 4], [d + 7, 4], [d + 10, -17], [d + 5, -17], [d, -7], [d - 5, -17], [d - 10, -17]]); cokgen(g, "#a8743f", [[d - 7, 4], [d + 1, 4], [d, -6], [d - 5, -16], [d - 9, -16]]); } kut(g, "rgba(20,8,2,.4)", -56, 8, 118, 4); kut(g, "#5f3619", -58, 2, 116, 7); kut(g, "#b98448", -58, 2, 116, 2.4); });
 }
 export function kilit(c, x, y, r) { oval(c, "rgba(30,10,8,.82)", x, y, r, r); c.strokeStyle = "#e0b050"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r - 2, 0, TAU); c.stroke(); simgeCiz(c, "kilit", x, y, r * 1.3, "#ffe08a"); }

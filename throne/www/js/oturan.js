@@ -5,12 +5,11 @@
 // o.tut: [[x, y], [x, y], solEl, sağEl]: iki elin gideceği yer (s birimi; (0, 0) oturduğu yerin ortası) (o.agzina: sağ el yüzün önünde) · o.hat: sarik | yasmak … · o.big: iri kavuk · o.kal: SAHNE.bos olsa da çizilir
 import { ortuArka, ortuGerdan, basortuFront } from "./basortu.js";
 import { kol, kumas, dirsek } from "./insan.js";
-import { drawFace } from "./face.js";
-import { basCiz, basPx, YAKIN } from "./basciz.js";
+import { basCiz, donus } from "./basciz.js";
 import { baslikArkasi, VEZIR } from "./basliklar.js";
 import { baslik, shadeHex as dk, RANK, SAHNE } from "./life.js";
 import { drawSarik } from "./sarik.js";
-import { kafa, figurYaka, kemer } from "./sehzadeciz.js";
+import { figurYaka, kemer } from "./sehzadeciz.js";
 import { kumasDeseni } from "./kumasdesen.js";
 
 const TAU = Math.PI * 2;
@@ -120,17 +119,14 @@ export function seated(ctx, x, y, s, o = {}) {
   if (!kadin) { ctx.fillStyle = dk(skin, 0.86); ctx.beginPath(); ctx.moveTo(fx - P(0.036), top - P(0.07)); ctx.lineTo(fx + P(0.036), top - P(0.07)); ctx.quadraticCurveTo(bx + P(0.037), top - P(0.02), bx + P(0.05), top + P(0.002)); ctx.quadraticCurveTo(bx, top + P(0.026), bx - P(0.05), top + P(0.002)); ctx.quadraticCurveTo(bx - P(0.037), top - P(0.02), fx - P(0.036), top - P(0.07)); ctx.fill(); if (o.yaka === "dik") { ctx.save(); figurYaka(ctx, bs, { ...o, robe, fill, fx: fx * 0.6 }, { sh: top + P(0.02), wy: top, ox: ox * 0.45, gogus: () => { ctx.beginPath(); ctx.rect(0, 0, 0, 0); }, lw }); ctx.restore(); } }
   const nod = talking ? Math.sin(t * 2.1 + sd) * P(0.003) : o.say === false ? Math.pow(Math.max(0, Math.sin(t * 1.5 + sd)), 6) * P(0.012) : 0;
   ctx.save(); ctx.translate(0, nod); if (o.gen) { ctx.translate(fx, 0); ctx.scale(1 / o.gen, 1); ctx.translate(-fx, 0); }
-  if (o.hat === "bork" || o.hat === "barata") baslikArkasi(ctx, o.hat, fx, hy0, hr, { cap: o.hatColor });
-  if (!(basPx(ctx, hr) >= YAKIN && basCiz(ctx, fx, hy0, hr, { ...o, skin, beardLen: o.beardLen ?? (o.big ? 1.6 : 1) }, dir * 0.24 + (o.don || 0), { t, talk: talking ? 1 : 0, sd, expr: o.expr }))) {
-    if (o.yuz) { for (const k of [-1, 1]) E(ctx, dk(skin, 0.9), fx + k * hr * o.yuz.g * 0.98, hy0 + hr * 0.08, hr * 0.15, hr * 0.24); kafa(ctx, fx, hy0, hr, ry * o.yuz.y, o.yuz); ctx.fillStyle = skin; ctx.fill(); ctx.strokeStyle = dk(skin, 0.74); ctx.lineWidth = Math.max(0.6, s * 0.0035); ctx.stroke(); }
-    else E(ctx, skin, fx, hy0, hr, ry);
-    drawFace(ctx, { eye: o.eye, fx, hc: hy0, s: s * 1.19, hr, ry, ex: dir * P(0.021), skin, beard: o.beard, beardLen: o.beardLen ?? (o.big ? 1.6 : 1), brow: o.brow, ks: o.ks, gz: o.gz, yuz: o.yuz, dd: o.dd, cil: o.cil, al: o.al, yara: o.yara, t, sd, talking, female: kadin, gozluk: o.gozluk });
-  }
+  const psi = donus((dir || (sd % 2 ? -0.85 : 0)) * 0.55 + (typeof o.don === "number" ? o.don : 0));   // kimse tam önden bakmaz: hafifçe yanındakine dönük
+  if (o.hat === "bork" || o.hat === "barata") baslikArkasi(ctx, o.hat, fx, hy0, hr, { cap: o.hatColor, don: psi });
+  const D = basCiz(ctx, fx, hy0, hr, { ...o, skin, beardLen: o.beardLen ?? (o.big ? 1.6 : 1) }, psi, { t, talk: talking ? 1 : 0, sd, expr: o.expr, acik: o.hat === "none" });
   // başlık
-  if (kadin) basortuFront(ctx, fx, hy0, hr, ry, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)) });
-  else if (o.rank === "vezir" || VEZIR[o.hat]) baslik(ctx, VEZIR[o.hat] ? o.hat : "kallavi", fx, hy0, hr, { yuz: o.yuz, hatColor: o.hatColor });
-  else if (o.hat && o.hat !== "sarik" && o.hat !== "kavuk") baslik(ctx, o.hat, fx, hy0, hr, o);
-  else { const rk = RANK[o.rank]; drawSarik(ctx, fx, hy0, hr, { cap: o.cap === false ? false : (o.cap || (rk && rk.cap) || "#a8452f"), w: rk ? rk.w : o.big ? 1.2 : 1, h: rk ? rk.h : o.big ? 1.25 : 0.95, en: o.yuz ? o.yuz.g : 1, ...(o.sr || null), plume: o.plume || (rk && rk.plume), t, ry }); }
+  if (kadin) basortuFront(ctx, fx, hy0, hr, ry, { color: o.veil || "#f3ece0", cap: o.hotoz === false ? false : (o.hotoz || dk(robe, 0.85)), D });
+  else if (o.rank === "vezir" || VEZIR[o.hat]) baslik(ctx, VEZIR[o.hat] ? o.hat : "kallavi", fx, hy0, hr, { yuz: o.yuz, hatColor: o.hatColor, don: psi });
+  else if (o.hat && o.hat !== "sarik" && o.hat !== "kavuk") baslik(ctx, o.hat, fx, hy0, hr, { ...o, don: psi });
+  else { const rk = RANK[o.rank]; drawSarik(ctx, fx, hy0, hr, { cap: o.cap === false ? false : (o.cap || (rk && rk.cap) || "#a8452f"), w: rk ? rk.w : o.big ? 1.2 : 1, h: rk ? rk.h : o.big ? 1.25 : 0.95, en: o.yuz ? o.yuz.g : 1, ...(o.sr || null), plume: o.plume || (rk && rk.plume), t, ry, don: psi }); }
   if (o.plume && kadin) { E(ctx, o.plume, fx + P(0.045), hy0 - P(0.23), P(0.022), P(0.08)); E(ctx, "#E8C27A", fx + P(0.045), hy0 - P(0.15), P(0.016), P(0.016)); }
   ctx.restore();   // baş
   if (el === "sakal" && pose === "lap" && !o.tut) arm(1, fx + P(0.034), P(-0.53));   // sakalını sıvazlar: el başın önünde
