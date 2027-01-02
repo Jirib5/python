@@ -15,6 +15,7 @@ import { PASHAS, PASHA_LOOK } from "./court.js";
 import { banner, galley } from "./worldmap.js";
 import { askerR } from "./istanbul.js";
 import { horse, cannon } from "./battle.js";
+import { padGor } from "./kusam.js";
 import { azHareket, k01, yumusak, cik } from "./canli.js";
 import { ucAcik, ucAl, ucHata, ucIstek, ucKoy, ucVar, ucYavasSoz } from "./ucyukle.js";
 
@@ -595,7 +596,7 @@ export function meydanBilgi(g, b) {
   const bizim = [].concat(b.geri[s] || []), eski = (b.geri.eski || []).filter(e => bizim.includes(e.a || e.f))   /* karada ordu listesi, denizde tek donanma */, mor = eski.length ? eski.reduce((t, e) => t + e.mor, 0) / eski.length : 0.7, tal = (C.disiplin == null ? 55 : C.disiplin) / 100;
   const sev = { yen: sik(0.6 + tal + T("tufek") * 0.5), aza: sik(0.4 + tal + T("tufek") * 0.3), top: sik(1 + T("top") * 0.67), sip: sik(0.5 + mor * 1.6), aki: sik(0.6 + mor * 1.4), bas: sik(1 + T("tersane") * 0.67), kad: sik(1 + T("tersane") * 0.5), mav: sik(1 + T("top") * 0.5) };
   const ortak = { s, p: b.p, kis, oran: s === "A" ? b.geri.oran : 1 / b.geri.oran, dus: { o: b[d].o, n: b[d].n0, sevG: b[d].n0 > 45000 ? 2 : 1 }, ben: { o: b[s].o, n: b[s].n0, sev } };
-  if (C.g88) { const O = ordugah(g); ortak.kartlar = [...(O.kart || KART_ILK)].filter(k => KART[k]); ortak.kartYaz = L => { O.kart = [...L]; }; const bas = bizim.filter(a => a.o === g.player && a.gen).sort((x, y) => y.n - x.n)[0], id = bas && bas.gen; ortak.pad = bizim.some(a => a.gen === "sultan");
+  if (C.g88) { const O = ordugah(g); ortak.kartlar = [...(O.kart || KART_ILK)].filter(k => KART[k]); ortak.kartYaz = L => { O.kart = [...L]; }; const bas = bizim.filter(a => a.o === g.player && a.gen).sort((x, y) => y.n - x.n)[0], id = bas && bas.gen; ortak.pad = bizim.some(a => a.gen === "sultan") && (padGor(g) || true);
     if (id && PASHAS[id]) { const h = (O.kom[id] || {}).h || {}, p = d => ({ mey: ["hucum", "kanat"], kus: ["metris", "topbas"], ted: ["yara", "nutuk"] })[d].reduce((t, k) => t + (h[k] || 0), 0), en = ["mey", "kus", "ted"].map(d => [d, p(d)]).sort((x, y) => y[1] - x[1])[0]; ortak.kom = { id, sv: komSv(g, id), dal: en[1] ? en[0] : ["mey", "kus", "ted"][[...id].reduce((t, c) => t + c.charCodeAt(0), 0) % 3] }; } }
   if (b.kind === "naval") return { ...ortak, deniz: true, top: T("tersane"), yagmur: Math.random() < 0.18 };
   ortak.ben.mut = mutler([{ o: b[s].o }, ...b.geri[s]]); ortak.dus.mut = mutler([{ o: b[d].o }, ...b.geri[d]]);

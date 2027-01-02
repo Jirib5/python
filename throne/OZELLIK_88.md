@@ -102,13 +102,13 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 
 ## G. Padişah ve kuşam
 
-- [~] lucid-dirac 63. Kuşam ekranı
-- [~] lucid-dirac 64. Kuşam seviyesi ve gücü
-- [~] lucid-dirac 65. Atölyede silah geliştirme
-- [~] lucid-dirac 66. Has ahır
-- [~] lucid-dirac 67. Yoldaş hayvan
-- [~] lucid-dirac 68. Başta padişah kurma
-- [~] lucid-dirac 69. Atla serbest gezme
+- [x] 63. Kuşam ekranı (2.82.0): Padişah > Kuşam: beş yuva (başlık, kaftan, kürk, sorguç, zırh), yirmi parça; her parça 3B padişahın üstünde görünür
+- [x] 64. Kuşam seviyesi ve gücü (2.82.0): dört nadirlik, on seviye, tek güç sayısı ve beş unvan; itibar ve padişahın başında durduğu ordunun gücü
+- [x] 65. Atölyede silah geliştirme (2.82.0): kılıç, gürz, yay; demir ve altınla dövülür, bir iki ay sürer, sınırı atölyedeki top fırını belirler
+- [x] 66. Has ahır (2.82.0): altı at, hız/dayanıklılık/cesaret, aylık idman, altı eyer örtüsü; payitahttaki Has Ahır seviyesi yeni atları açar
+- [x] 67. Yoldaş hayvan (2.82.0): kedi, tazı, şahin, pars; aylık besleme, her biri ayrı fayda
+- [x] 68. Başta padişah kurma (2.82.0): Padişah > Yüz: ten, saç sakal, sakal boyu, bıyık, göz; ilk girişte bu sayfa açılır
+- [x] 69. Atla serbest gezme (2.82.0): 3B çayır: on iki halka, dört çit, gölet; dokunarak, düğmeyle ya da tuşla sürülür; ayda bir ödül
 
 ## H. Devlet
 

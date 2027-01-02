@@ -1,0 +1,63 @@
+// Çayır gezintisi (2.82): padişah kendi atıyla serbestçe dolaşır, altın halkalardan geçer, çitlerden atlar. Süre ve ödül kusamsayfa.js ile kusam.js'te.
+import * as T from "./three.js";
+import { Sahne, rasgele, yum, k01 } from "./sahne.js";
+import { arazi, agac, kopya, gurultu, cadir, su } from "./zemin.js";
+import { Kalip } from "./kalip.js";
+import { Efekt } from "./efekt.js";
+import { selvi } from "./yapi3.js";
+import { otag, sancak, otTutam } from "./cevre3.js";
+import { ALT } from "./figur3.js";
+import { padAtli } from "./padfig3.js";
+import { atMat } from "./at3.js";
+const TAU = Math.PI * 2, SIN = 118, GOL = [14, -10, 19];
+export class Gezinti3 {
+  constructor(kap, o) {
+    this.o = o; this.az = o.az; this.kis = o.mv === "kis"; this.t = 0; this.x = 2; this.z = 62; this.a = Math.PI / 2; this.v = 0; this.y = 0; this.vy = 0; this.di = 0; this.hd = 0; this.f = 0; this.top = 0; this.say = 0;
+    const S = this.S = new Sahne(kap, { hava: this.kis ? "kis" : o.mv === "bahar" ? "bahar" : o.mv === "guz" ? "aksam" : "gun", kayip: o.kayip, yavas: o.yavas, tut: () => false, yuk: (x, z) => Math.max(-1.1, this.yuk(x, z)), kam: { x: this.x, z: this.z, uzak: 11, egim: 0.3, yon: this.a + Math.PI, enaz: 5, encok: 20, egimAz: 0.1 } });
+    S.k.fov = 46; S.k.near = 0.3; S.k.far = 1400; S.k.updateProjectionMatrix(); S.s.fog.near = 70; S.s.fog.far = 360; S.o.bak = 1;
+    this.mK = new T.MeshLambertMaterial({ vertexColors: true }); this.mM = new T.MeshPhongMaterial({ vertexColors: true, specular: "#fff0d0", shininess: 46 }); this.aK = this.mK.clone(); this.aM = this.mM.clone(); this.U = atMat(this.aK); atMat(this.aM, this.U);
+    this.cayir(); this.parkur(); this.ef = new Efekt(S, 320); this.at = new T.Group(); this.ic = new T.Group(); this.at.add(this.ic); this.at.rotation.order = "YXZ"; const F = padAtli(o.gor, 1); this.koy(this.ic, F.A.K, this.aK); this.koy(this.ic, F.A.M, this.aM); this.bin = new T.Group(); this.ic.add(this.bin); this.koy(this.bin, F.K, this.mK); this.koy(this.bin, F.M, this.mM); S.s.add(this.at);
+  }
+  koy(g, k, m) { if (!k.p.length) return null; const x = new T.Mesh(k.bitir(), m); x.castShadow = !!this.S.K.golge; x.receiveShadow = true; x.frustumCulled = false; g.add(x); return x; }
+  yuk(x, z) { const d = Math.hypot(x, z), g = this.gr || (this.gr = gurultu(1566)), t = yum((d - 105) / 90); let y = (g(x * 0.016 + 5, z * 0.016) - 0.5) * 7 + (g(x * 0.06, z * 0.06 + 4) - 0.5) * 1.1 + t * (10 + g(x * 0.012 + 9, z * 0.012) * 46); const q = Math.hypot(x - GOL[0], (z - GOL[1]) * 1.25); y += (-2.4 - y) * yum(1 - (q - 11) / 15); return y; }
+  cayir() {
+    const S = this.S, g = this.gr || (this.yuk(0, 0), this.gr), R = this.kis ? ["#f0f3f4", "#dfe7ea", "#d2c9b4"] : this.o.mv === "guz" ? ["#a89a4c", "#94803c", "#c0a374"] : this.o.mv === "bahar" ? ["#8fb04c", "#6f9440", "#c8b180"] : ["#9aa84c", "#7e9240", "#cdb47e"], C2 = new T.Color(), r = rasgele(1299);
+    arazi(S, { en: 640, boy: 640, nx: S.kad ? 220 : 150, nz: S.kad ? 220 : 150, kare: 2, yuk: (x, z) => this.yuk(x, z), boya: (x, z, y, C) => { const a = g(x * 0.05, z * 0.05), b = g(x * 0.35 + 9, z * 0.35), d = Math.hypot(x, z), yol = Math.abs(Math.hypot(x * 1.05, z) - 62 - Math.sin(Math.atan2(x, z) * 3) * 9); C.set(R[0]).lerp(C2.set(R[1]), a * 0.65 + b * 0.35).lerp(C2.set(R[2]), k01(1 - yol / 4.2 + (b - 0.5) * 0.6) * 0.8).lerp(C2.set("#8f7d5c"), k01((d - 190) / 90) * 0.5); const q = Math.hypot(x - GOL[0], (z - GOL[1]) * 1.25); C.lerp(C2.set("#c9b88c"), k01(1 - Math.abs(q - 19) / 4) * 0.7); } });
+    su(S, { x: GOL[0], z: GOL[1], en: 52, boy: 44, y: -1.05, nx: 24, nz: 24, dalga: this.az ? 0 : 0.05, kiyi: null });
+    const L = { yap: [], cam: [], sel: [], kavak: [] }; this.eng = []; const yolu = (x, z) => Math.abs(Math.hypot(x * 1.05, z) - 62 - Math.sin(Math.atan2(x, z) * 3) * 9) < 9, gol = (x, z) => Math.hypot(x - GOL[0], (z - GOL[1]) * 1.25) < 24;
+    for (let i = 0; i < (S.kad ? 980 : 560); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 250, x = Math.sin(a) * d, z = Math.cos(a) * d; if (d < 20 || yolu(x, z) || gol(x, z) || d < 125 && g(x * 0.04 + 8, z * 0.04) < 0.55) continue; const t = d > 125 ? (r() < 0.6 ? "cam" : "yap") : ["yap", "yap", "kavak", "sel"][Math.floor(r() * 4)], s = 1.3 + r() * 1; L[t].push([x, this.yuk(x, z) - 0.15, z, r() * 6, s, 0.85 + r() * 0.3]); if (d < 128) this.eng.push([x, z, 0.5 * s]); }
+    for (const t of ["yap", "cam", "kavak"]) kopya(S, agac(t, this.kis, S.kad > 0), L[t], { koseli: 1 }); kopya(S, selvi(this.kis), L.sel);
+    const O = []; for (let i = 0; i < (S.kad ? 5200 : 2400); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 130, x = Math.sin(a) * d, z = Math.cos(a) * d; if (gol(x, z) || yolu(x, z) && r() < 0.85) continue; O.push([x, this.yuk(x, z), z, r() * 6, 0.28 + r() * 0.42, 0.8 + r() * 0.4]); } kopya(S, otTutam(this.kis), O, { iki: 1, golge: false });
+    if (!this.kis) { const K = new Kalip(); for (const [x, z, c] of [[0, 0, "#c8323c"], [0.35, 0.2, "#e8b43c"], [-0.3, 0.28, "#f3ecdb"], [0.1, -0.36, "#8a4a9a"], [-0.32, -0.2, "#c8323c"]]) { K.cubuk([x, 0, z], [x, 0.34, z], 0.014, "#5f8036", { n: 4 }); K.torna([[0.02, 0], [0.065, 0.05], [0.06, 0.13], [0.045, 0.16]], c, { x, y: 0.32, z, n: 7 }); } const C = []; for (let i = 0; i < (S.kad ? 620 : 300); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 110, x = Math.sin(a) * d, z = Math.cos(a) * d; if (gol(x, z) || g(x * 0.05 + 3, z * 0.05 + 7) < 0.5) continue; C.push([x, this.yuk(x, z), z, r() * 6, 0.9 + r() * 0.8, 0.9 + r() * 0.2]); } kopya(S, K.bitir(), C, { golge: false }); }
+    // has bahçe otağı ve çadırlar: başlangıç yerinin yanında
+    const K = new Kalip(), y = this.yuk(-22, 66); otag(K, 0, 0, 1.5, "#a2263f", "#d9a552", 0.6); for (const [x, z, c] of [[-7, 5, "#a2263f"], [7.5, 3, "#1f6c67"], [0, 10, "#d9a552"]]) sancak(K, x, z, 6, c, 0.7); const m = this.koy(S.s, K, this.mK); m.position.set(-22, y - 0.1, 66); this.eng.push([-22, 66, 7]); const Cd = [[-36, 58], [-31, 76], [-13, 78], [-42, 70]].map(([x, z]) => [x, this.yuk(x, z) - 0.1, z, 1, 1.25]); kopya(S, cadir("#d9cba6", 0), Cd, { iki: 1 }); for (const c of Cd) this.eng.push([c[0], c[2], 2.9]);
+  }
+  parkur() {
+    const S = this.S, M = new Kalip(), D = new Kalip(), r = rasgele(88), n = this.o.n; M.ekle(new T.TorusGeometry(1.25, 0.11, 10, 44), ALT, {}); M.ekle(new T.TorusGeometry(1.05, 0.03, 8, 44), "#c8323c", {}); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; M.kure(0.09, i % 2 ? "#3f9f98" : "#c8323c", { x: Math.sin(a) * 1.25, y: Math.cos(a) * 1.25, z: 0.1, n: 10, m: 8 }); } const G = M.bitir(); this.mH = new T.MeshPhongMaterial({ vertexColors: true, specular: "#fff0d0", shininess: 60, emissive: "#6a4408", emissiveIntensity: 0.8 }); this.H = []; this.C = [];
+    for (let i = 0; i < n; i++) { const a = 0.42 + i * 4.9 / (n - 1), R = 62 + Math.sin(a * 3) * 9 + (r() - 0.5) * 7, x = Math.sin(a) * R / 1.05, z = Math.cos(a) * R, y = this.yuk(x, z), cit = i % 3 === 2, h = cit ? 3.5 : 2.35, yon = a + Math.PI / 2, g = new T.Mesh(G, this.mH); g.position.set(x, y + h, z); g.rotation.y = yon; S.s.add(g); this.H.push({ x, z, y: y + h, g, a: 1, yon }); const c = Math.cos(yon), s = Math.sin(yon);
+      for (const q of [-1, 1]) { const X = x + c * q * 1.55, Z = z - s * q * 1.55, Y = this.yuk(X, Z) - 0.2; D.cubuk([X, Y, Z], [X, y + h + 0.2, Z], 0.06, "#7a4a28", { n: 8 }); D.kure(0.13, "#e2b04a", { x: X, y: y + h + 0.25, z: Z, n: 10, m: 8 }); D.cubuk([X, y + h, Z], [x + c * q * 1.25, y + h, z - s * q * 1.25], 0.035, "#7a4a28", { n: 6 }); D.yuzey((u, v) => [X + c * q * u * 0.9, y + h + 0.1 - v * 0.5 * (1 - u * 0.5), Z - s * q * u * 0.9], 4, 2, q > 0 ? "#a2263f" : "#1f6c67"); }
+      if (cit) { this.C.push({ x, z, yon, y }); for (const q of [-1, 1]) { const X = x + c * q * 2.6, Z = z - s * q * 2.6; D.cubuk([X, this.yuk(X, Z) - 0.2, Z], [X, y + 1.15, Z], 0.1, "#8a5c34", { n: 8 }); } for (const Y of [0.45, 0.9]) D.cubuk([x - c * 2.6, y + Y, z + s * 2.6], [x + c * 2.6, y + Y, z - s * 2.6], 0.07, Y > 0.5 ? "#f3ecdb" : "#a2263f", { n: 8 }); for (let k = -5; k <= 5; k++) D.kure(0.3, k % 2 ? "#4f7a34" : "#64903e", { x: x + c * k * 0.46, y: y + 0.16, z: z - s * k * 0.46, n: 8, m: 6 }); } }
+    this.koy(S.s, D, this.mK);
+  }
+  yon(d) { this.hd = Math.max(-1, Math.min(1, d)); }
+  kos(b) { this.dort = b; }
+  dur(b) { this.durdu = b; }
+  sicra() { if (this.y > 0.02) return false; this.vy = 6.4 + this.v * 0.05; this.y = 0.03; return true; }
+  // en yakın halka: [uzaklık, atın burnuna göre açı]
+  hedef() { let e = null; for (const h of this.H) if (h.a) { const d = Math.hypot(h.x - this.x, h.z - this.z); if (!e || d < e[0]) { let a = Math.atan2(h.x - this.x, h.z - this.z) - this.a; a = Math.atan2(Math.sin(a), Math.cos(a)); e = [d, a]; } } return e; }
+  yenile() { for (const h of this.H) { h.a = 1; h.g.visible = true; } this.top = 0; }
+  ciz(dt, an) {
+    const S = this.S, O = this.o; this.t += dt; const t = this.t, h0 = this.y, hz = (this.durdu ? 0 : this.dort ? 15.5 : 9) * O.hiz; this.di += (this.hd - this.di) * (1 - Math.exp(-dt * 6)); this.v += (hz - this.v) * (1 - Math.exp(-dt * (hz < this.v ? 2.4 : 1.1)));
+    const d = Math.hypot(this.x, this.z); this.a -= this.di * dt * (1.75 - this.v * 0.035) * Math.min(1, this.v / 3); if (d > SIN - 14) { const m = Math.atan2(-this.x, -this.z) - this.a, k = Math.atan2(Math.sin(m), Math.cos(m)); this.a += Math.sign(k) * Math.min(Math.abs(k), dt * 2.6 * k01((d - SIN + 14) / 14)); }
+    let nx = this.x + Math.sin(this.a) * this.v * dt, nz = this.z + Math.cos(this.a) * this.v * dt; for (const e of this.eng) { const q = Math.hypot(nx - e[0], nz - e[1]), R = e[2] + 0.75; if (q < R) { nx = e[0] + (nx - e[0]) / (q || 1) * R; nz = e[1] + (nz - e[1]) / (q || 1) * R; this.v *= Math.exp(-dt * 2.5); } } const gq = Math.hypot(nx - GOL[0], (nz - GOL[1]) * 1.25), su_ = gq < 15.5; if (gq < 10) { const b = Math.atan2(nx - GOL[0], (nz - GOL[1]) * 1.25); nx = GOL[0] + Math.sin(b) * 10; nz = GOL[1] + Math.cos(b) * 8; } if (su_) this.v *= Math.exp(-dt * 1.2);
+    for (const c of this.C) { const s0 = (this.x - c.x) * Math.sin(c.yon) + (this.z - c.z) * Math.cos(c.yon), s1 = (nx - c.x) * Math.sin(c.yon) + (nz - c.z) * Math.cos(c.yon), yan = Math.abs((nx - c.x) * Math.cos(c.yon) - (nz - c.z) * Math.sin(c.yon)); if (s0 * s1 <= 0 && yan < 2.6) { if (this.y > 0.55) O.olay("cit"); else { this.v *= 0.25; nx = this.x; nz = this.z; if (!this.geri || t > this.geri) { this.geri = t + 1; O.olay("carp"); } this.vy = 5.6; this.y = Math.max(this.y, 0.56); } } }
+    this.x = nx; this.z = nz; if (this.y > 0 || this.vy > 0) { this.y += this.vy * dt; this.vy -= 15 * dt; if (this.y <= 0) { this.y = this.vy = 0; if (h0 > 0) { O.olay("bas"); if (!this.az) this.ef.toz(t, nx, this.yuk(nx, nz), nz, 9, 1, this.kis ? "#eef3f5" : "#cbb484"); } } }
+    for (const h of this.H) if (h.a) { if (!this.az) h.g.rotation.y = h.yon + Math.sin(t * 1.3 + h.x) * 0.25; if (Math.hypot(h.x - nx, h.z - nz) < 1.9 && Math.abs(this.yuk(nx, nz) + this.y + 2.1 - h.y) < 1.35) { h.a = 0; h.g.visible = false; this.top++; this.ef.sac(t, h.x, h.y, h.z, 26, 1.1, "#ffd25a"); O.olay("halka", this.top); } }
+    // at: koşu evresi, yokuşa göre eğim, dönüşte yatma
+    const v = this.v, H = k01(v / 13), y0 = this.yuk(nx, nz), on = this.yuk(nx + Math.sin(this.a) * 1.2, nz + Math.cos(this.a) * 1.2), ar = this.yuk(nx - Math.sin(this.a) * 1.2, nz - Math.cos(this.a) * 1.2); this.f += dt * v * (v > 11 ? 1.0 : 1.25); this.U.uF.value = this.f; this.U.uH.value = this.y > 0.02 ? 0.85 : 0.12 * Math.min(1, v) + H * 0.88; const sa = this.az ? 0.25 : 1, sl = Math.sin(this.f + 0.6);
+    this.at.position.set(nx, Math.max(y0, su_ ? -1.75 : -99) + this.y + Math.max(0, sl) * 0.13 * H * sa, nz); this.at.rotation.set(-Math.atan2(on - ar, 2.4) - (this.y > 0.02 ? this.vy * 0.045 : sl * 0.055 * H * sa), this.a, -this.di * 0.16 * H); this.bin.position.y = Math.max(0, Math.sin(this.f + 1.5)) * 0.07 * H * sa; this.bin.rotation.x = H * 0.1 - sl * 0.04 * H * sa; this.bin.position.z = -H * 0.05;
+    const ef = this.ef; ef.U.uT.value = t; if (!this.az && this.y < 0.02 && v > 5 && t > this.say) { this.say = t + (v > 12 ? 0.07 : 0.14); const bx = nx - Math.sin(this.a) * 0.9, bz = nz - Math.cos(this.a) * 0.9; if (su_) ef.su(t, bx, bz, 0.35); else ef.toz(t, bx, y0 - 0.15, bz, 2, 0.55 + H * 0.3, this.kis ? "#eef3f5" : "#cbb484"); }
+    S.g.x = nx + Math.sin(this.a) * 1.5; S.g.z = nz + Math.cos(this.a) * 1.5; S.g.yon = this.a + Math.PI; S.g.uzak = 7 + H * 2.2; S.g.egim = 0.24; S.hd.x += (S.g.x - S.hd.x) * (1 - Math.exp(-dt * 9)); S.hd.z += (S.g.z - S.hd.z) * (1 - Math.exp(-dt * 9)); S.golge(nx, nz, 46, 46); S.kare(an);
+  }
+  kapat() { this.S.birak(); for (const m of [this.mK, this.mM, this.aK, this.aM, this.mH]) m.dispose(); }
+}

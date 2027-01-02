@@ -7,7 +7,7 @@ import { simgeSvg } from "./simge.js";
 import { sound } from "./audio.js";
 import { bolumAd } from "./bolum.js";
 
-const HZ = () => _t("Hazine"), AM = () => _t("Ambar"), HL = () => _t("Halk"), DV = () => _t("Divan"), YN = () => _t("Yeniçeri"), CH = () => _t("Devlet"), TR = () => _t("Tersane"), OT = () => _t("Ordu"), EL = () => _t("Elçiler"), AR = () => _t("Dış ilişkiler"), CS = () => _t("Casuslar"), IM = () => _t("İmar"), EY = () => _t("Eyaletler"), AI = () => _t("Aile"), EN = () => _t("Enderun"), TP = () => _t("Cebehane"), GV = () => _t("Görevler");
+const HZ = () => _t("Hazine"), AM = () => _t("Ambar"), HL = () => _t("Halk"), DV = () => _t("Divan"), YN = () => _t("Yeniçeri"), CH = () => _t("Devlet"), PD = () => _t("Padişah"), TR = () => _t("Tersane"), OT = () => _t("Ordu"), EL = () => _t("Elçiler"), AR = () => _t("Dış ilişkiler"), CS = () => _t("Casuslar"), IM = () => _t("İmar"), EY = () => _t("Eyaletler"), AI = () => _t("Aile"), EN = () => _t("Enderun"), TP = () => _t("Cebehane"), GV = () => _t("Görevler");
 const LIS = () => [
   { ad: _t("Para bul"), ic: "kese", L: [
     [_t("Çarşıyı denetle"), "terazi", "hazine", _t("Düzen"), HZ, _t("esnaf vergi para")],
@@ -71,6 +71,12 @@ const LIS = () => [
     [_t("Yeni çağa geç"), "tac", "cihan", "cag", CH, _t("çağ şart dönem")],
     [_t("Yaklaşan tarihler"), "kumsaati", "cihan", "tak", CH, _t("takvim bayram ateşkes")],
     [_t("Uzak diyara heyet"), "gemi", "cihan", "kesif", CH, _t("keşif yeni dünya hazine")],
+    [_t("Padişahı giydir"), "kaftan", "kusam", "giy", PD, _t("kaftan kavuk kürk sorguç zırh kuşam")],
+    [_t("Padişahın silahları"), "kilic", "kusam", "silah", PD, _t("kılıç gürz yay döv")],
+    [_t("Ata bin, çayırda gez"), "at", "kusam", "gez", PD, _t("gezinti halka koşu")],
+    [_t("Has ahır"), "at", "kusam", "ahir", PD, _t("at küheylan idman")],
+    [_t("Yoldaş hayvan"), "kalp", "kusam", "yoldas", PD, _t("kedi tazı şahin pars")],
+    [_t("Padişahın yüzü"), "goz", "kusam", "yuz", PD, _t("sakal ten görünüş")],
     [_t("Elçiyi huzura al"), "mektup", "elci", _t("Elçiler"), EL, _t("elçi divan")],
     [_t("Casus gönder"), "goz", "ist", _t("Casus"), CS, _t("sır ajan hafiye")],
     [_t("Haritayı aç"), "harita", "!harita", "", OT, _t("şehir ordu dünya")]] }];

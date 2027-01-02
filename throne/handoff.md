@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.81.1 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.82.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,12 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.82.0 (lucid-dirac): - **Padişah** sayfası açıldı: alttaki düğmeden kuşam, silah, has ahır, yoldaş, yüz ve gezinti (88 listesinin 63–69. maddeleri).
+- Yirmi giyim parçası ve on silah; her biri 3B padişahın üstünde denenir, yaptırılır, onuncu seviyeye kadar yükseltilir. Silahları atölyedeki ustalar bir iki ayda döver.
+- Altı soylu at, aylık idman ve eyer örtüleri. Payitahttaki Has Ahır büyüdükçe yeni atlar gelir.
+- Saray kedisi, tazı, şahin ve pars: beslenir, seviye atlar, her birinin ayrı faydası vardır.
+- Padişahın teni, sakalı, bıyığı ve gözü seçilir. Savaşta ve kuşatmada ordunun önünde seçtiğin padişah, seçtiğin atla durur; at artık bacaklarını atarak koşar.
+- Çayır gezintisi: atla serbest dolaşma, on iki altın halka, atlanacak çitler. Ayda bir kez ödül verir.
 - 2.81.1 (lucid-dirac): - **Hazine sayfası düzeldi.** Yatay ekranda sayfa ince bir çizgiye sıkışıyor, vergiler ayarlanamıyordu. Payitaht'ın kaynak simgeleri aynı stil adını kullanıyormuş; adları ayrıldı.
 - Padişahlığın 28 sayfası yatay telefonda (844×390) tek tek açılıp genişliği ölçüldü; hepsi yerini dolduruyor.
 - 2.81.0 (lucid-dirac): - **Devlet salonu:** soldaki Devlet düğmesi üç boyutlu, çinili bir salona açılır. Altı sayfası var.

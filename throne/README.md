@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.82.0: Padişah ve kuşam
+
+- **Padişah** sayfası açıldı: alttaki düğmeden kuşam, silah, has ahır, yoldaş, yüz ve gezinti (88 listesinin 63–69. maddeleri).
+- Yirmi giyim parçası ve on silah; her biri 3B padişahın üstünde denenir, yaptırılır, onuncu seviyeye kadar yükseltilir. Silahları atölyedeki ustalar bir iki ayda döver.
+- Altı soylu at, aylık idman ve eyer örtüleri. Payitahttaki Has Ahır büyüdükçe yeni atlar gelir.
+- Saray kedisi, tazı, şahin ve pars: beslenir, seviye atlar, her birinin ayrı faydası vardır.
+- Padişahın teni, sakalı, bıyığı ve gözü seçilir. Savaşta ve kuşatmada ordunun önünde seçtiğin padişah, seçtiğin atla durur; at artık bacaklarını atarak koşar.
+- Çayır gezintisi: atla serbest dolaşma, on iki altın halka, atlanacak çitler. Ayda bir kez ödül verir.
+
 ## 2.81.1: Hazine sayfası düzeldi
 
 - **Hazine sayfası düzeldi.** Yatay ekranda sayfa ince bir çizgiye sıkışıyor, vergiler ayarlanamıyordu. Payitaht'ın kaynak simgeleri aynı stil adını kullanıyormuş; adları ayrıldı.

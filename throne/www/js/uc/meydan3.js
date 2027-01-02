@@ -63,7 +63,7 @@ export function meydan3(kap, M, o, { kayip, yavas, dinle, tut, renkOf }) {
   const yollar = []; let yolNo = ""; const yolCiz = () => { const no = M.diz ? M.B.filter(u => u.s && u.yol).map(u => u.id + ":" + u.yol.join(";")).join("|") + (M.tut ? M.tut.id : "") : ""; if (no === yolNo) return; yolNo = no; for (const y of yollar.splice(0)) y.at(); if (!M.diz) return; for (const u of M.B) if (u.s && u.yol && u.yol.length > 1) yollar.push(serit(S, u.yol.map(([x, y]) => [mx(x), mz(y)]), dz ? () => 0.4 : yuk, { gen: u.sinif === "at" || u.sinif === "hafif" ? 0.95 : 0.72 })); };
   let emir = null, son = 0, zmn = 0, kamIlk = null;
   const agiz = g => [g.x + Math.sin(g.yon) * 3.4, g.z + Math.cos(g.yon) * 3.4], yer = (x, z) => dz ? 0.5 : yuk(x, z);
-  const pad = M.pad && !dz ? padisahKur(S, { renk: renkOf(0), yon: Math.PI / 2 }) : null;
+  const pad = M.pad && !dz ? padisahKur(S, { gor: M.pad, renk: renkOf(0), yon: Math.PI / 2 }) : null;
   const A = {
     S, ordu: or,
     // dokunulan kare; alan dışıysa -1

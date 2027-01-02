@@ -1,5 +1,6 @@
 // Kuşatma ve kale savunması (2.80, 55–56): sekiz gün, üç sur parçası, günde tek emir. Kural burada; görüntü uc/kusat3.js.
 import { _t, yuzde } from "./i18n.js";
+import { padGor } from "./kusam.js";
 import { esc } from "./util.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { fmtN, monthIdx, geriCek, tech, atWar, logEv } from "./realm.js";
@@ -51,7 +52,7 @@ export function kusatDene(o, akil = 1) { const M = kusatKur(o); niyetKur(M); whi
 export function kusatUygun(g) {
   const C = g.court, ay = monthIdx(g), me = g.player; if (!C || !C.g88 || g.over || ay - (C.meydan || -99) < ARA) return null;
   for (const p in g.siege) { const s = g.siege[p], own = g.owner[p], sav = own === me; if (s.oy || s.prog < 0.08 || s.prog >= 0.95 || !(sav || s.by === me)) continue; const A = g.armies.filter(a => a.p === p && !a.ship && atWar(g, a.o, own)), n = A.reduce((t, a) => t + a.n, 0); if (n < 4000 || !A.some(a => a.o === s.by)) continue;
-    return { p, sav, by: s.by, own, n: Math.round(n), fort: (g.fort[p] || 0) + (PROV[p].cap ? 1 : 0), top: tech(g, s.by, "top") || 0, kis: g.m === 11 || g.m <= 1, ay: g.m, pad: A.some(a => a.gen === "sultan") }; }
+    return { p, sav, by: s.by, own, n: Math.round(n), fort: (g.fort[p] || 0) + (PROV[p].cap ? 1 : 0), top: tech(g, s.by, "top") || 0, kis: g.m === 11 || g.m <= 1, ay: g.m, pad: A.some(a => a.gen === "sultan") && (padGor(g) || true) }; }
   return null;
 }
 export function kusatYaz(g, o, M) {
