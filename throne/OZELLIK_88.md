@@ -22,32 +22,32 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 
 ## A. Saray ve bina
 
-- [~] 1. Ana bina (saray) seviyesi öteki binaların sınırını açar (lucid-dirac)
-- [~] 2. Her binanın kendi seviyesi (lucid-dirac)
-- [~] 3. Yükseltme şartı (lucid-dirac)
-- [~] 4. İnşaat süresi: dolan halka ve kalan zaman (lucid-dirac)
-- [~] 5. Usta ekibi ve sıra (aynı anda 2) (lucid-dirac)
-- [~] 6. Seviyeyle değişen görünüm (lucid-dirac)
-- [~] 7. “Seviye yükseldi” anı (lucid-dirac)
-- [~] 8. Binanın üstünde ad, seviye, yıldız (lucid-dirac)
-- [~] 9. Binaya dokununca küçük menü (lucid-dirac)
-- [~] 10. Bina sayfası: verdiği güç ve sonraki seviye (lucid-dirac)
-- [~] 11. Binayı elle yerleştirme (kareli zemin) (lucid-dirac)
-- [~] 12. Süs yapıları (lucid-dirac)
-- [~] 13. Yeni bölge açma (sisli alan) (lucid-dirac)
-- [~] 14. Sur, kule, kapı kurma (lucid-dirac)
-- [~] 15. Kapıyı açıp kapatma, sur onarımı (lucid-dirac)
-- [~] 16. Büyük eser inşası, iskele adımları (lucid-dirac)
+- [x] 1. Ana bina (saray) seviyesi öteki binaların sınırını açar (lucid-dirac)
+- [x] 2. Her binanın kendi seviyesi (lucid-dirac)
+- [x] 3. Yükseltme şartı (lucid-dirac)
+- [x] 4. İnşaat süresi: dolan halka ve kalan zaman (lucid-dirac)
+- [x] 5. Usta ekibi ve sıra (aynı anda 2) (lucid-dirac)
+- [x] 6. Seviyeyle değişen görünüm (lucid-dirac)
+- [x] 7. “Seviye yükseldi” anı (lucid-dirac)
+- [x] 8. Binanın üstünde ad, seviye, yıldız (lucid-dirac)
+- [x] 9. Binaya dokununca küçük menü (lucid-dirac)
+- [x] 10. Bina sayfası: verdiği güç ve sonraki seviye (lucid-dirac)
+- [x] 11. Binayı elle yerleştirme (kareli zemin) (lucid-dirac)
+- [x] 12. Süs yapıları (lucid-dirac)
+- [x] 13. Yeni bölge açma (sisli alan) (lucid-dirac)
+- [x] 14. Sur, kule, kapı kurma (lucid-dirac)
+- [x] 15. Kapıyı açıp kapatma, sur onarımı (lucid-dirac)
+- [x] 16. Büyük eser inşası, iskele adımları (lucid-dirac)
 
 ## B. Kaynak
 
-- [~] 17. Ayrı kaynaklar: odun, taş, demir, zahire (lucid-dirac)
-- [~] 18. Biriken kaynağı dokunup toplama (lucid-dirac)
-- [~] 19. Üretim binaları (lucid-dirac)
-- [~] 20. Depo sınırı (lucid-dirac)
+- [x] 17. Ayrı kaynaklar: odun, taş, demir, zahire (lucid-dirac)
+- [x] 18. Biriken kaynağı dokunup toplama (lucid-dirac)
+- [x] 19. Üretim binaları (lucid-dirac)
+- [x] 20. Depo sınırı (lucid-dirac)
 - [~] 21. Kaynak yatakları haritada (lucid-dirac)
 - [~] 22. Haritadan kaynak toplama (lucid-dirac)
-- [~] 23. Üst şeritte kaynak ve aylık artış (lucid-dirac)
+- [x] 23. Üst şeritte kaynak ve aylık artış (lucid-dirac)
 
 ## C. Harita
 

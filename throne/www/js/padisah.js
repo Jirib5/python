@@ -28,15 +28,16 @@ export function blend(m1, n1, m2, n2) {
 export function armyMul(g, a) {
   const ust = g.court && a.o === g.player && g.court.tat ? 1 + 0.01 * (g.court.tat.ust || 0) : 1;   // tatbikat ustalığı
   if (!a.mix || !g.court || a.o !== g.player) return ust;
-  let m = 0;
-  for (const u of UNITS) m += (a.mix[u.id] || 0) * (u.id === "sip" && winterNow(g) ? u.w * u.winter : u.w);
+  let m = 0; const sh = g.court.g88 && g.court.g88.sehir, ahir = sh ? sh.b.reduce((t, b) => b.t === "ahir" ? Math.max(t, b.sv) : t, 0) : 0;   // has ahır: atlı gücü seviye başına yüzde bir
+  for (const u of UNITS) m += (a.mix[u.id] || 0) * (u.id === "sip" ? (winterNow(g) ? u.w * u.winter : u.w) * (1 + ahir * 0.01) : u.w);
   // yeniçerinin hâli ocağın disiplinine bağlı
   const d = g.court.disiplin == null ? 55 : g.court.disiplin;
   m += (a.mix.yen || 0) * (d - 55) / 140;
   return (clamp(m, 0.6, 1.5)) * ust;
 }
 export function siegeMul(g, list) {
-  const mine = list.filter(a => a.o === g.player && a.mix); if (!mine.length || !g.court) return 1;
+  const mine = list.filter(a => a.o === g.player && a.mix), sh = g.court && g.court.g88 && g.court.g88.sehir; if (sh && list.length && list[0].o !== g.player && list[0].p === "istanbul" && (!sh.kapi || sh.hasar)) return (sh.kapi ? 1 : 0.8) * (1 + (sh.hasar || 0) * 0.003);   // payitahtın kapısı kapalı: surlar daha çok dayanır; hasarlı sur çabuk düşer
+  if (!mine.length || !g.court) return 1;
   const n = mine.reduce((t, a) => t + a.n, 0), tp = mine.reduce((t, a) => t + a.n * (a.mix.top || 0), 0) / Math.max(1, n);
   return clamp(1 + (tp - 0.05) * 4 + (pDone(g, "tophane") ? 0.1 : 0), 0.85, 1.8) * (spyMap(g, mine[0].p) ? 1.15 : 1);
 }

@@ -23,6 +23,14 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.78.0: Payitaht: yükseltilen 3B başkent
+
+- **Payitaht: yükseltilen 3B başkent (88 özelliğin 1–20 ve 23. maddeleri):** sol menüde yeni düğme. Saray, mahalle, çarşı, bıçkıhane, taş ocağı, demirhane, çiftlik, ambar, kışla, talimhane, cami, medrese, darüşşifa, has ahır ve surlar 10 seviyeye kadar büyür; ahşap, kesme taş ve kubbeli olmak üzere üç kılıktan geçer.
+- Sarayın seviyesi öteki yapıların sınırıdır; her seviyenin şartı ekranda yazar. İki usta ekibi vardır (saray 5. seviyede üç), fazlası sıraya girer. Süren işte iskele yükselir, üstünde dolan halka ve kalan ay görünür.
+- Yapılar kareli zemine parmakla yerleştirilir, döndürülür, taşınır. Altı süs yapısı, bulut altında dört kapalı semt, açılıp kapanan büyük kapı ve onarılan surlar.
+- Dört büyük eser dört basamakta yükselir: su kemeri, taş köprü, liman, Kız Kulesi.
+- Kereste, taş, demir, zahire: yapıların üstünde birikir, dokununca toplanır, ambar sınırı vardır.
+
 ## 2.77.0: Ordular ekranı ve keşif
 
 - **Ordular ekranı:** gerçek şehir yerleriyle üç boyutlu sefer haritası. Orduna dokun, hedef şehre dokun; yol, varış ayı ve geçtiği topraklar görünür. Zamanı burada durdurup hızlandırabilirsin.

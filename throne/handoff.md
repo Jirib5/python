@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.77.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.78.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,11 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.78.0 (lucid-dirac): - **Payitaht: yükseltilen 3B başkent (88 özelliğin 1–20 ve 23. maddeleri):** sol menüde yeni düğme. Saray, mahalle, çarşı, bıçkıhane, taş ocağı, demirhane, çiftlik, ambar, kışla, talimhane, cami, medrese, darüşşifa, has ahır ve surlar 10 seviyeye kadar büyür; ahşap, kesme taş ve kubbeli olmak üzere üç kılıktan geçer.
+- Sarayın seviyesi öteki yapıların sınırıdır; her seviyenin şartı ekranda yazar. İki usta ekibi vardır (saray 5. seviyede üç), fazlası sıraya girer. Süren işte iskele yükselir, üstünde dolan halka ve kalan ay görünür.
+- Yapılar kareli zemine parmakla yerleştirilir, döndürülür, taşınır. Altı süs yapısı, bulut altında dört kapalı semt, açılıp kapanan büyük kapı ve onarılan surlar.
+- Dört büyük eser dört basamakta yükselir: su kemeri, taş köprü, liman, Kız Kulesi.
+- Kereste, taş, demir, zahire: yapıların üstünde birikir, dokununca toplanır, ambar sınırı vardır.
 - 2.77.0 (lucid-dirac): 2.77.0: Ordular ekranı (Faz 4) ve 88 özelliğin C grubu. `ordular.js` ekran, `ordek.js` yardımcı çizimler (portre, haber, küçük harita, arama, ihtimal), `harita88.js` kurallar (kayıt `g.court.g88`: bil, kes, esk, bul, hab; aylık iş ISLER.harita88). `realm.js` `orduGuc` dışa açıldı, meydan hesabı değişmedi. `uc/sefer3.js` sisKur/sisAc bulutlar. Ortak liste: OZELLIK_88.md.
 - 2.76.0 (lucid-dirac): 2.76.0: atlas şantiyesi. Yeni dosya uc/santiye.js (atlas3.js ile iner, ilk açılışta inmez). surHal(g, şehir) kuşatma sayısından hasar ve onarımı okur, kural yazmaz.
 - 2.75.0 (lucid-dirac): 2.75.0: 3B atlas (Faz 2). `atlas.js`: arayüz ve kaydı okuyan ince katman (gelisim, halOf); kural yazmaz, emirleri `realmui.js` atlasYap/atlasDis üzerinden eski işlevlerle verir. `uc/atlas3.js`: sahne (tembel, `ucyukle.js` YOL.atlas), kendi döngüsü yok, `kapat()` her şeyi bırakır. `cihanharita.js` haritaAc: 3B açıksa atlas, yoksa duzHarita; atlas `#rw-cihan` içinde durur, düz harita döngüsü o sırada çalışmaz. Resimler `www/atlas/`, ön belleğe yazılmaz; `sw.js` ATLAS adlı ayrı önbellekte tutar. Resim değişirse `atlas.js` VERI ve `sw.js` ATLAS sayısı artar. Kademe eşlemesi: sur ≥4→3, ≥2→2; ambar lvl+1; saray 0→1, 1→2, 2→2 + yaldız (KUB), 3→3.

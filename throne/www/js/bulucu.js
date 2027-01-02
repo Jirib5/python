@@ -44,7 +44,7 @@ const LIS = () => [
     [_t("Valiyi değiştir"), "harita", "eyalet", _t("Vali"), EY, _t("eyalet beylerbeyi taşra")],
     [_t("Eyaleti gez"), "at", "eyalet", _t("Gezi"), EY, _t("seyahat taşra")]] },
   { ad: _t("İnşa et"), ic: "cekic", L: [
-    [_t("Payitahtı büyüt"), "cekic", "imar", "", IM, _t("ev saray yol inşa şehir")],
+    [_t("Payitahtı büyüt"), "cekic", "payitaht", "", IM, _t("ev saray yol inşa şehir")],
     [_t("Cami, köprü, çeşme"), "cekic", "!hassa", "", IM, _t("yapı mimar sinan inşa")],
     [_t("Kanal kazdır"), "cekic", "kazi", "", IM, _t("süveyş don volga haliç köprü")],
     [_t("Adına külliye"), "tac", "kul", "", IM, _t("cami çarşı medrese inşa")],
