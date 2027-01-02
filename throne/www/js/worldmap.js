@@ -93,6 +93,7 @@ function buildGrid() {
     provGrid[y * gw + x] = best; edgeA[y * gw + x] = Math.round(Math.max(0, Math.min(1, (R - Math.sqrt(bd) + wob - 10) / FADE)) * 255);
   }
 }
+export const bolgeKur = () => { if (!provGrid) buildGrid(); };   // provAt'ın ızgarası hazır olsun
 export function provAt(wx, wy) {
   if (!provGrid) return null;
   const x = Math.floor(wx / TS), y = Math.floor(wy / TS);

@@ -227,7 +227,7 @@ function dokun(px, py) {
 function kur(ana) {
   const k = V.kok = document.createElement("div"); k.className = "atl"; k.dataset.t = "atlas"; const sb = (kk, arg, ic, ad) => `<button type="button" data-atl="${kk}" data-arg="${arg}">${im(ic)}<span>${esc(ad)}</span></button>`;
   k.innerHTML = `<canvas aria-label="${esc(_t("Üç boyutlu atlas"))}"></canvas><svg class="atl-yol" aria-hidden="true"></svg><div class="atl-et"></div><div class="atl-ust"></div>
-    <nav class="atl-sol" aria-label="${esc(_t("Atlas"))}">${sb("git", "atlas", "harita", _t("Atlas"))}${sb("git", "kasaba", "kapi", PROV[BAS].name)}${sb("sehir", "", "gemi", _t("Şehirler"))}${sb("cik", "", "tac", _t("Saraya dön"))}</nav>
+    <nav class="atl-sol" aria-label="${esc(_t("Atlas"))}">${sb("git", "atlas", "harita", _t("Atlas"))}${sb("git", "kasaba", "kapi", PROV[BAS].name)}${sb("ordu", "", "kilic", _t("Ordular"))}${sb("sehir", "", "gemi", _t("Şehirler"))}${sb("cik", "", "tac", _t("Saraya dön"))}</nav>
     <aside class="atl-pan" aria-live="polite"></aside><button type="button" class="atl-geri" data-atl="geri" hidden>${simgeSvg("geri")}<span></span></button><div class="atl-ana">${ANAHTAR()}</div><div class="atl-asa" role="status" hidden></div>
     <div class="atl-don">${["don1", "don2", "gece"].map((x, i) => `<button type="button" data-atl="${x}" aria-label="${esc([_t("Sola döndür"), _t("Sağa döndür"), _t("Gece ve gündüz")][i])}">${i < 2 ? `<svg class="sm" viewBox="0 0 24 24" aria-hidden="true"${i ? ' style="transform:scaleX(-1)"' : ""}><path d="M12 4a8 8 0 1 1-7.700 10l2.400-.7A5.500 5.500 0 1 0 12 6.500V10L6 5.200 12 1z" fill="currentColor"/></svg>` : '<svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2a10 10 0 1 0 8 14A9 9 0 0 1 14 2z" fill="currentColor"/></svg>'}</button>`).join("")}</div>
     <div class="atl-yuk" role="status"><b>${esc(_t("Atlas açılıyor"))}</b><i><u></u></i><button type="button" class="atl-d t" data-atl="sehir" data-arg="">${simgeSvg("harita")}<span>${esc(_t("Düz harita"))}</span></button></div>`;
@@ -236,7 +236,7 @@ function kur(ana) {
   for (const a in DEV) ek(a, DEV[a], "atlas"); for (const a in ALAN) ek(a, ALAN[a], "kasaba");
   k.addEventListener("click", e => {
     const b = e.target.closest("[data-atl]"); if (!b || b.disabled) return; const n = b.dataset.atl, arg = b.dataset.arg, em = V.em; e.stopPropagation(); sound("click");
-    if (n === "cik") return em.cik(); if (n === "sehir") return em.sehir(arg); if (!V.hazir) return;
+    if (n === "cik") return em.cik(); if (n === "sehir") return em.sehir(arg); if (n === "ordu") return em.ordu(); if (!V.hazir) return;
     if (n === "git") return git(arg); if (n === "devlet" || n === "alan") return git(n, arg); if (n === "geri") return atlasGeri();
     if (n === "don1" || n === "don2") return V.s.git({ ...V.s.bak, yon: sik(V.s.bak.yon + (n === "don1" ? -1 : 1) * sinir() / 2, -sinir(), sinir()) }, 700);
     if (n === "gece") { V.gece = !V.gece; return b.setAttribute("aria-pressed", V.gece); }
@@ -246,7 +246,7 @@ function kur(ana) {
   }, { signal: sg });
   dokunmalar(sg); cizgiKur();
 }
-// g: oyun · em: { yap(alan), dis(iş, devlet), sehir(devlet), cik(), dk() } · dustu: 3B açılamazsa
+// g: oyun · em: { yap(alan), dis(iş, devlet), sehir(devlet), ordu(), cik(), dk() } · dustu: 3B açılamazsa
 export async function atlasAc(ana, g, em, dustu) {
   if (V.acik) return; Object.assign(V, { acik: true, hazir: false, g, em, s: null, can: null, kur: false, gor: null, pk: "", gece: em.dk() >= 1170, az: azHareket() }); kur(ana);
   const sira = V.sira = (V.sira || 0) + 1, bu = () => V.acik && V.sira === sira, dus = e => { if (!bu()) return; ucHata("atlas", e); atlasKapat(); dustu(); };

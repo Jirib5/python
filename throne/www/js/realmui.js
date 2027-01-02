@@ -128,7 +128,7 @@ import { anOdul, anlarHtml, anlarCiz, anSay, AN_SAY } from "./anlar.js";
 import { olc, kararPuan, etkiGoster } from "./karar.js";
 import { dokun, sahneYer, odaGez, odaOn, odaKapat } from "./dokun.js";
 import { showIhsan, checkNisan, showNisan } from "./rewards.js";
-import { haritaTazele, haritaAc, haritaKapat, haritaAcik } from "./cihanharita.js";
+import { haritaTazele, haritaAc, haritaKapat, haritaAcik, haritaHiz, haritaAy } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
 import { BATTLE_LEN } from "./battle.js";
 import { savasAc, savasKapat, savasKare, savasSurdu } from "./savasyuz.js";
@@ -380,6 +380,7 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
+    if (haritaAcik()) { palaceTick(now); return ayBitti(now); }   // harita her yeri örter: arkadaki saray boşuna çizilmesin
     if (now - (U.sonCiz || 0) < (yavasKademe() ? 44 : 29) && sakin(now)) return ayBitti(now);   // kimse dokunmuyorsa saniyede 30 kare
     U.sonCiz = now;
     if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && cizilir(dc), sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
@@ -637,15 +638,16 @@ function nextMonth() {
   if (!mb) return ayDevam(res, mv0);
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
   let I; try { I = meydanBilgi(G, mb); } catch (e) { console.error(e); return ayDevam(res, mv0); }   // meydan kurulamazsa ay yine döner
-  const g0 = G; G.court.meydan = monthIdx(G);
+  const g0 = G; G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat();   // savaş kendi sahnesinde; iki 3B sahne aynı anda açık kalmaz
   meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
   if (G.court) ayIsle(G, res);
   U.res = res;
-  U.anim = { t0: performance.now(), dur: U.auto || azHareket() || U.sek !== "saray" ? 600 : seasonOf(G.m).id !== mv0.id ? 2300 : 1600, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
+  U.anim = { t0: performance.now(), dur: haritaAcik() ? 2600 : U.auto || azHareket() || U.sek !== "saray" ? 600 : seasonOf(G.m).id !== mv0.id ? 2300 : 1600, k: 0, moves: res.moves, battles: res.battles, conquests: res.conquests };
   const benim = (tur, id) => (tur === "army" ? G.armies : G.fleets).some(x => x.id === id && x.o === G.player);
   U.sonAy = { g: G, ad: `${MONTHS_TR[U.snap.m]} ${U.snap.y}`, moves: res.moves, battles: res.battles, conquests: res.conquests };   // cihan haritası geçen ayı buradan oynatır
+  haritaAy(U.sonAy);
   U.yuru = { ordu: res.moves.some(m => m.kind === "army" && benim("army", m.id)), donanma: res.moves.some(m => m.kind === "fleet" && benim("fleet", m.id)), fetih: res.conquests.some(c => c.to === G.player) };
   U.mv = seasonOf(G.m).id !== mv0.id ? { eski: mv0.id, at: performance.now() } : null;
   renderTop();
@@ -700,7 +702,7 @@ function nextBattle() {
     if (mine && b0.win) sfx(b0.win === mine ? "zafer" : "bozgun");
   }
   const b = U.battleQ.shift();
-  if (b) { U.battle = savasAc(el("rw-battle"), b, G ? G.m : 5, savasGec); el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
+  if (b) { if (haritaAcik()) haritaKapat(); U.battle = savasAc(el("rw-battle"), b, G ? G.m : 5, savasGec); el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
   U.battle = null; savasKapat(); el("rw-battle").hidden = true;
   processEvents();
 }
@@ -975,7 +977,7 @@ function renderNav() {
 }
 function flowBlocked() {
   return !U.open || U.mode !== "play" || !G || G.over || U.busy || U.anim || odaOn() || raporOn() || fasilOn() || dolapOn() || sulhOn() || topOn() || casusOn() || sarnicOn() || zehirOn() || delilOn() || kacisOn() || tutulmaOn() || harmanOn() || kanatOn() || dumenOn() || lagimOn() || narhOn() || yanginOn() || aileOyun() || kasaTut() || kislaTut() || kubbeTut() || gizliTut() || ambarTut() || elciTut() || halkTut() || mektepTut() || tersaneTut() || valiTut() || tophaneTut() || otagTut() || tatOyunda() || vakaTut() || arzTut() || kaziTut() || mahyaOn() || surekOn() || !el("realm").classList.contains("rw-palace")
-    || yildizVar(G) || tutorialOn() || calloutOpen() || !$("modal").hidden || courtActive() || haritaAcik() || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
+    || yildizVar(G) || tutorialOn() || calloutOpen() || !$("modal").hidden || courtActive() || (haritaAcik() && !haritaHiz()) || el("rw-side").classList.contains("open") || !el("rw-battle").hidden || document.visibilityState === "hidden";
 }
 function ajandaModal() {
   modal(_t("Yapılacaklar"), ajandaHtml(G), [{ text: _t("Kapat"), main: true }], "", true); $("modal").classList.add("rwm");
@@ -985,7 +987,7 @@ function navTick(only) {
   const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
   if (flowG !== G) { flowG = G; flowT = clamp(G && G.saat || 0, 0, 0.98) * FLOW.ay; }   // kayıttan dönünce saat kaldığı yerden yürür
   const blocked = flowBlocked();
-  if (!only && FLOW.on && !blocked) { flowT += dt * (U.sek === "bugun" || U.sek === "saray" ? 1 : 0.4);   // 2.68: başka sayfada iş yaparken ay ağırdan alır
+  if (!only && FLOW.on && !blocked) { flowT += dt * (haritaAcik() ? haritaHiz() : U.sek === "bugun" || U.sek === "saray" ? 1 : 0.4);   // 2.68: başka sayfada iş yaparken ay ağırdan alır
     if (flowT >= FLOW.ay) { flowT = 0; nextMonth(); } }
   if (G) G.saat = Math.round(flowT / FLOW.ay * 1000) / 1000; saatYaz(!FLOW.on || blocked); aksamYaz(el("rw-sayfa"), U.anim ? GUN1 : saatDk(), U.anim ? Math.max(0, 1 - U.anim.k * 1.4) : 1);
   const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = (Math.min(1, flowT / FLOW.ay) * 100).toFixed(1) + "%";
@@ -1530,6 +1532,10 @@ function atlasYap(a) {
   if (a === "saray") { if (!duzBasla(G, "saray")) return sound("hit"); sound("wood"); toast(_t("Temel atıldı. Ustalar iş başında.")); }
   saveRealm(); renderAll();
 }
+// Sefer haritasının okudukları: saat, ordunun bileşimi, serdarı
+const haritaZaman = () => ({ saat: U.anim ? _t("Gece") : fmtTime(saatDk()), oran: U.anim ? 1 : Math.min(1, flowT / FLOW.ay), ortu: courtActive() });
+const haritaBilesim = a => a.mix ? UNITS.map(u => [u.n(), a.mix[u.id] || 0, UCOL[u.id]]) : [];
+const haritaSerdar = a => a.gen === "murad" ? _t("Şehzade Murad") : a.gen && G.court && G.court.p[a.gen] && G.court.p[a.gen].alive ? pname(a.gen) : "";
 function atlasDis(k, c) {
   const bit = () => { checkNisan(); saveRealm(); renderAll(); haritaTazele(); }, run = () => { const r = diplo(G, k, G.player, c); closeModal(); toast(r.text); sound(r.ok ? "chime" : "hit"); bit(); };
   if (k === "war" && kilitli("sefer")) return;
@@ -1715,7 +1721,7 @@ function act0(name, arg) {
   }
   if (name === "birak") { const r = hepsiniBirak(G, false); sound("page"); if (r && r.died) return reignEnd(); toast(_t("Sadrazam işleri aldı.")); saveRealm(); return renderAll(); }
   if (name === "ajanda") return G.court ? ajandaModal() : null;
-  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p), yap: atlasYap, dis: atlasDis, dk: saatDk });
+  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p), yap: atlasYap, dis: atlasDis, dk: saatDk, zaman: haritaZaman, bilesim: haritaBilesim, serdar: haritaSerdar });
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();

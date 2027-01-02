@@ -8,6 +8,7 @@ import { azHareket } from "./canli.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { GEO, pxy, nodeXY, landPath, seaPath, atWar, allied, recallFleet } from "./realm.js";
 import { surHal, atlasAc, atlasAcik, atlasKapat, atlasGeri, atlasTazele } from "./atlas.js";
+import { ordularAc, ordularAcik, ordularKapat, ordularGeri, ordularTazele, ordularHiz, ordularAy } from "./ordular.js";
 import { ucAcik, ucIstek, ucVar } from "./ucyukle.js";
 import { toast } from "./ui.js";
 import { drawWorld, cam, clampCam, focusOn, screenToWorld, hitTest, kfmt } from "./worldmap.js";
@@ -65,7 +66,7 @@ function kur() {
   };
   cv.addEventListener("pointerup", kalk); cv.addEventListener("pointercancel", kalk);
   cv.addEventListener("wheel", e => { e.preventDefault(); yakin(Math.exp(-e.deltaY * 0.0015), ...yer(e)); }, { passive: false });
-  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape" && document.getElementById("modal").hidden) { e.stopImmediatePropagation(); if (atlasAcik()) { if (!atlasGeri()) haritaKapat(); } else if (H.T) vazgec(); else haritaKapat(); } }, true);
+  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape" && document.getElementById("modal").hidden) { e.stopImmediatePropagation(); if (ordularAcik()) { if (!ordularGeri()) { ordularKapat(); atlasGoster(); } } else if (atlasAcik()) { if (!atlasGeri()) haritaKapat(); } else if (H.T) vazgec(); else haritaKapat(); } }, true);
 }
 function yakin(k, x, y) {   // imlecin altındaki yer yerinde kalır
   cam.tx = null; H.hiz = null; H.git = null;
@@ -145,7 +146,7 @@ function emirVer() {
   document.getElementById("rwm-h").textContent = _t("Emir verildi: ") + PROV[T.p].name;
 }
 function dongu() {
-  if (!H.open || atlasAcik()) { H.don = false; return; }
+  if (!H.open || atlasAcik() || ordularAcik()) { H.don = false; return; }
   const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
   if (w && h) {
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
@@ -191,8 +192,16 @@ let uyardi = false;
 const atlasOlur = () => !!(H.em && H.em.yap && H.g.player === "osm" && H.g.court && ucAcik() && typeof DecompressionStream !== "undefined");
 function atlasGoster() {
   const em = H.em; H.T = null; H.yol = null; H.A = null;
-  atlasAc(kok, H.g, { yap: em.yap, dis: em.dis, dk: em.dk, cik: haritaKapat, sehir: c => { atlasKapat(); duzHarita(c); } }, () => { document.getElementById("rwm-3b").hidden = !atlasOlur(); duzHarita(); toast(_t("3B atlas açılamadı, düz harita açıldı.")); });
+  atlasAc(kok, H.g, { yap: em.yap, dis: em.dis, dk: em.dk, cik: haritaKapat, sehir: c => { atlasKapat(); duzHarita(c); }, ordu: ordularGoster }, () => { document.getElementById("rwm-3b").hidden = !atlasOlur(); duzHarita(); toast(_t("3B atlas açılamadı, düz harita açıldı.")); });
 }
+// 2.77: gerçek şehir yerleriyle sefer haritası. Atlas kapanır, motor tek kalır; açılamazsa düz harita gelir.
+function ordularGoster() {
+  const em = H.em; atlasKapat();
+  ordularAc(kok, H.g, { ...em, cik: haritaKapat, atlas: () => { ordularKapat(); atlasGoster(); }, sehir: () => { ordularKapat(); duzHarita(); } }, () => { document.getElementById("rwm-3b").hidden = !atlasOlur(); duzHarita(); toast(_t("Sefer haritası açılamadı, düz harita açıldı.")); });
+}
+// Zaman: harita açıkken saat durur; yalnız sefer haritasında oyuncu akıtırsa yürür (0 durur, 1 saray hızı, 6 hızlı)
+export const haritaHiz = () => H.open ? ordularHiz() : 0;
+export const haritaAy = ay => { if (H.open) ordularAy(ay); };   // ay döndü: yürüyüş haritada görünsün
 function duzHarita(c) {
   const g = H.g; H.sel = null; H.A = null; H.T = null; H.yol = null; H.t0 = performance.now(); bilgi(); ozet();
   document.getElementById("rwm-ay").hidden = !H.ay;
@@ -201,5 +210,5 @@ function duzHarita(c) {
   else if (H.ay && !H.ay.izlendi && !azHareket()) { H.ay.izlendi = true; oynat(); }
   if (!H.don) { H.don = true; requestAnimationFrame(dongu); }
 }
-export function haritaTazele() { if (H.open) { if (atlasAcik()) atlasTazele(); else bilgi(); } }   // dışarıda bir emir verildi: açık kart yenilensin
-export function haritaKapat() { H.open = false; H.A = null; atlasKapat(); if (kok) kok.hidden = true; }
+export function haritaTazele() { if (H.open) { if (ordularAcik()) ordularTazele(); else if (atlasAcik()) atlasTazele(); else bilgi(); } }   // dışarıda bir emir verildi: açık kart yenilensin
+export function haritaKapat() { H.open = false; H.A = null; atlasKapat(); ordularKapat(); if (kok) kok.hidden = true; }
