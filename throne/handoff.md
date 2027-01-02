@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.78.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.79.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.79.0 (lucid-dirac): - **Ordugâh: askerler ve komutanlar (88 özelliğin 38–52. maddeleri):** sol menüde yeni düğme. Yeniçeri, sipahi, topçu ve azap ocakları 3B olarak çadırların önünde durur; parmakla döndürülür.
+- Her ocakta beş kademe var. Kademe, kuşam ve silah değişince 3B askerin kılığı da değişir. Eğitim sırası üç iş alır; asker bir üst kademeye çıkarılabilir.
+- Her birliğin üç silahı ve dört zırhı var; demir ve altınla alınır, meydan, kuşatma ve dayanıklılığı değiştirir.
+- Komutanlar tecrübe kazanıp seviye atlar, yıldız alır, üç dallı hüner ağacından yetenek seçer. Görevle açılan sekiz yardımcı komutan var.
+- Ordu kurma ekranı: dört sürgü, serdar, yardımcı ve canlı güç sayısı; sahnede seçilen ordu dizilir.
+- Savaşta ölenlerin bir kısmı artık yaralıdır; darüşşifada iyileşip ocağına döner.
+- Devletin toplam gücü ve parçaları üst çubukta.
 - 2.78.0 (lucid-dirac): - **Payitaht: yükseltilen 3B başkent (88 özelliğin 1–20 ve 23. maddeleri):** sol menüde yeni düğme. Saray, mahalle, çarşı, bıçkıhane, taş ocağı, demirhane, çiftlik, ambar, kışla, talimhane, cami, medrese, darüşşifa, has ahır ve surlar 10 seviyeye kadar büyür; ahşap, kesme taş ve kubbeli olmak üzere üç kılıktan geçer.
 - Sarayın seviyesi öteki yapıların sınırıdır; her seviyenin şartı ekranda yazar. İki usta ekibi vardır (saray 5. seviyede üç), fazlası sıraya girer. Süren işte iskele yükselir, üstünde dolan halka ve kalan ay görünür.
 - Yapılar kareli zemine parmakla yerleştirilir, döndürülür, taşınır. Altı süs yapısı, bulut altında dört kapalı semt, açılıp kapanan büyük kapı ve onarılan surlar.

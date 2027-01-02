@@ -339,7 +339,7 @@ export function recruit(g, c, p, n) {
   if (g.siege[p]) return _t("Kuşatma altındaki şehirde asker toplanamaz.");
   k.gold -= cost; k.mp -= n;
   const here = g.armies.find(a => a.o === c && a.p === p && !a.path.length && !a.ship);
-  if (here) { here.mor = (here.mor * here.n + 0.6 * n) / (here.n + n); here.n += n; } else addArmy(g, c, p, n, { mor: 0.6 });
+  if (here) { here.mor = (here.mor * here.n + 0.6 * n) / (here.n + n); if (here.kg) here.kg *= here.n / (here.n + n); here.n += n; } else addArmy(g, c, p, n, { mor: 0.6 });
   return null;
 }
 export const shipCost = (g, c, p) => 2.5 * (g.court && c === g.player && g.court.bld[p] && g.court.bld[p].tersane ? 0.65 : 1);
@@ -360,11 +360,11 @@ export function fortify(g, c, p) {
 }
 export function splitArmy(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a || a.n < 2000) return null;
-  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, a.mix ? { mor: a.mor, gen: null, mix: { ...a.mix } } : { mor: a.mor, gen: null });
+  const h = Math.floor(a.n / 2); a.n -= h; return addArmy(g, a.o, a.p, h, a.mix ? { mor: a.mor, gen: null, kg: a.kg || 0, mix: { ...a.mix } } : { mor: a.mor, gen: null });
 }
 export function mergeHere(g, aid) {
   const a = g.armies.find(x => x.id === aid); if (!a) return;
-  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { if ((a.mix || b.mix) && hooksR.blend) a.mix = hooksR.blend(a.mix, a.n, b.mix, b.n); a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; }
+  for (const b of g.armies.filter(x => x !== a && x.o === a.o && x.p === a.p && !x.ship)) { if ((a.mix || b.mix) && hooksR.blend) a.mix = hooksR.blend(a.mix, a.n, b.mix, b.n); a.mor = (a.mor * a.n + b.mor * b.n) / (a.n + b.n); if (a.kg || b.kg) a.kg = ((a.kg || 0) * a.n + (b.kg || 0) * b.n) / (a.n + b.n); a.n += b.n; b.n = 0; if (b.gen && !a.gen) a.gen = b.gen; if (b.yrd && !a.yrd) a.yrd = b.yrd; }
   g.armies = g.armies.filter(x => x.n > 0);
 }
 // Barış terazisi (sulh.js): istenebilecek sınır şehri ve imzalanan sulhun yazılması
@@ -625,8 +625,9 @@ function landBattle(g, p, A, B) {
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
   const nA0 = sum(A), nB0 = sum(B), eski = [...A, ...B].map(a => ({ a, n: a.n, mor: a.mor, p: a.p, path: a.path }));
-  for (const a of W) { a.n = Math.round(a.n * (1 - rnd(0.06, 0.14) * (0.4 + r))); a.mor = Math.min(1, a.mor + 0.1); }
-  for (const a of L) { a.n = Math.round(a.n * (1 - rnd(0.25, 0.4) - (1 - r) * 0.25)); a.mor = Math.max(0.1, a.mor - 0.35); }
+  const ky = a => hooksR.kayip ? hooksR.kayip(g, a) : 1;   // zırh, silah ve komutan kaybı azaltır
+  for (const a of W) { a.n = Math.round(a.n * (1 - rnd(0.06, 0.14) * (0.4 + r) * ky(a))); a.mor = Math.min(1, a.mor + 0.1); }
+  for (const a of L) { a.n = Math.round(a.n * (1 - (rnd(0.25, 0.4) + (1 - r) * 0.25) * ky(a))); a.mor = Math.max(0.1, a.mor - 0.35); }
   geriCek(g, p, L);
   const wo = W[0].o, lo = L[0].o;
   addScore(g, wo, lo, 1 + (Math.max(nA0, nB0) > 40000 ? 1 : 0));
@@ -655,7 +656,7 @@ function geriCek(g, p, L) {
 export function savasYaz(g, b, s, r) {
   const G0 = b.geri, d = s === "A" ? "B" : "A", ben = G0[s], dus = G0[d], pl = g.player, kazandi = b.win === s, sum = L => L.reduce((t, a) => t + a.n, 0), sik = v => Math.max(0.1, Math.min(1, v));
   for (const e of G0.eski) { const a = e.a; a.n = e.n; a.mor = e.mor; a.p = e.p; a.path = e.path; if (!g.armies.includes(a)) g.armies.push(a); }
-  for (const a of ben) { a.n = Math.round(a.n * (1 - r.benK)); a.mor = sik(a.mor + (r.kaz ? 0.12 : -0.3)); }
+  for (const a of ben) { a.n = Math.round(a.n * (1 - r.benK * (hooksR.kayip ? hooksR.kayip(g, a) : 1))); a.mor = sik(a.mor + (r.kaz ? 0.12 : -0.3)); }
   for (const a of dus) { a.n = Math.round(a.n * (1 - r.dusK)); a.mor = sik(a.mor + (r.kaz ? -0.35 : 0.1)); }
   geriCek(g, b.p, r.kaz ? dus : ben);
   const S = g.siege && g.siege[b.p]; if (S && (r.kaz ? dus : ben).some(a => a.o === S.by)) delete g.siege[b.p];
@@ -666,7 +667,7 @@ export function savasYaz(g, b, s, r) {
     if (g.log && G0.log) g.log = g.log.filter(e => e !== G0.log);
     logEv(g, _t`${PROV[b.p].name} meydan savaşı`, _t`${PROV[b.p].name}: ${sifat(COUNTRIES[w].short)} ordusu ${sifat(COUNTRIES[l].short)} ordusunu yendi.`, "savas", [w, l]);
   }
-  g.armies = g.armies.filter(a => a.n >= 200); b.A.n1 = sum(G0.A); b.B.n1 = sum(G0.B); b.oynandi = true;
+  g.armies = g.armies.filter(a => a.n >= 200); b.A.n1 = sum(G0.A); b.B.n1 = sum(G0.B); b.oynandi = true; if (hooksR.savasSonu) hooksR.savasSonu(g, b);
 }
 function navalBattle(g, A, B) {
   const kap = g.court ? pasha(g, g.court.kaptan) : null;

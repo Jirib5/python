@@ -11,7 +11,7 @@ import { YAPI, SUS, ESERLER, SEMT, KAY, EN, BOY, AZAMI, sehir, olcu, saraySv, sa
 
 const P = { acik: false }, q = s => P.kok.querySelector(s), im = ad => simgeSvg(ad), adi = t => (YAPI[t] || SUS[t] || ESERLER[t]).ad();
 // kaynak resimleri: küçük, renkli; yazısız da tanınır
-const KR = {
+export const KR = {
   odun: '<svg viewBox="0 0 24 24" class="ks"><path d="M3 15l12-5 6 3-12 5z" fill="#8a5a30"/><ellipse cx="6" cy="16.6" rx="3" ry="3.2" fill="#d9b07a"/><ellipse cx="6" cy="16.6" rx="1.3" ry="1.4" fill="#a8743f"/><path d="M6 8l11-4 4 2.4L10 11z" fill="#a06a38"/><ellipse cx="8" cy="9.8" rx="2.6" ry="2.7" fill="#e3bd88"/></svg>',
   tas: '<svg viewBox="0 0 24 24" class="ks"><path d="M3 18l2-7 6-4 7 2 3 6-3 4H6z" fill="#b8ac92"/><path d="M5 11l6-4 2 5-5 3z" fill="#e0d6bd"/><path d="M13 12l5-3 3 6-5 2z" fill="#978b72"/></svg>',
   demir: '<svg viewBox="0 0 24 24" class="ks"><path d="M4 17l3-7h10l3 7z" fill="#6f7d88"/><path d="M7 10h10l-1.4-3H8.4z" fill="#b6c2cb"/><path d="M4 17h16v2H4z" fill="#49545d"/></svg>',

@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.79.0: Ordugâh
+
+- **Ordugâh: askerler ve komutanlar (88 özelliğin 38–52. maddeleri):** sol menüde yeni düğme. Yeniçeri, sipahi, topçu ve azap ocakları 3B olarak çadırların önünde durur; parmakla döndürülür.
+- Her ocakta beş kademe var. Kademe, kuşam ve silah değişince 3B askerin kılığı da değişir. Eğitim sırası üç iş alır; asker bir üst kademeye çıkarılabilir.
+- Her birliğin üç silahı ve dört zırhı var; demir ve altınla alınır, meydan, kuşatma ve dayanıklılığı değiştirir.
+- Komutanlar tecrübe kazanıp seviye atlar, yıldız alır, üç dallı hüner ağacından yetenek seçer. Görevle açılan sekiz yardımcı komutan var.
+- Ordu kurma ekranı: dört sürgü, serdar, yardımcı ve canlı güç sayısı; sahnede seçilen ordu dizilir.
+- Savaşta ölenlerin bir kısmı artık yaralıdır; darüşşifada iyileşip ocağına döner.
+- Devletin toplam gücü ve parçaları üst çubukta.
+
 ## 2.78.0: Payitaht: yükseltilen 3B başkent
 
 - **Payitaht: yükseltilen 3B başkent (88 özelliğin 1–20 ve 23. maddeleri):** sol menüde yeni düğme. Saray, mahalle, çarşı, bıçkıhane, taş ocağı, demirhane, çiftlik, ambar, kışla, talimhane, cami, medrese, darüşşifa, has ahır ve surlar 10 seviyeye kadar büyür; ahşap, kesme taş ve kubbeli olmak üzere üç kılıktan geçer.

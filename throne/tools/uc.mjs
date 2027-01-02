@@ -3,7 +3,7 @@
 import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 const KOK = new URL("../", import.meta.url).pathname, CIK = KOK + "www/js/uc/three.js";
-const AL = ["WebGLRenderer", "Scene", "PerspectiveCamera", "OrthographicCamera", "Mesh", "Points", "Group", "InstancedMesh", "BufferGeometry", "InstancedBufferGeometry", "BufferAttribute", "InstancedBufferAttribute", "MeshLambertMaterial", "MeshBasicMaterial", "MeshDepthMaterial", "ShaderMaterial",
+const AL = ["WebGLRenderer", "Scene", "PerspectiveCamera", "OrthographicCamera", "Mesh", "Points", "Group", "InstancedMesh", "BufferGeometry", "InstancedBufferGeometry", "BufferAttribute", "InstancedBufferAttribute", "MeshLambertMaterial", "MeshBasicMaterial", "MeshPhongMaterial", "MeshDepthMaterial", "ShaderMaterial",
   "DirectionalLight", "HemisphereLight", "Fog", "Color", "Vector2", "Vector3", "Vector4", "Matrix4", "Quaternion", "Euler", "Raycaster", "Plane", "DataTexture", "CanvasTexture", "DataUtils", "Object3D",
   "CylinderGeometry", "ConeGeometry", "SphereGeometry", "IcosahedronGeometry", "BoxGeometry", "PlaneGeometry", "LatheGeometry", "TorusGeometry", "CircleGeometry", "ExtrudeGeometry", "Shape",
   "RedFormat", "HalfFloatType", "LinearFilter", "LinearMipmapLinearFilter", "RepeatWrapping", "MirroredRepeatWrapping", "ClampToEdgeWrapping", "SRGBColorSpace", "LinearSRGBColorSpace", "NoColorSpace", "ACESFilmicToneMapping", "PCFShadowMap", "BackSide", "DoubleSide", "AdditiveBlending", "RGBADepthPacking", "DynamicDrawUsage"];

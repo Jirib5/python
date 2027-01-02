@@ -22,7 +22,7 @@ export const YAPI = {
   talimhane: { ad: () => _t("Talimhane"), w: 2, d: 2, say: () => 1, sar: 3, b: { altin: 9, odun: 40, tas: 18, demir: 10 }, ay: 2, ne: () => _t("Ok meydanı ve pehlivan alanı. Ordunun moralini yükseltir."), fx: n => [[_t("Aylık moral"), "+" + yv(n * 0.3)]] },
   cami: { ad: () => _t("Cami"), w: 3, d: 3, say: s => 1 + Math.floor(s / 6), sar: 2, b: { altin: 12, odun: 26, tas: 46 }, ay: 2, ne: () => _t("Huzur verir, şan getirir."), fx: n => [[_t("Huzur"), "+" + n], [_t("Aylık şan"), "+" + yv(n * 0.06)]] },
   medrese: { ad: () => _t("Medrese"), w: 2, d: 2, say: () => 1, sar: 3, b: { altin: 10, odun: 24, tas: 40 }, ay: 2, ne: () => _t("Âlim yetiştirir, huzur getirir."), fx: n => [[_t("Huzur"), "+" + yv(n * 0.5)]] },
-  sifahane: { ad: () => _t("Darüşşifa"), w: 2, d: 2, say: () => 1, sar: 4, b: { altin: 11, odun: 24, tas: 40, demir: 6 }, ay: 2, ne: () => _t("Savaşta yaralananların bir kısmı iyileşir."), fx: n => [[_t("İyileşen yaralı"), n * 3, "%"]] },
+  sifahane: { ad: () => _t("Darüşşifa"), w: 2, d: 2, say: () => 1, sar: 4, b: { altin: 11, odun: 24, tas: 40, demir: 6 }, ay: 2, ne: () => _t("Savaşta yaralananlar burada iyileşir."), fx: n => [[_t("Ayda iyileşen"), 200 + n * 250]] },
   ahir: { ad: () => _t("Has ahır"), w: 2, d: 2, say: () => 1, sar: 3, b: { altin: 8, odun: 42, tas: 12 }, ay: 1, ne: () => _t("Atlar burada bakılır."), fx: n => [[_t("Atlı gücü"), n, "%"]] },
   sur: { ad: () => _t("Surlar"), cevre: 1, say: () => 1, b: { altin: 12, odun: 20, tas: 70 }, ay: 2, ne: () => _t("Şehri çevirir. Dördüncü ve sekizinci seviyede İstanbul'un kalesi güçlenir."), fx: n => [[_t("Kale"), "◆".repeat(3 + (n >= 4) + (n >= 8))]] },
 };
@@ -119,7 +119,7 @@ export const huzur = s => enUst(s, "cami") + enUst(s, "medrese") * 0.5 + Math.mi
 // ---- ay sonu. Şehre hiç girilmediyse kayıt açılmaz.
 export const onarBedel = s => Math.ceil((s.hasar || 0) * 1.6);
 export function onar(g) { const s = sehir(g), n = onarBedel(s); if (!n) return _t("Surlar sağlam."); if (s.kay.tas < n) return _t("Kaynak yetmiyor."); s.kay.tas -= n; s.hasar = 0; return null; }
-export function payitahtAy(g, res) {
+export function payitahtAy(g) {
   const d = g.court && g.court.g88, s = d && d.sehir; if (!s) return; const n = monthIdx(g), k = g.c[g.player], S = sinir(s), kahya = enUst(s, "ambar") >= 3;
   for (const b of s.b) { if (b.is && n >= b.is.e) { delete b.is; b.sv++; s.yeni.push(b.id); if (b.t === "saray") k.pres += 3; if (b.t === "sur" && (b.sv === 4 || b.sv === 8) && g.owner.istanbul === g.player) g.fort.istanbul = Math.min(6, (g.fort.istanbul || 0) + 1); logEv(g, _t("Payitaht"), _t`${YAPI[b.t].ad()} ${b.sv}. seviyeye çıktı.`, "olay", [g.player]); } }
   for (const q in s.es) { const e = s.es[q]; if (e.is && n >= e.is.e) { delete e.is; e.a++; s.yeni.push(q); if (e.a >= 4) { k.pres += 5; logEv(g, ESERLER[q].ad(), _t`${ESERLER[q].ad()} tamamlandı. ${ESERLER[q].ne()}`, "olay", [g.player]); } } }
@@ -129,7 +129,6 @@ export function payitahtAy(g, res) {
   k.gold += altinAy(s); k.mp += s.b.reduce((t, b) => t + (b.t === "kisla" ? b.sv * 120 : 0), 0); k.pres += enUst(s, "cami") * 0.06 + (eserTamam(s, "kule") ? 0.3 : 0); k.unrest = Math.max(0, (k.unrest || 0) - huzur(s) * 0.0006);
   const tl = enUst(s, "talimhane"); if (tl) for (const a of g.armies) if (a.o === g.player) a.mor = sik(a.mor + tl * 0.003, 0, 1);
   const ku = g.siege.istanbul; if (ku && ku.by !== g.player && g.owner.istanbul === g.player) s.hasar = Math.min(100, (s.hasar || 0) + 22);   // kuşatan top surları döver
-  const sf = enUst(s, "sifahane"); if (sf && res && res.battles) for (const b of res.battles) { const t = b.A.o === g.player ? b.A : b.B.o === g.player ? b.B : null; if (t) k.mp += Math.max(0, Math.round((t.n0 - t.n1) * sf * 0.03)); }   // iyileşen yaralı yeniden asker olur
   if (s.yeni.length > 12) s.yeni = s.yeni.slice(-12);
 }
 // ekranda tek görev satırı: sıradaki en anlamlı iş

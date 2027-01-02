@@ -68,24 +68,24 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 
 ## D. Ordu
 
-- [ ] 38. Asker ocakları
-- [ ] 39. Ocakta çoğalan asker ve kapasite
-- [ ] 40. Asker kademesi I-V
-- [ ] 41. Eğitim sırası
-- [ ] 42. Birlik özellikleri
-- [ ] 43. Silah ve zırh değiştirme
-- [ ] 44. Ordu kurma ekranı
-- [ ] 45. Yaralılar ve şifahane
-- [ ] 46. Toplam güç puanı
+- [x] 38. Asker ocakları
+- [x] 39. Ocakta çoğalan asker ve kapasite
+- [x] 40. Asker kademesi I-V
+- [x] 41. Eğitim sırası
+- [x] 42. Birlik özellikleri
+- [x] 43. Silah ve zırh değiştirme
+- [x] 44. Ordu kurma ekranı
+- [x] 45. Yaralılar ve şifahane
+- [x] 46. Toplam güç puanı
 
 ## E. Komutan
 
-- [ ] 47. Komutan koleksiyonu
-- [ ] 48. Komutan seviyesi ve tecrübe
-- [ ] 49. Yıldız ve nadirlik
-- [ ] 50. Yetenek ağacı
-- [ ] 51. Asıl ve yardımcı komutan
-- [ ] 52. Komutanı görevle açma
+- [x] 47. Komutan koleksiyonu
+- [x] 48. Komutan seviyesi ve tecrübe
+- [x] 49. Yıldız ve nadirlik
+- [x] 50. Yetenek ağacı
+- [x] 51. Asıl ve yardımcı komutan
+- [x] 52. Komutanı görevle açma
 
 ## F. Savaş
 
