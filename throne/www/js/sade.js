@@ -21,7 +21,6 @@ import { avSay, AV_SAY } from "./avluan.js";
 import { evSay, EV_SAY } from "./evan.js";
 import { isAdi } from "./avlu.js";
 import { HALLS, hallInfo } from "./sarayview.js";
-import { rehberKart } from "./sarayrehber.js";
 import { tarafKart } from "./tarafsayfa.js";
 import { yanSay } from "./taraf.js";
 import { karoVar, karoHtml, karoMini } from "./karo.js";
@@ -134,7 +133,7 @@ export function bugunHtml(g, ozet) {
     : yn ? `<li class="star"><i class="sd-i">🚪</i><div><b>${esc(_t`${yn.ad} huzura çıktı`)}</b><span>${esc(yn.ne)}</span></div><button type="button" class="b s main" data-rw="isl-ac" data-arg="${yn.id}">${esc(_t("Tanış"))}</button></li>`
     : o ? `<li>${karoMini(o.act) || `<i class="sd-i">${o.i}</i>`}<div><b>${esc(o.t)}</b></div>${git(o.act, _t("Git"))}</li>` : "";
   return `<div class="card evc tek"><div class="sd-bas"><h3>${esc(_t("Bugün sarayda"))}</h3>${it && !it.y ? `<button type="button" class="b s" data-rw="birak">📜 ${esc(_t("Sadrazama bırak"))}</button>` : ""}</div>
-      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "") + (tk => tk + rehberKart(g) + (tk && yanSay(g) < 3 ? "" : hedefHtml(g, A)))(tarafKart(g));   // taraf kurulurken yılın hedefi bekler
+      ${is ? `<ul class="evl">${is}</ul>` : `<p class="sd-yok">✓ ${esc(_t("Bekleyen iş yok. Zaman akıyor."))}</p>`}</div>` + (ozet && !it ? `<button type="button" class="sd-oz" data-rw="report">${ozet}<em>›</em></button>` : "") + (tk => tk + (tk && yanSay(g) < 3 ? "" : hedefHtml(g, A)))(tarafKart(g));   // taraf kurulurken yılın hedefi bekler
 }
 const bk = (ad, ic, h) => `<div class="bl-k" data-bl="${esc(ad)}" data-bi="${ic}">${h}</div>`;
 export function gorevHtml(g) {

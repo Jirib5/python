@@ -1,7 +1,7 @@
 // Çayır gezintisi (2.82): padişah kendi atıyla serbestçe dolaşır, altın halkalardan geçer, çitlerden atlar. Süre ve ödül kusamsayfa.js ile kusam.js'te.
 import * as T from "./three.js";
 import { Sahne, rasgele, yum, k01 } from "./sahne.js";
-import { arazi, agac, kopya, gurultu, cadir, su } from "./zemin.js";
+import { arazi, agac, koru, kopya, gurultu, cadir, su } from "./zemin.js";
 import { Kalip } from "./kalip.js";
 import { Efekt } from "./efekt.js";
 import { selvi } from "./yapi3.js";
@@ -9,6 +9,7 @@ import { otag, sancak, otTutam } from "./cevre3.js";
 import { ALT } from "./figur3.js";
 import { padAtli } from "./padfig3.js";
 import { atMat } from "./at3.js";
+import { Yagis } from "./yagis.js";
 const TAU = Math.PI * 2, SIN = 118, GOL = [14, -10, 19];
 export class Gezinti3 {
   constructor(kap, o) {
@@ -16,7 +17,7 @@ export class Gezinti3 {
     const S = this.S = new Sahne(kap, { hava: this.kis ? "kis" : o.mv === "bahar" ? "bahar" : o.mv === "guz" ? "aksam" : "gun", kayip: o.kayip, yavas: o.yavas, tut: () => false, yuk: (x, z) => Math.max(-1.1, this.yuk(x, z)), kam: { x: this.x, z: this.z, uzak: 11, egim: 0.3, yon: this.a + Math.PI, enaz: 5, encok: 20, egimAz: 0.1 } });
     S.k.fov = 46; S.k.near = 0.3; S.k.far = 1400; S.k.updateProjectionMatrix(); S.s.fog.near = 70; S.s.fog.far = 360; S.o.bak = 1;
     this.mK = new T.MeshLambertMaterial({ vertexColors: true }); this.mM = new T.MeshPhongMaterial({ vertexColors: true, specular: "#fff0d0", shininess: 46 }); this.aK = this.mK.clone(); this.aM = this.mM.clone(); this.U = atMat(this.aK); atMat(this.aM, this.U);
-    this.cayir(); this.parkur(); this.ef = new Efekt(S, 320); this.at = new T.Group(); this.ic = new T.Group(); this.at.add(this.ic); this.at.rotation.order = "YXZ"; const F = padAtli(o.gor, 1); this.koy(this.ic, F.A.K, this.aK); this.koy(this.ic, F.A.M, this.aM); this.bin = new T.Group(); this.ic.add(this.bin); this.koy(this.bin, F.K, this.mK); this.koy(this.bin, F.M, this.mM); S.s.add(this.at);
+    this.cayir(); if (!this.az && o.mv !== "yaz") this.yag = new Yagis(S, o.mv, 46); this.parkur(); this.ef = new Efekt(S, 320); this.at = new T.Group(); this.ic = new T.Group(); this.at.add(this.ic); this.at.rotation.order = "YXZ"; const F = padAtli(o.gor, 1); this.koy(this.ic, F.A.K, this.aK); this.koy(this.ic, F.A.M, this.aM); this.bin = new T.Group(); this.ic.add(this.bin); this.koy(this.bin, F.K, this.mK); this.koy(this.bin, F.M, this.mM); S.s.add(this.at);
   }
   koy(g, k, m) { if (!k.p.length) return null; const x = new T.Mesh(k.bitir(), m); x.castShadow = !!this.S.K.golge; x.receiveShadow = true; x.frustumCulled = false; g.add(x); return x; }
   yuk(x, z) { const d = Math.hypot(x, z), g = this.gr || (this.gr = gurultu(1566)), t = yum((d - 105) / 90); let y = (g(x * 0.016 + 5, z * 0.016) - 0.5) * 7 + (g(x * 0.06, z * 0.06 + 4) - 0.5) * 1.1 + t * (10 + g(x * 0.012 + 9, z * 0.012) * 46); const q = Math.hypot(x - GOL[0], (z - GOL[1]) * 1.25); y += (-2.4 - y) * yum(1 - (q - 11) / 15); return y; }
@@ -26,7 +27,7 @@ export class Gezinti3 {
     su(S, { x: GOL[0], z: GOL[1], en: 52, boy: 44, y: -1.05, nx: 24, nz: 24, dalga: this.az ? 0 : 0.05, kiyi: null });
     const L = { yap: [], cam: [], sel: [], kavak: [] }; this.eng = []; const yolu = (x, z) => Math.abs(Math.hypot(x * 1.05, z) - 62 - Math.sin(Math.atan2(x, z) * 3) * 9) < 9, gol = (x, z) => Math.hypot(x - GOL[0], (z - GOL[1]) * 1.25) < 24;
     for (let i = 0; i < (S.kad ? 980 : 560); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 250, x = Math.sin(a) * d, z = Math.cos(a) * d; if (d < 20 || yolu(x, z) || gol(x, z) || d < 125 && g(x * 0.04 + 8, z * 0.04) < 0.55) continue; const t = d > 125 ? (r() < 0.6 ? "cam" : "yap") : ["yap", "yap", "kavak", "sel"][Math.floor(r() * 4)], s = 1.3 + r() * 1; L[t].push([x, this.yuk(x, z) - 0.15, z, r() * 6, s, 0.85 + r() * 0.3]); if (d < 128) this.eng.push([x, z, 0.5 * s]); }
-    for (const t of ["yap", "cam", "kavak"]) kopya(S, agac(t, this.kis, S.kad > 0), L[t], { koseli: 1 }); kopya(S, selvi(this.kis), L.sel);
+    for (const t of ["yap", "kavak"]) koru(S, t, this.o.mv, L[t], S.kad > 0); kopya(S, agac("cam", this.kis, S.kad > 0), L.cam, { koseli: 1 }); kopya(S, selvi(this.kis), L.sel);
     const O = []; for (let i = 0; i < (S.kad ? 5200 : 2400); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 130, x = Math.sin(a) * d, z = Math.cos(a) * d; if (gol(x, z) || yolu(x, z) && r() < 0.85) continue; O.push([x, this.yuk(x, z), z, r() * 6, 0.28 + r() * 0.42, 0.8 + r() * 0.4]); } kopya(S, otTutam(this.kis), O, { iki: 1, golge: false });
     if (!this.kis) { const K = new Kalip(); for (const [x, z, c] of [[0, 0, "#c8323c"], [0.35, 0.2, "#e8b43c"], [-0.3, 0.28, "#f3ecdb"], [0.1, -0.36, "#8a4a9a"], [-0.32, -0.2, "#c8323c"]]) { K.cubuk([x, 0, z], [x, 0.34, z], 0.014, "#5f8036", { n: 4 }); K.torna([[0.02, 0], [0.065, 0.05], [0.06, 0.13], [0.045, 0.16]], c, { x, y: 0.32, z, n: 7 }); } const C = []; for (let i = 0; i < (S.kad ? 620 : 300); i++) { const a = r() * TAU, d = Math.sqrt(r()) * 110, x = Math.sin(a) * d, z = Math.cos(a) * d; if (gol(x, z) || g(x * 0.05 + 3, z * 0.05 + 7) < 0.5) continue; C.push([x, this.yuk(x, z), z, r() * 6, 0.9 + r() * 0.8, 0.9 + r() * 0.2]); } kopya(S, K.bitir(), C, { golge: false }); }
     // has bahçe otağı ve çadırlar: başlangıç yerinin yanında
@@ -57,7 +58,7 @@ export class Gezinti3 {
     const v = this.v, H = k01(v / 13), y0 = this.yuk(nx, nz), on = this.yuk(nx + Math.sin(this.a) * 1.2, nz + Math.cos(this.a) * 1.2), ar = this.yuk(nx - Math.sin(this.a) * 1.2, nz - Math.cos(this.a) * 1.2); this.f += dt * v * (v > 11 ? 1.0 : 1.25); this.U.uF.value = this.f; this.U.uH.value = this.y > 0.02 ? 0.85 : 0.12 * Math.min(1, v) + H * 0.88; const sa = this.az ? 0.25 : 1, sl = Math.sin(this.f + 0.6);
     this.at.position.set(nx, Math.max(y0, su_ ? -1.75 : -99) + this.y + Math.max(0, sl) * 0.13 * H * sa, nz); this.at.rotation.set(-Math.atan2(on - ar, 2.4) - (this.y > 0.02 ? this.vy * 0.045 : sl * 0.055 * H * sa), this.a, -this.di * 0.16 * H); this.bin.position.y = Math.max(0, Math.sin(this.f + 1.5)) * 0.07 * H * sa; this.bin.rotation.x = H * 0.1 - sl * 0.04 * H * sa; this.bin.position.z = -H * 0.05;
     const ef = this.ef; ef.U.uT.value = t; if (!this.az && this.y < 0.02 && v > 5 && t > this.say) { this.say = t + (v > 12 ? 0.07 : 0.14); const bx = nx - Math.sin(this.a) * 0.9, bz = nz - Math.cos(this.a) * 0.9; if (su_) ef.su(t, bx, bz, 0.35); else ef.toz(t, bx, y0 - 0.15, bz, 2, 0.55 + H * 0.3, this.kis ? "#eef3f5" : "#cbb484"); }
-    S.g.x = nx + Math.sin(this.a) * 1.5; S.g.z = nz + Math.cos(this.a) * 1.5; S.g.yon = this.a + Math.PI; S.g.uzak = 7 + H * 2.2; S.g.egim = 0.24; S.hd.x += (S.g.x - S.hd.x) * (1 - Math.exp(-dt * 9)); S.hd.z += (S.g.z - S.hd.z) * (1 - Math.exp(-dt * 9)); S.golge(nx, nz, 46, 46); S.kare(an);
+    S.g.x = nx + Math.sin(this.a) * 1.5; S.g.z = nz + Math.cos(this.a) * 1.5; S.g.yon = this.a + Math.PI; S.g.uzak = 7 + H * 2.2; S.g.egim = 0.24; S.hd.x += (S.g.x - S.hd.x) * (1 - Math.exp(-dt * 9)); S.hd.z += (S.g.z - S.hd.z) * (1 - Math.exp(-dt * 9)); S.golge(nx, nz, 46, 46); if (this.yag) this.yag.kare(t); S.kare(an);
   }
   kapat() { this.S.birak(); for (const m of [this.mK, this.mM, this.aK, this.aM, this.mH]) m.dispose(); }
 }

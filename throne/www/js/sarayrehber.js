@@ -78,8 +78,10 @@ const DERT = () => [
 ];
 
 // ============================================================ ilerleme
+// yapılan işi merak eden öteki kurallar (menzil.js) buraya yazılır: döngüsel yükleme olmasın
+export const GOREN = [];
 export const rehberSay = g => [ADIM.filter(a => R(g).d[a.id] != null).length, ADIM.length];
-export function rehberGor(g, ad) { if (!g || !g.court) return; const r = R(g), k = { mezalim: "dava", "s-harita": "harita" }[ad] || String(ad).replace(/^s-/, ""); if (!r.g[k] && /^(karar|dava|vergi|ambar|imar|harem|harita|elci|rels|ist)$/.test(k)) r.g[k] = 1; }
+export function rehberGor(g, ad) { if (!g || !g.court) return; for (const f of GOREN) f(g, ad); const r = R(g), k = { mezalim: "dava", "s-harita": "harita" }[ad] || String(ad).replace(/^s-/, ""); if (!r.g[k] && /^(karar|dava|vergi|ambar|imar|harem|harita|elci|rels|ist)$/.test(k)) r.g[k] = 1; }
 // yapılan adımı bul, işaretle, küçük ödülünü ver; dönüş: bir adım bitti mi
 export function rehberBak(g) {
   if (!g || !g.court || g.over) return false; const r = R(g); if (r.bit) return false;
@@ -90,6 +92,8 @@ export function rehberBak(g) {
   return true;
 }
 const sirada = g => ADIM.find(a => R(g).d[a.id] == null) || ADIM[ADIM.length - 1];
+// biten adım sayısı ve sıradakinin adı; rehber bittiyse hepsi sayılır
+export const rehberAdim = g => R(g).bit ? [ADIM.length, ""] : [rehberSay(g)[0], sirada(g).ad()];
 // Bugün sayfasındaki kart: sıradaki adım
 export function rehberKart(g) {
   const r = R(g); if (r.bit || r.gizle) return ""; const [n, t] = rehberSay(g), a = sirada(g);

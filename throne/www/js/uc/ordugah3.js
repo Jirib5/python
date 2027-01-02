@@ -1,7 +1,8 @@
 // Ordugâh sahnesi (2.79): çadırların önünde seçilen asker, komutan ya da kurulan ordu durur. Kuralları bilmez; ne gösterileceğini ordugahsayfa.js söyler.
 import * as T from "./three.js";
 import { Sahne, rasgele, yum, k01 } from "./sahne.js";
-import { arazi, agac, kopya, gurultu, cadir } from "./zemin.js";
+import { Yagis } from "./yagis.js";
+import { arazi, agac, koru, kopya, gurultu, cadir } from "./zemin.js";
 import { Gures, pehParca } from "./pehlivan3.js";
 import { Kalip } from "./kalip.js";
 import { Efekt } from "./efekt.js";
@@ -35,7 +36,7 @@ export class Ordugah3 {
     for (const [x, z, h, c] of [[-4.6, -12, 6.4, "#a2263f"], [4.4, -12, 6.4, "#1f6c67"], [-9.5, -14, 5.4, "#d9a552"], [9.3, -14, 5.4, "#a2263f"], [-20, -15, 5, "#a2263f"], [20, -16, 5, "#35618a"]]) sancak(K, x, z, h, c, 0.62); kazan(K, -11, -11.5, 0.62); kazan(K, 12, -12.5, 0.62);
     for (const [x, z, d] of [[-7.4, -6.6, 0], [7.6, -7, 0], [-10.6, -6.8, 1]]) topCiz(K, M, d, x, z, 0); for (const [x, z] of [[6.2, -4.4], [-6, -4.2]]) { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; K.cubuk([x + Math.sin(a) * 0.35, 0, z + Math.cos(a) * 0.35], [x - Math.sin(a) * 0.05, 1.5, z - Math.cos(a) * 0.05], 0.022, "#6b4527", { n: 6 }); } for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; K.cubuk([x + Math.sin(a) * 0.55, 0, z + Math.cos(a) * 0.55], [x + Math.sin(a + 0.4) * 0.12, 1.9, z + Math.cos(a + 0.4) * 0.12], 0.016, "#8a6236", { n: 5 }); } }
     this.koyM(S.s, K, M); this.ates = [[-11, 0.6, -11.5], [12, 0.6, -12.5]];
-    const L = { cam: [], yap: [], sel: [] }; for (let i = 0; i < (S.kad ? 620 : 320); i++) { const a = r() * TAU, u = 62 + r() * 190, x = Math.cos(a) * u, z = Math.sin(a) * u; if (z > 20) continue; if (this.gr(x * 0.03 + 8, z * 0.03) < 0.42) continue; L[r() < 0.5 ? "cam" : r() < 0.5 ? "sel" : "yap"].push([x, this.yuk(x, z) - 0.1, z, r() * 6, 1.1 + r() * 0.8, 0.85 + r() * 0.3]); } for (const t of ["cam", "yap"]) kopya(S, agac(t, this.kis, false), L[t], { koseli: 1, golge: false }); kopya(S, selvi(this.kis), L.sel, { golge: false });
+    const L = { cam: [], yap: [], sel: [] }; for (let i = 0; i < (S.kad ? 620 : 320); i++) { const a = r() * TAU, u = 62 + r() * 190, x = Math.cos(a) * u, z = Math.sin(a) * u; if (z > 20) continue; if (this.gr(x * 0.03 + 8, z * 0.03) < 0.42) continue; L[r() < 0.5 ? "cam" : r() < 0.5 ? "sel" : "yap"].push([x, this.yuk(x, z) - 0.1, z, r() * 6, 1.1 + r() * 0.8, 0.85 + r() * 0.3]); } koru(S, "yap", this.mv, L.yap, false, { koseli: 1, golge: false }); kopya(S, agac("cam", this.kis, false), L.cam, { koseli: 1, golge: false }); if (!this.az && this.mv !== "yaz") this.yag = new Yagis(S, this.mv, 16); kopya(S, selvi(this.kis), L.sel, { golge: false });
     const O = []; for (let i = 0; i < (S.kad ? 900 : 400); i++) { const x = (r() - 0.5) * 60, z = -3 - r() * 40, d = Math.hypot(x * 0.8, z + 6); if (d < 9 || r() > d / 26) continue; O.push([x, this.yuk(x, z), z, r() * 6, 0.35 + r() * 0.45, 0.8 + r() * 0.4]); } kopya(S, otTutam(this.kis), O, { iki: 1, golge: false });
   }
   bosalt() { if (this.gu) { this.gu.birak(); this.gu = null; } for (const m of this.G) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); if (m.material && !this.ortak.has(m.material)) m.material.dispose(); } this.G = []; }
@@ -67,7 +68,7 @@ export class Ordugah3 {
     const S = this.S; this.t += this.az ? 0 : dt; const t = this.t; this.ef.U.uT.value = t; if (!this.az && t > (this.elle || 0) && this.tur !== "ordu") this.donH += (0.3 + Math.sin(t * 0.22) * 0.5 - this.donH) * Math.min(1, dt * 0.4); this.don += (this.donH - this.don) * (this.az ? 1 : 1 - Math.exp(-dt * 9)); this.gir = Math.min(1, this.gir + dt * 2.6); const g = yum(this.gir);
     if (this.gu) this.gu.ciz(dt, this.az); this.kah.position.y = 0.212 + (1 - g) * 0.18; this.kah.rotation.y = this.don + (1 - g) * 1.3; const s = 0.94 + g * 0.06; this.kah.scale.set(s, s * (1 + (this.az ? 0 : Math.sin(t * 1.7) * 0.0025)), s);
     if (!this.az && t > this.say) { this.say = t + 0.16; const q = this.ates[Math.floor(Math.random() * 2)]; this.ef.at(t, q[0], q[1] + 0.6, q[2], { renk: "#d8d0c4", a: 0.32, boy: 0.6, sure: 3.6, hx: 0.5, hy: 1.3, hz: -0.2, buyu: 2.4 }); }
-    S.kare(an); S.r.shadowMap.needsUpdate = true;
+    if (this.yag) this.yag.kare(t); S.kare(an); S.r.shadowMap.needsUpdate = true;
   }
   // kartların küçük resmi: aynı motorla köşeye çizilir, kopyalanır
   resim(o) {

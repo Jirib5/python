@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.82.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.83.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.83.0 (lucid-dirac): - **Hikâye:** on bölüm. Her bölümde üç hedef ve ödül var; bölümün maketi 3B kitabın içinden yükselir.
+- **Tek görev satırı:** üst çubukta sıradaki iş yazar. Dokununca işin yapılacağı ekrana gidersin.
+- **Sandıklar:** her ay dört küçük iş, üç 3B sandık. Açmadığın sandık kaybolmaz, hazineye girer.
+- **Şenlik:** her mevsimin kendi 3B şenliği, üç ödülü ve her yıl fayda veren bir hatırası var.
+- **Zafer alayı:** kazandığın savaş ya da aldığın şehir için 3B alay düzenlenir, padişah alayın ortasında geçer.
+- **Mevsimler:** harita, payitaht, çayır ve ordugâh bahar, yaz, sonbahar ve kışta ayrı görünür.
+- **Düzeltme:** bir 3B ekrandan ötekine geçince eskisi artık her zaman kapanıyor.
 - 2.82.0 (lucid-dirac): - **Padişah** sayfası açıldı: alttaki düğmeden kuşam, silah, has ahır, yoldaş, yüz ve gezinti (88 listesinin 63–69. maddeleri).
 - Yirmi giyim parçası ve on silah; her biri 3B padişahın üstünde denenir, yaptırılır, onuncu seviyeye kadar yükseltilir. Silahları atölyedeki ustalar bir iki ayda döver.
 - Altı soylu at, aylık idman ve eyer örtüleri. Payitahttaki Has Ahır büyüdükçe yeni atlar gelir.

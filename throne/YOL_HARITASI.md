@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.83.0: Saltanat yolu.
 - 2.82.0: Padişah ve kuşam.
 - 2.81.1: Hazine sayfası düzeldi.
 - 2.81.0: Devlet salonu: hükümdarlar, meclis, valiler, araştırma, çağ, keşif.

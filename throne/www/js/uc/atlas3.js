@@ -21,14 +21,15 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*gn(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 mevsimle(vec3 c,vec2 p,float y,vec4 m){
- float deniz=smoothstep(.0,.07,c.b-c.r*1.04);m.yz*=1.-deniz*vec2(1.,.92);
+ float deniz=smoothstep(.0,.07,c.b-c.r*1.04)*smoothstep(.27,.37,c.b);m.yz*=1.-deniz*vec2(1.,.92);
  float yes=smoothstep(.02,.16,c.g-max(c.r*.93,c.b))*(1.-deniz);          // yeşillik
  float sari=smoothstep(.1,.3,min(c.r,c.g)-c.b)*(1.-yes);
  float par=dot(c,vec3(.3,.59,.11));
  float n=gn(p*1.7);
- vec3 b=c; b=mix(b,vec3(c.r*.86,c.g*1.12,c.b*.95),yes*m.x); b=mix(b,mix(b,vec3(.95,.62,.72)*(par*1.5+.15),.55),yes*m.x*smoothstep(.66,.78,n));
- vec3 g=mix(vec3(.80,.42,.12),vec3(.86,.62,.16),n)*(par*1.75+.1);
- b=mix(b,g,yes*m.y*.82);
+ float ot=smoothstep(-.035,.022,c.g-c.r*.95)*smoothstep(.015,.08,c.g-c.b)*(1.-deniz)*(1.-smoothstep(.33,.41,c.b)),koru=ot*(1.-smoothstep(.24,.40,par)),l=gn(p*3.1+4.);   // ot: zeytin yeşili dahil bütün bitki; koru: koyu ağaç kümeleri
+ vec3 b=c; b=mix(b,vec3(c.r*.84,c.g*1.17+.015,c.b*.9),ot*m.x); b=mix(b,mix(vec3(.93,.50,.68),vec3(.99,.86,.90),l)*(par*1.9+.2),ot*m.x*smoothstep(.60,.70,n)*.8);
+ vec3 g=mix(mix(vec3(.74,.25,.09),vec3(.90,.50,.10),n),vec3(.93,.72,.22),l*(1.-koru))*(par*1.9+.1);
+ b=mix(b,g,ot*m.y*.86);
  vec3 k=mix(vec3(par),vec3(.93,.96,1.),smoothstep(.16,.62,par+n*.16));
  b=mix(b,k,m.z*clamp(yes*.9+sari*.75+.30,0.,.94));
  return b;}

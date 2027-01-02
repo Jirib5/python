@@ -1,9 +1,10 @@
 // Payitaht sahnesi: yükseltilen şehir. Kayıttaki listeyi çizer, kuralları bilmez; ne kurulacağını payitaht.js, ekranı payitahtsayfa.js söyler.
 import * as T from "./three.js";
 import { Sahne, rasgele, k01, yum } from "./sahne.js";
-import { arazi, agac, kopya, su, gurultu, Kareler } from "./zemin.js";
+import { arazi, agac, koru, kopya, su, gurultu, Kareler } from "./zemin.js";
 import { Kalip } from "./kalip.js";
 import { Insaat } from "./insaat.js";
+import { Yagis } from "./yagis.js";
 import { Efekt } from "./efekt.js";
 import { Kisiler, selvi, yolYap } from "./yapi3.js";
 import { kadirga } from "./cevre3.js";
@@ -20,7 +21,7 @@ export class Payitaht3 {
   constructor(kap, o) {
     this.az = o.az; this.mv = o.mv; this.kis = o.mv === "kis"; this.t = 0; this.B = new Map(); this.E = new Map(); this.sayac = 0;
     const S = this.S = new Sahne(kap, { hava: this.kis ? "kis" : o.mv === "guz" ? "ikindi" : o.mv === "bahar" ? "bahar" : "gun", kayip: o.kayip, yavas: o.yavas, tut: o.tut, kam: { x: 2, z: -8, uzak: 190, egim: 0.72, yon: 0.42, enaz: 42, encok: 330, egimAz: 0.4, egimCok: 1.3, sinir: [-150, 170, -170, 110] }, boyut: (w, h) => ({ uzak: w / h > 1.5 ? 204 : 240 }) });
-    S.k.fov = 32; S.k.near = 3; S.k.far = 2200; S.k.updateProjectionMatrix(); S.s.fog.near = 330; S.s.fog.far = 950; S.H = { ...S.H, sisY: 420, sisU: 1150 }; this.zemin(); this.cevre(); this.ef = new Efekt(S, 260); this.ef.m.renderOrder = 8;
+    S.k.fov = 32; S.k.near = 3; S.k.far = 2200; S.k.updateProjectionMatrix(); S.s.fog.near = 330; S.s.fog.far = 950; S.H = { ...S.H, sisY: 420, sisU: 1150 }; this.zemin(); this.cevre(); this.ef = new Efekt(S, 260); this.ef.m.renderOrder = 8; if (!this.az && this.mv !== "yaz") this.yag = new Yagis(S, this.mv);
     this.kar = new Kareler(S, EN, BOY, KB, X0, Z0, () => 0.16); this.kar.m.visible = false; if (S.golge(0, -6, 250, 200)) { const g = S.gunes; g.position.copy(S.gyon).multiplyScalar(300); g.shadow.camera.far = 640; g.shadow.camera.updateProjectionMatrix(); g.shadow.bias = -0.002; g.shadow.normalBias = 0.6; }
     this.halka = this.cember(); this.semtler = null;
   }
@@ -37,7 +38,7 @@ export class Payitaht3 {
   cevre() {
     const S = this.S, r = rasgele(77), L = { yap: [], cam: [], kavak: [], sel: [] }, bos = (x, z) => !(Math.abs(x) < GX + 10 && Math.abs(z) < GZ + 10) && z > KIYI + 14 && Math.abs(x - DERE) > 15 && !(Math.abs(x) < 20 && z > 80) && !(x < -92 && Math.abs(z + 34) < 9) && !(x > 30 && x < 132 && z > 20 && z < 124 && Math.abs(x + z - 170) < 22) && !(x > DERE && Math.abs(z - 34) < 12);
     for (let i = 0; i < (S.kad ? 1900 : 1000); i++) { const a = r() * TAU, u = 110 + Math.pow(r(), 1.5) * 300, x = Math.cos(a) * u * 1.15, z = Math.sin(a) * u; if (!bos(x, z)) continue; const k = this.gr(x * 0.02 + 30, z * 0.02); if (k < 0.42) continue; L[k > 0.6 ? "cam" : r() < 0.3 ? "kavak" : r() < 0.25 ? "sel" : r() < 0.45 ? "yap" : "cam"].push([x, this.yuk(x, z) - 0.2, z, r() * 6, 1.3 + r() * 0.9, 0.86 + r() * 0.24]); }
-    for (const t of ["yap", "cam", "kavak"]) if (L[t].length) kopya(S, agac(t, this.kis, S.kad > 1), L[t], { koseli: 1 }); if (L.sel.length) kopya(S, selvi(this.kis), L.sel);
+    for (const t of ["yap", "kavak"]) if (L[t].length) koru(S, t, this.mv, L[t], S.kad > 1); if (L.cam.length) kopya(S, agac("cam", this.kis, S.kad > 1), L.cam, { koseli: 1 }); if (L.sel.length) kopya(S, selvi(this.kis), L.sel);
     const M = () => new T.MeshLambertMaterial({ vertexColors: true }); this.TEK = []; for (const [x, z, b, yn, tur] of [[-120, -210, 1.5, 0.2, 1], [60, -186, 1.1, -0.3, 0], [150, -240, 1.9, 2.9, 1], [-20, -250, 1.3, 0.1, 0], [110, -150, 0.9, 3, 0]]) { const m = new T.Mesh(tur ? kadirga(b) : tekne(new Kalip(), 0, 0, 0, b, 1, true).bitir(), M()); m.position.set(x, -1.2, z); m.rotation.y = yn; S.s.add(m); this.TEK.push([m, yn, x]); }
   }
   cember() { const K = new Kalip(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, b = (i + 1) / 40 * TAU; K.yuzey((u, v) => { const q = a + (b - a) * u, R = 1 + v * 0.1; return [Math.cos(q) * R, 0, Math.sin(q) * R]; }, 1, 1, "#ffd76a"); } const m = new T.Mesh(K.bitir(), new T.MeshBasicMaterial({ color: "#ffd25a", transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide })); m.visible = false; m.renderOrder = 4; this.S.s.add(m); return m; }
@@ -62,8 +63,8 @@ export class Payitaht3 {
     return { g, ek, Y, x: KX, z: GZ, w: 22, d: 8, h: h + 8, is: b.p != null, t: "sur", sv: b.sv, sur: 1 };
   }
   semtKur(ac) {
-    const S = this.S; if (!this.semtler) { const L = [], A = []; this.semtler = true; const r = rasgele(31); for (let n = 0; n < 9; n++) { const x = X0 + (n % 3 * 6 + 3) * KB, z = Z0 + (Math.floor(n / 3) * 5 + 2.5) * KB; L.push([n, x, z, 62, 52]); if (ac[n]) continue; for (let i = 0; i < 16; i++) { const q = [x + (r() - 0.5) * 52, 0, z + (r() - 0.5) * 42, r() * 6, 1.3 + r() * 0.7, 0.8 + r() * 0.2]; q.n = n; A.push(q); } } this.sis = new Sis(S, L, { ton: this.kis ? [238, 242, 246] : [248, 240, 222] }); this.ag = A; this.agM = kopya(S, agac("yap", this.kis, false), A, { koseli: 1 }); }
-    const k = Object.keys(ac).filter(n => ac[n]).map(Number), s = k.join(); if (s === this.semtNo) return; this.semtNo = s; this.sis.acik(new Set(k)); const X = new T.Matrix4(); this.ag.forEach((q, i) => { if (ac[q.n]) this.agM.setMatrixAt(i, X.makeScale(0, 0, 0)); }); this.agM.instanceMatrix.needsUpdate = true;
+    const S = this.S; if (!this.semtler) { const L = [], A = []; this.semtler = true; const r = rasgele(31); for (let n = 0; n < 9; n++) { const x = X0 + (n % 3 * 6 + 3) * KB, z = Z0 + (Math.floor(n / 3) * 5 + 2.5) * KB; L.push([n, x, z, 62, 52]); if (ac[n]) continue; for (let i = 0; i < 16; i++) { const q = [x + (r() - 0.5) * 52, 0, z + (r() - 0.5) * 42, r() * 6, 1.3 + r() * 0.7, 0.8 + r() * 0.2]; q.n = n; A.push(q); } } this.sis = new Sis(S, L, { ton: this.kis ? [238, 242, 246] : [248, 240, 222] }); this.ag = A; this.agM = koru(S, "yap", this.mv, A, false); }
+    const k = Object.keys(ac).filter(n => ac[n]).map(Number), s = k.join(); if (s === this.semtNo) return; this.semtNo = s; this.sis.acik(new Set(k)); const X = new T.Matrix4(); for (const m of this.agM) { m.L.forEach((q, i) => { if (ac[q.n]) m.setMatrixAt(i, X.makeScale(0, 0, 0)); }); m.instanceMatrix.needsUpdate = true; }
   }
   semtYer(n) { return [X0 + (n % 3 * 6 + 3) * KB, 9, Z0 + (Math.floor(n / 3) * 5 + 2.5) * KB]; }
   // halk: caddede yürüyenler, kapı nöbetçileri, iş yerinde ustalar
@@ -105,7 +106,7 @@ export class Payitaht3 {
     if (this.hay && !this.az) { const g = this.hay.g, a = 1 - Math.exp(-dt * 16); g.position.x += (this.hay.hx - g.position.x) * a; g.position.z += (this.hay.hz - g.position.z) * a; g.position.y = 1.3 + Math.sin(t * 4) * 0.25; }
     if (this.halka.visible) this.halka.material.opacity = 0.65 + Math.sin(t * 4) * 0.25; if (this.kanat) { const h = this.kapiK ? 1 : 0; this.kapiA = this.kapiA == null || this.az ? h : this.kapiA + (h - this.kapiA) * (1 - Math.exp(-dt * 2.4)); this.kanat[0].rotation.y = this.kapiA * 1.75; this.kanat[1].rotation.y = Math.PI - this.kapiA * 1.75; }
     if (!this.az && t > this.sayac) { this.sayac = t + 0.34; const r = Math.random; for (const e of this.B.values()) { const b = e.Y.bacalar; if (b && b.length && !e.is && r() < 0.5) { const q = b[Math.floor(r() * b.length)], c = Math.cos(e.yn), s = Math.sin(e.yn); this.ef.at(t, e.x + q[0] * c + q[2] * s, q[1] + 1.4, e.z - q[0] * s + q[2] * c, { renk: "#d9d3c6", a: 0.4, boy: 1.1, sure: 3.4, hx: 1.1, hy: 1.9, hz: 0.3, buyu: 2.6 }); } if (e.is && r() < 0.3) this.ef.toz(t, e.x + (r() - 0.5) * e.w * 0.7, 0.5, e.z + e.d * 0.4, 2, 1.6); } }
-    S.kare(an);
+    if (this.yag) this.yag.kare(this.t); S.kare(an);
   }
   // yapı kartının resmi: aynı motorla tuvalin köşesine çizilir, kopyası alınır; ana kare hemen üstüne gelir
   resim(t, sv, w, d, eser) {

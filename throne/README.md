@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.83.0: Saltanat yolu
+
+- **Hikâye:** on bölüm. Her bölümde üç hedef ve ödül var; bölümün maketi 3B kitabın içinden yükselir.
+- **Tek görev satırı:** üst çubukta sıradaki iş yazar. Dokununca işin yapılacağı ekrana gidersin.
+- **Sandıklar:** her ay dört küçük iş, üç 3B sandık. Açmadığın sandık kaybolmaz, hazineye girer.
+- **Şenlik:** her mevsimin kendi 3B şenliği, üç ödülü ve her yıl fayda veren bir hatırası var.
+- **Zafer alayı:** kazandığın savaş ya da aldığın şehir için 3B alay düzenlenir, padişah alayın ortasında geçer.
+- **Mevsimler:** harita, payitaht, çayır ve ordugâh bahar, yaz, sonbahar ve kışta ayrı görünür.
+- **Düzeltme:** bir 3B ekrandan ötekine geçince eskisi artık her zaman kapanıyor.
+
 ## 2.82.0: Padişah ve kuşam
 
 - **Padişah** sayfası açıldı: alttaki düğmeden kuşam, silah, has ahır, yoldaş, yüz ve gezinti (88 listesinin 63–69. maddeleri).

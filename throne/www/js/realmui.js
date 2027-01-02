@@ -139,6 +139,8 @@ import { cihanAy } from "./cihan.js";
 import { cihanAc, cihanAcik, cihanKapat } from "./cihansayfa.js";
 import { kusamAc, kusamAcik, kusamKapat } from "./kusamsayfa.js";
 import { kusamAy } from "./kusam.js";
+import { menzilAc, menzilAcik, menzilKapat } from "./menzilsayfa.js";
+import { menzilAy, gunBak, satir as gorevAl, sayilar } from "./menzil.js";
 import { ordugahAc, ordugahAcik, ordugahKapat } from "./ordugahsayfa.js";
 import { haritaTazele, haritaAc, haritaKapat, haritaAcik, haritaHiz, haritaAy } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
@@ -173,7 +175,7 @@ import { sifreMonth, sifreAc, sifreYaz, sifreVar } from "./sifre.js";
 import { istMonth, istHtml, istAct, ensureIst } from "./istihbarat.js";
 import { bolumle } from "./bolum.js";
 import { bulAc } from "./bulucu.js";
-import { rehberAc, rehberGor, rehberBak } from "./sarayrehber.js";
+import { rehberAc, rehberGor, rehberBak, rehberAdim } from "./sarayrehber.js";
 import { tazele } from "./tazelik.js";
 import { gemiIkon, HALLS, playerLook } from "./sarayview.js";
 import { yakinlas, yakKaydir, yakSavur, yakDur, yakOdak, yakOran, avluCiz, avluResim, avluSekme, avluBirak, hallAt, avluIci, AVLU } from "./avlu.js";
@@ -266,7 +268,7 @@ zehirBagla((sus, bit) => {
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || z.kurtuldu || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); kusatKapat(); savasKapat(); U.battle = null; haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); kusatKapat(); savasKapat(); U.battle = null; haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -392,7 +394,7 @@ function loop(now) {
   }
   if (!G) return;
   if (U.mode === "play") {
-    if (haritaAcik() || payitahtAcik() || ordugahAcik() || cihanAcik() || kusamAcik()) { palaceTick(now); return ayBitti(now); }   // harita her yeri örter: arkadaki saray boşuna çizilmesin
+    if (haritaAcik() || payitahtAcik() || ordugahAcik() || cihanAcik() || (kusamAcik() || menzilAcik())) { palaceTick(now); return ayBitti(now); }   // harita her yeri örter: arkadaki saray boşuna çizilmesin
     if (now - (U.sonCiz || 0) < (yavasKademe() ? 44 : 29) && sakin(now)) return ayBitti(now);   // kimse dokunmuyorsa saniyede 30 kare
     U.sonCiz = now;
     if (U.sek === "saray") { const dc = document.getElementById("sd-daire"), oda = dc && !odaOn() && cizilir(dc), sira = oda && yavasKademe() ? (U.cift = !U.cift) : null;   // yavaş telefonda saray ile oda sırayla çizilir
@@ -622,7 +624,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
 davaBagla(davaAc);
-const ISLER = { cihan: cihanAy, kusam: kusamAy, taraf: tarafMonth, ikna: iknaMonth, golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth, harita88: harita88Ay, payitaht: payitahtAy, ordugah: ordugahAy, yatak: yatakAy };
+const ISLER = { menzil: menzilAy, cihan: cihanAy, kusam: kusamAy, taraf: tarafMonth, ikna: iknaMonth, golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth, harita88: harita88Ay, payitaht: payitahtAy, ordugah: ordugahAy, yatak: yatakAy };
 // Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
 const BEKLE = new WeakMap();
 function ayBol(g, res) {
@@ -648,12 +650,12 @@ function nextMonth() {
   const mv0 = seasonOf(G.m);
   const res = endMonth(G), mb = meydanUygun(G, res, monthIdx(G));
   if (!mb) {
-    const kb = kusatUygun(G), g1 = G; if (!kb) return ayDevam(res, mv0); G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat();
+    const kb = kusatUygun(G), g1 = G; if (!kb) return ayDevam(res, mv0); G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat();
     return kusatAc(kb).then(r => { if (G !== g1 || !U.open) return; if (r) kusatYaz(G, kb, r); ayDevam(res, mv0); });
   }
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
   let I; try { I = meydanBilgi(G, mb); } catch (e) { console.error(e); return ayDevam(res, mv0); }   // meydan kurulamazsa ay yine döner
-  const g0 = G; G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat();   // savaş kendi sahnesinde; iki 3B sahne aynı anda açık kalmaz
+  const g0 = G; G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat();   // savaş kendi sahnesinde; iki 3B sahne aynı anda açık kalmaz
   meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; if (r && r.gan) G.c[G.player].gold += r.gan; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
@@ -717,7 +719,7 @@ function nextBattle() {
     if (mine && b0.win) sfx(b0.win === mine ? "zafer" : "bozgun");
   }
   const b = U.battleQ.shift();
-  if (b) { if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); U.battle = savasAc(el("rw-battle"), b, G ? G.m : 5, savasGec); el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
+  if (b) { if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat(); U.battle = savasAc(el("rw-battle"), b, G ? G.m : 5, savasGec); el("rw-battle").hidden = false; sound(b.kind === "naval" ? "clang" : b.kind === "siege" ? "chime" : "hit"); return; }
   U.battle = null; savasKapat(); el("rw-battle").hidden = true;
   processEvents();
 }
@@ -967,17 +969,25 @@ function renderSayfa() {
   const s = U.sek || "bugun"; if ((s === "hazine" && kasaTut()) || (s === "ocak" && kislaTut()) || (s === "divan" && kubbeTut()) || (s === "ist" && gizliTut()) || (s === "ambar" && ambarTut()) || (s === "elci" && elciTut()) || (s === "halk" && halkTut()) || (s === "enderun" && mektepTut()) || (s === "tersane" && tersaneTut()) || (s === "eyalet" && valiTut()) || (s === "tophane" && tophaneTut()) || (s === "otag" && otagTut()) || (s === "vaka" && vakaTut()) || (s === "arz" && arzTut()) || (s === "kazi" && kaziTut())) return;   // vergi kaydırılırken sayfa yenilenmesin
   el("realm").dataset.sek = s; el("realm").dataset.kl = Object.keys(KUDRET).filter(k => kilit(G, k)).join(" "); y.className = "sd-" + s + (y.classList.contains("bl-r") && y.classList.contains("sd-" + s) ? " bl-r" : "");   // sekme düzeni (bolum.js) aynı sayfa yeniden çizilince silinmesin
   const ic = s === "bugun" ? bugunHtml(G, U.ozet) : s === "taraf" ? tarafSayfa(G) : s === "gorev" ? gorevHtml(G) : s === "imar" ? imarSayfa(G) : s === "harem" ? aileSayfa(G) : s === "hazine" ? kasaSayfa(G) : s === "ocak" ? kislaSayfa(G) : s === "divan" ? kubbeSayfa(G) : s === "ist" ? gizliSayfa(G) : s === "ambar" ? ambarSayfa(G) : s === "elci" ? elciSayfa(G) : s === "halk" ? halkSayfa(G) : s === "enderun" ? mektepSayfa(G) : s === "tersane" ? tersaneSayfa(G) : s === "vaka" ? vakaSayfa(G) : s === "tophane" ? tophaneSayfa(G) : s === "otag" ? otagSayfa(G) : s === "kazi" ? kaziSayfa(G) : s === "kul" ? kulSayfa(G) : s === "arz" ? arzSayfa(G, intelHtml) : s === "eyalet" ? (eyaletler(G).length ? valiSayfa(G) : bugunHtml(G, U.ozet)) : s === "eser" ? eserSayfa(G) : s === "isler" ? islerHtml(G) : sarayYan(G, U.daire, U.bdg || {});
-  const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption></figure></div><div class="cards">${ic}</div></div>` : ic;
+  const h = s === "bugun" ? `<div class="today"><div class="today-l"><figure class="hero"><canvas id="sd-hero"></canvas><figcaption>${esc(seasonLabel(G))}. ${esc(_t("Has Oda."))}</figcaption>${madalya()}</figure></div><div class="cards">${ic}</div></div>` : ic;
   { let av = document.getElementById("rw-avlu"); if (!av) { av = document.createElement("div"); av.id = "rw-avlu"; av.setAttribute("role", "tablist"); cv().after(av); } const m = s === "saray" ? avluSekme(U.daire, U.bdg || {}) : ""; if (av.dataset.h !== m) { av.dataset.h = m; av.innerHTML = m; } }
   if (y.dataset.h === h) return; y.dataset.h = h;
   const c = s === "bugun" && y.querySelector(".cards"); if (c) { c.innerHTML = ic; y.querySelector("figcaption").textContent = seasonLabel(G) + ". " + _t("Has Oda."); karoBasla(y); return; }   // resim yeniden kurulmasın
   const cp = y.querySelector(".chips"), st = y.scrollTop, cs = cp ? cp.scrollTop : 0; y.innerHTML = h; y.scrollTop = st; const cp2 = y.querySelector(".chips"); if (cp2) cp2.scrollTop = cs; bolumle(y, s, () => karoBasla(y)); karoBasla(y);
 }
+// 2.83: tek görev satırı; dokununca yapılacağı yere götürür
+function gorevSatir() {
+  if (G.player !== "osm" || !G.court) return ""; try { const yeni = gunBak(G); if (yeni) toast(_t`Günün işi tamam: ${yeni}`); const x = gorevAl(G, rehberAdim(G)[1]); return `<button type="button" class="su-gs${x.hazir ? " haz" : ""}" data-gs="${esc(x.git)}">${simgeSvg(x.ic)}<span>${esc(x.ad)}</span>${x.n > 1 ? `<b>${x.v}/${x.n}</b>` : ""}<em>›</em></button>`; } catch (e) { console.error("görev satırı:", e); return ""; }
+}
+// resmin altındaki yuvarlak düğmeler: sayı, bekleyen ödülü gösterir
+function madalya() {
+  if (G.player !== "osm" || !G.court) return ""; const N = sayilar(G); return `<div class="mdl">${[["bolum", "kitap", _t("Hikâye")], ["gun", "sandik", _t("Sandıklar")], ["senlik", "lale", _t("Şenlik")], ["zafer", "bayrak", _t("Zafer")]].map(([k, ic, ad]) => `<button type="button" data-gs="menzil:${k}"><i>${simgeSvg(ic)}${N[k] ? `<em>${N[k]}</em>` : ""}</i><span>${esc(ad)}</span></button>`).join("")}</div>`;
+}
 function renderUst() {
   const u = el("rw-ust"); if (!u) return; const C = G.court, c = G.c[G.player], net = income(G, G.player) - upkeep(G, G.player);
   const st = (ad, v, cls = "") => `<div class="${cls}">${esc(ad)}<b>${v}</b></div>`, br = yildizVar(G);
   const h = `<div class="su-ay">${esc(MONTHS_TR[G.m])}</div><div class="su-y"><b>${G.y}</b><span>${br ? "★ " + esc(_t("Karar bekliyor")) : esc(seasonLabel(G)) + (C.sehzade ? " · " + esc(_t`${reignYear(G)}. yıl`) : "")}</span></div>
-    <div class="su-st">${st(_t("Düzen"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}</div>
+    ${gorevSatir()}<div class="su-st">${st(_t("Düzen"), Math.round(C.nizam), C.nizam < 35 ? "bad" : "")}</div>
     <i class="su-kir"></i>
     <button type="button" class="su-b su-p" data-rw="finance" aria-label="${esc(_t("Hazine"))}"><i></i><b>${fmtN(c.gold)}</b><em class="${net < 0 ? "bad" : "ok"}">${net >= 0 ? "+" : "−"}${fmtN(Math.abs(Math.round(net)))}</em></button>
     <div class="su-saat" role="timer" aria-label="${esc(_t("Saat"))}"><b></b><span></span></div>
@@ -1008,7 +1018,7 @@ function navTick(only) {
   const nv = el("rw-nav"); if (!nv || !nv.firstChild) return;
   if (flowG !== G) { flowG = G; flowT = clamp(G && G.saat || 0, 0, 0.98) * FLOW.ay; }   // kayıttan dönünce saat kaldığı yerden yürür
   const blocked = flowBlocked();
-  if (!only && FLOW.on && !blocked) { flowT += dt * (haritaAcik() ? haritaHiz() : payitahtAcik() || ordugahAcik() || cihanAcik() || kusamAcik() || U.sek === "bugun" || U.sek === "saray" ? 1 : 0.4);   // 2.68: başka sayfada iş yaparken ay ağırdan alır
+  if (!only && FLOW.on && !blocked) { flowT += dt * (haritaAcik() ? haritaHiz() : payitahtAcik() || ordugahAcik() || cihanAcik() || (kusamAcik() || menzilAcik()) || U.sek === "bugun" || U.sek === "saray" ? 1 : 0.4);   // 2.68: başka sayfada iş yaparken ay ağırdan alır
     if (flowT >= FLOW.ay) { flowT = 0; nextMonth(); } }
   if (G) G.saat = Math.round(flowT / FLOW.ay * 1000) / 1000; saatYaz(!FLOW.on || blocked); aksamYaz(el("rw-sayfa"), U.anim ? GUN1 : saatDk(), U.anim ? Math.max(0, 1 - U.anim.k * 1.4) : 1);
   const ub = el("rw-ust"), bar = ub && ub.querySelector(".rn-bar i"); if (bar) bar.style.width = (Math.min(1, flowT / FLOW.ay) * 100).toFixed(1) + "%";
@@ -1692,6 +1702,8 @@ function act1(name, arg) {
   const r = act0(name, arg), m = $("modal"); if (!m.hidden && m.classList.contains("rwm") && karoVar(name) && !m.querySelector(".kr-z")) { U.karo = [$("m-title").textContent, name]; karoZemin($("m-body"), name); }
   return r;
 }
+// "yer:sekme" yazılı hedefe götürür (görev satırı, bölüm hedefleri, günün işleri)
+function gitYer(y) { const [a, b] = String(y).split(":"); if (a === "bugun") { if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat(); } return act(a, b); }
 function act0(name, arg) {
   const pl = G.player;
   const err = m => { if (m) { toast(m); sound("hit"); } else sound("coin"); };
@@ -1742,7 +1754,7 @@ function act0(name, arg) {
   }
   if (name === "birak") { const r = hepsiniBirak(G, false); sound("page"); if (r && r.died) return reignEnd(); toast(_t("Sadrazam işleri aldı.")); saveRealm(); return renderAll(); }
   if (name === "ajanda") return G.court ? ajandaModal() : null;
-  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p), yap: atlasYap, dis: atlasDis, dk: saatDk, zaman: haritaZaman, bilesim: haritaBilesim, serdar: haritaSerdar });
+  if (name === "harita") { payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat(); } if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p), yap: atlasYap, dis: atlasDis, dk: saatDk, zaman: haritaZaman, bilesim: haritaBilesim, serdar: haritaSerdar });
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();
@@ -1883,10 +1895,11 @@ function act0(name, arg) {
   if (name === "garrison") { const r = bribeGarrison(G, arg); toast(r.err || r.text); sound(r.err ? "hit" : "coin"); renderAll(); saveRealm(); return; }
   if (name === "gen") return genModal(+arg);
   if (name.startsWith("im-")) { if (G.court && imarIs(G, name, arg)) { renderTop(); renderNav(); saveRealm(); } return; }
-  if (name === "ordugah") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Ordugâh 3B ile açılır. Ayarlardan 3B görünümü aç.")); return act("s-ocak"); } if (haritaAcik()) haritaKapat(); payitahtKapat(); cihanKapat(); kusamKapat(); return ordugahAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["asker", "kom", "ordu", "sifa", "gures"].includes(arg) ? arg : "asker", () => toast(_t("Ordugâh açılamadı. Kışla sayfası kullanılabilir."))); }
-  if (name === "kusam") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Kuşam odası 3B ile açılır. Ayarlardan 3B görünümü aç.")); return null; } if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); return kusamAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), git: y => act(y === "payitaht" ? "payitaht" : "tech"), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["giy", "silah", "ahir", "yoldas", "yuz", "gez"].includes(arg) ? arg : "", () => toast(_t("Kuşam odası açılamadı."))); }
-  if (name === "cihan") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Devlet salonu 3B ile açılır. Ayarlardan 3B görünümü aç.")); return relationsModal(); } if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); kusamKapat(); return cihanAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["devlet", "meclis", "vali", "ilim", "cag", "tak", "kesif"].includes(arg) ? arg : "devlet", () => toast(_t("Devlet salonu açılamadı. Divan sayfaları kullanılabilir."))); }
-  if (name === "payitaht") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Payitaht 3B ile açılır. Ayarlardan 3B görünümü aç.")); return act("s-imar"); } if (haritaAcik()) haritaKapat(); return payitahtAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), girilir: t => !!GIRIS[t], gir: t => act(...GIRIS[t].split(":")), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, () => toast(_t("Payitaht açılamadı. Saraydaki İmar sayfası kullanılabilir."))); }
+  if (name === "ordugah") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Ordugâh 3B ile açılır. Ayarlardan 3B görünümü aç.")); return act("s-ocak"); } if (haritaAcik()) haritaKapat(); payitahtKapat(); cihanKapat(); kusamKapat(); menzilKapat(); return ordugahAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["asker", "kom", "ordu", "sifa", "gures"].includes(arg) ? arg : "asker", () => toast(_t("Ordugâh açılamadı. Kışla sayfası kullanılabilir."))); }
+  if (name === "kusam") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Kuşam odası 3B ile açılır. Ayarlardan 3B görünümü aç.")); return null; } if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); menzilKapat(); return kusamAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), git: y => act(y === "payitaht" ? "payitaht" : "tech"), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["giy", "silah", "ahir", "yoldas", "yuz", "gez"].includes(arg) ? arg : "", () => toast(_t("Kuşam odası açılamadı."))); }
+  if (name === "menzil") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Saltanat yolu 3B ile açılır. Ayarlardan 3B görünümü aç.")); return null; } if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); return menzilAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), git: gitYer, mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, arg, () => toast(_t("Saltanat yolu açılamadı."))); }
+  if (name === "cihan") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Devlet salonu 3B ile açılır. Ayarlardan 3B görünümü aç.")); return relationsModal(); } if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat(); kusamKapat(); menzilKapat(); return cihanAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, ["devlet", "meclis", "vali", "ilim", "cag", "tak", "kesif"].includes(arg) ? arg : "devlet", () => toast(_t("Devlet salonu açılamadı. Divan sayfaları kullanılabilir."))); }
+  if (name === "payitaht") { if (!G.court || G.player !== "osm") return null; if (!ucAcik()) { toast(_t("Payitaht 3B ile açılır. Ayarlardan 3B görünümü aç.")); return act("s-imar"); } if (haritaAcik()) haritaKapat(); ordugahKapat(); cihanKapat(); kusamKapat(); menzilKapat(); return payitahtAc(el("realm"), G, { zaman: haritaZaman, kaydet: () => { saveRealm(); renderTop(); }, cik: () => renderAll(), girilir: t => !!GIRIS[t], gir: t => act(...GIRIS[t].split(":")), mevsim: { kis: "kis", bahar: "bahar", yaz: "yaz", guz: "guz" }[seasonOf(G.m).id] || "yaz" }, () => toast(_t("Payitaht açılamadı. Saraydaki İmar sayfası kullanılabilir."))); }
   if (name === "imar") return G.court ? openImar(G, { onClose: () => { renderAll(); renderNav(); saveRealm(); }, onChange: () => { renderTop(); saveRealm(); } }) : null;
   if (name === "hatira") return G.court ? hatiraModal() : null;
   if (name === "tunc") return toast(tuncSoz(G, saatDk()), 5200);
@@ -2059,6 +2072,7 @@ export function initRealmUI() {
       U.tepki = { id, tur, at: performance.now() }; sound(tur === "ihsan" ? "altin" : "hit"); if (tur === "gazap") sfx("dus"); etkiGoster(a, olc(G)); toast(m, 4200); saveRealm(); renderAll(); return;
     }
     const da = e.target.closest("[data-daire]"); if (da) { const H = HALLS.find(h => h.id === da.dataset.daire); return H && !U.busy ? openHall(H) : null; }
+    const gs = e.target.closest("[data-gs]"); if (gs && G) { e.stopPropagation(); gitYer(gs.dataset.gs); return; }
     const b = e.target.closest("[data-rw]"); if (b) { e.stopPropagation(); if (b.dataset.rw === "vclose") { closeRealm(); return; } if (b.dataset.nav) { U.navOn = b.dataset.nav; if (!$("modal").hidden) closeModal(); el("rw-side").classList.remove("open"); U.sel = null; } act(b.dataset.rw, b.dataset.arg); navTick(true); return; }
     const ch = e.target.closest("[data-rwc]"); if (ch && U.mode === "play") { select({ c: ch.dataset.rwc }); return; }
     const ca = e.target.closest("[data-rwa]"); if (ca) { select({ a: +ca.dataset.rwa }); return; }

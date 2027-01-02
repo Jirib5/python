@@ -127,10 +127,10 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 
 ## İ. Görev, ödül, ekran
 
-- [~] lucid-dirac 82. Bölüm bölüm hikâye
-- [~] lucid-dirac 83. Ekranda tek görev satırı
-- [~] lucid-dirac 84. Günlük görev ve sandık
-- [~] lucid-dirac 85. Süreli etkinlikler
-- [~] lucid-dirac 86. Altta yuvarlak düğmeler, sayı
-- [~] lucid-dirac 87. Zafer töreni
-- [~] lucid-dirac 88. Mevsimle değişen harita ve şehir
+- [x] 82. Bölüm bölüm hikâye (2.83.0): on bölüm, her bölümde üç hedef ve ödül; 3B açılır kitapta bölümün maketi yükselir
+- [x] 83. Ekranda tek görev satırı (2.83.0): üst çubukta; dokununca işin yapılacağı ekrana götürür, hazır ödülü önce gösterir
+- [x] 84. Günlük görev ve sandık (2.83.0): her ay dört iş, üç 3B sandık; açılmayan sandık hazineye kalır
+- [x] 85. Süreli etkinlikler (2.83.0): her mevsim bir 3B şenlik, üç ödül, yıllık faydası olan dört hatıra
+- [x] 86. Altta yuvarlak düğmeler, sayı (2.83.0): Bugün resminin altında Hikâye, Sandıklar, Şenlik, Zafer
+- [x] 87. Zafer töreni (2.83.0): kazanılan savaş ve fetih için 3B zafer alayı, üç ayrı ganimet köşesi
+- [x] 88. Mevsimle değişen harita ve şehir (2.83.0): atlas, payitaht, çayır ve ordugâhta ağaç, zemin, kar, yaprak ve çiçek
