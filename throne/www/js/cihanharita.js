@@ -2,12 +2,12 @@
 // Çizim worldmap.js'te; burada yalnız pencere, dokunma ve seçilen şehrin bilgi kartı var. Harita açıkken zaman durur.
 // 1.20: harita açılınca geçen ayın yürüyüşleri, seferleri ve savaşları haritada canlanır; "Geçen ay" düğmesi tekrar oynatır.
 // 1.21: kendi ordusuna ya da donanmasına dokunan padişah haritadan emir verir: Yürüt, sonra hedef şehir, sonra onay.
-import { _t } from "./i18n.js";
+import { _t, yuzde } from "./i18n.js";
 import { sound } from "./audio.js";
 import { azHareket } from "./canli.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { GEO, pxy, nodeXY, landPath, seaPath, atWar, allied, recallFleet } from "./realm.js";
-import { atlasAc, atlasAcik, atlasKapat, atlasGeri, atlasTazele } from "./atlas.js";
+import { surHal, atlasAc, atlasAcik, atlasKapat, atlasGeri, atlasTazele } from "./atlas.js";
 import { ucAcik, ucIstek, ucVar } from "./ucyukle.js";
 import { toast } from "./ui.js";
 import { drawWorld, cam, clampCam, focusOn, screenToWorld, hitTest, kfmt } from "./worldmap.js";
@@ -97,10 +97,10 @@ function bilgi() {
   if (!H.sel) { k.hidden = true; return; }
   if (H.sel.f) { const f = g.fleets.find(q => q.id === H.sel.f); if (!f) { H.sel = null; k.hidden = true; return; } k.innerHTML = `<b>${esc(COUNTRIES[f.o].name)}</b>` + birlikler([], [f]) + dugme("i", _t("Kapat")); k.hidden = false; return; }
   const p = H.sel.p, o = g.owner[p], c = COUNTRIES[o] || COUNTRIES.reb, benim = o === g.player, me = g.c[g.player];
-  const ordu = g.armies.filter(a => a.p === p && !a.ship), n = ordu.reduce((s, a) => s + a.n, 0), sg = g.siege[p];
+  const ordu = g.armies.filter(a => a.p === p && !a.ship), n = ordu.reduce((s, a) => s + a.n, 0), sh = surHal(g, p);
   const hal = benim ? _t("Senin toprağın") : me.wars.includes(o) ? _t("Savaştasın") : (me.allies || []).includes(o) ? _t("Müttefikin") : _t("Barıştasın");
   k.innerHTML = `<b>${esc(PROV[p].name)}</b><p><i class="rwm-r" style="background:${c.col}"></i>${esc(c.name)} · ${esc(hal)}</p>`
-    + `<small>${esc(_t("Sur"))}: ${"◆".repeat(Math.max(0, g.fort[p] || 0)) || "–"}${n ? ` · ${esc(_t("Asker"))}: ${kfmt(n)}` : ""}</small>${sg ? `<small>🔥 ${esc(_t("Kuşatma altında"))}</small>` : ""}`
+    + `<small>${esc(_t("Sur"))}: ${"◆".repeat(Math.max(0, g.fort[p] || 0)) || "–"}${n ? ` · ${esc(_t("Asker"))}: ${kfmt(n)}` : ""}</small>${sh ? `<small>${sh.onarim ? "🔨" : "🔥"} ${esc(sh.ad)} · ${esc(_t`Sur ${yuzde(Math.round((1 - sh.h) * 100))} sağlam`)}</small>` : ""}`
     + birlikler(g.armies.filter(a => a.p === p && !a.ship && a.o === g.player), g.fleets.filter(f => f.p === p && !f.path && f.o === g.player))
     + (H.em && H.em.seferVar && H.em.seferVar(p) ? dugme("sefer", _t("Sefer aç"), p, true) : "") + dugme("i", _t("Kapat"));
   k.hidden = false;

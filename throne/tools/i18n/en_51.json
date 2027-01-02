@@ -8571,5 +8571,10 @@
 "c0f3d265b78f": "Opening the atlas",
 "2c84ab5f62f9": "Flat map",
 "f64f467280e4": "The 3D atlas could not open, so the flat map opened.",
-"f4c8262f2831": "This device cannot open the 3D atlas, so the flat map opened."
+"f4c8262f2831": "This device cannot open the 3D atlas, so the flat map opened.",
+"caf626573bdd": "Under repair",
+"bc69238a3560": "Wall breached",
+"1bc890a09d0e": "Wall cracked",
+"d44253ca2880": "Walls {} intact",
+"d737d0096437": "Scaffold"
 }

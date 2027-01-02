@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.76.0: Sur şantiyesi, kuşatma ve onarım 3B'de
+
+- **Sur şantiyesi**: suru yükseltince iskele kurulur, eski duvar iner, yenisi taş taş örülür. "Geç" ile atlanır. Bedel ve kural aynıdır.
+- **Kuşatma ve onarım 3B'de**: İstanbul kuşatılınca düşman ordugâhı, toplar, çatlak ve gedik görünür; hasar, kuşatma kuralındaki sayının kendisidir. Kuşatma kalkınca iskele kurulur, duvar her ay onarılır.
+- **Saray ay ay yükselir**: saray yapılırken yeni yapı geçen ay kadar yükselmiş görünür.
+- Panelde ve düz haritada sur sağlamlığı ile onarım süresi yazar. Azaltılmış harekette aynı durum hareketsiz görünür.
+
 ## 2.75.0: 3B atlas ve İstanbul kasabası
 
 - **3B atlas:** Harita düğmesi artık beş devletin adalarını üç boyutlu gösteren bir atlas açar: Osmanlı, Habsburg, Kırım, Venedik, Safevi. Tek parmak kaydırır, iki parmak yakınlaştırır ve döndürür.

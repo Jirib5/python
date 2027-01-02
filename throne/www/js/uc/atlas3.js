@@ -96,17 +96,22 @@ export class Atlas3 {
     g.setIndex(new T.BufferAttribute(iz, 1));
     const m = new T.ShaderMaterial({
       transparent: true, depthWrite: true, side: T.DoubleSide,
-      uniforms: { ...this.ortak, res: { value: dk }, kur: { value: 1 }, tavan: { value: ymax }, vurgu: { value: 0 }, soluk: { value: 1 }, yaldiz: { value: 0 }, kub: { value: Array.from({ length: 11 }, (_, i) => new T.Vector4(...((KUB[t.ad] || [])[i] || [9, 9, 0, 0]))) } },
+      uniforms: { ...this.ortak, res: { value: dk }, kur: { value: 1 }, zem: { value: t.ad.startsWith('hasat') ? 1.24 : .36 }, tavan: { value: ymax }, vurgu: { value: 0 }, soluk: { value: 1 }, yaldiz: { value: 0 }, hasar: { value: 0 }, taze: { value: 0 }, ged: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 1, 0)) }, kub: { value: Array.from({ length: 11 }, (_, i) => new T.Vector4(...((KUB[t.ad] || [])[i] || [9, 9, 0, 0]))) } },
       vertexShader: `attribute vec2 sal;uniform float zaman;varying vec2 u;varying vec3 w;varying float yk;
        void main(){u=uv;vec3 p=position;yk=sal.y;
         float g=sin(zaman*1.3+p.x*1.7+p.z*.9)+.5*sin(zaman*2.9+p.x*3.1);
         if(sal.x>=0.){p.x+=g*sal.x*.022;p.y+=g*sal.x*.006;}
         else{float b=-sal.x;p.y+=sin(zaman*1.1+b*7.)*.035;p.x+=sin(zaman*.8+b*5.)*.03*p.y;}
         w=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-      fragmentShader: `uniform sampler2D res;uniform float zaman,kur,tavan,vurgu,soluk,gece,yaldiz;uniform vec4 kub[11];uniform vec4 mevsim;varying vec2 u;varying vec3 w;varying float yk;${GURULTU}
+      fragmentShader: `uniform sampler2D res;uniform float zaman,kur,zem,tavan,vurgu,soluk,gece,yaldiz;uniform vec4 kub[11],ged[3];uniform float hasar,taze;uniform vec4 mevsim;varying vec2 u;varying vec3 w;varying float yk;${GURULTU}
        void main(){vec4 c=texture2D(res,u);
-        if(kur<1.){float n=fbm(w.xz*3.+w.y*2.);float s=kur*(tavan+.5)-.25;float d=yk+(n-.5)*.5-s;if(d>0.)discard;
-         c.rgb=mix(c.rgb,vec3(1.,.82,.45),smoothstep(-.14,0.,d)*.75);}
+        if(kur<1.){if(yk<zem+.04)c.a*=clamp(kur*7.,0.,1.);else{float n=fbm(w.xz*3.+w.y*2.);float s=zem+kur*(tavan-zem+.4)-.2;float d=yk+(n-.5)*.35-s;if(d>0.)discard;
+         c.rgb=mix(c.rgb,vec3(.95,.86,.66),smoothstep(-.1,0.,d)*.6);}}
+        if(hasar>0.){for(int i=0;i<3;i++){float dx=(w.x-ged[i].x)/ged[i].z;if(abs(dx)<1.25&&yk>.37&&abs(w.z-ged[i].y-(w.x-ged[i].x)*(i==1?.922:-1.006))<.45){
+          float lim=max(.43,1.36-ged[i].w*1.25*(1.-dx*dx*dx*dx)+(gn(vec2(w.x*13.,floor(yk*17.)))-.5)*.3*min(1.,ged[i].w*4.));if(abs(dx)<1.&&yk>lim)discard;
+          float k=ged[i].w*smoothstep(1.25,.5,abs(dx));c.rgb=mix(c.rgb,vec3(.86,.76,.58)*(.55+.5*gn(w.xy*26.)),smoothstep(.13,.0,lim-yk)*.85*step(abs(dx),1.)*step(.02,ged[i].w));
+          c.rgb=mix(c.rgb,mix(c.rgb*.42,c.rgb*1.16+vec3(.05,.045,.03),taze),k*.55*smoothstep(.15,.6,gn(w.xy*4.+float(i))));}}
+         float zl=w.x<-4.9?.623+(w.x+4.9)*.922:.623-(w.x+4.9)*1.006;if(yk>.42&&abs(w.z-zl)<.45){float ca=abs(fbm(vec2(w.x*5.+w.z*1.5,yk*7.))*1.06-.5),cb=gn(w.xz*2.+yk);c.rgb*=1.-.62*smoothstep(.022,.0,ca)*smoothstep(.75-hasar*.6,.85-hasar*.45,cb)*min(1.,hasar*2.)*(1.-taze*.6);}}
         c.a*=soluk;if(c.a<.02)discard;
         if(yaldiz>0.){float ks=0.;for(int i=0;i<11;i++){vec2 d=(u-kub[i].xy)/max(kub[i].zw,vec2(.0001));ks=max(ks,clamp((1.12-dot(d,d))*5.,0.,1.));}
          float az=min(c.r,min(c.g,c.b)),l=dot(c.rgb,vec3(.3333));ks*=clamp((.22-max(c.r,max(c.g,c.b))+az)*12.5,0.,1.)*clamp((l-.1)*10.,0.,1.);c.rgb=mix(c.rgb,vec3(1.28,.93,.36)*(l*1.25+.05),ks*yaldiz);}
@@ -185,12 +190,11 @@ export class Atlas3 {
     return new Promise(ok => { this.hedef = { a, h: { ...a, ...h }, t: 0, sure, bitti: ok }; });
   }
 
-  kur(ad, sure = 2600) {
-    const p = this.parcalar.get(ad); p.ag.visible = true;
-    if (this.azHareket) { p.m.uniforms.kur.value = 1; return Promise.resolve(); }
-    p.m.uniforms.kur.value = 0;
-    return new Promise(ok => { (this.isler ||= new Set()).add({ t: 0, sure, f: x => p.m.uniforms.kur.value = x, ok }); });
+  kur(ad, sure = 2600, a = 0, b = 1) {
+    const p = this.parcalar.get(ad); p.ag.visible = true; return this.yavasca(sure, x => p.m.uniforms.kur.value = lerp(a, b, x));
   }
+  // f(0→1) süre boyunca çağrılır; azaltılmış harekette hemen sona gider
+  yavasca(sure, f) { if (this.azHareket || !sure) { f(1); return Promise.resolve(); } f(0); return new Promise(ok => { (this.isler ||= new Set()).add({ t: 0, sure, f, ok }); }); }
 
   kare(an) {
     if (!this.calis || this.bitti) return;
@@ -284,3 +288,4 @@ class Canlilar {
   }
 }
 export { Canlilar, SIN, COS };
+export { Santiye, gedikDeger } from "./santiye.js";
