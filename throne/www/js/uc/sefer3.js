@@ -1,5 +1,6 @@
 // Sefer haritası (2.77): oyunun gerçek şehir yerlerinden kurulan kabartma dünya. Ordular taş, yollar şerit olarak durur.
 // Yalnız çizer: kuralı, kaydı ve zamanı bilmez. Ne çizileceğini ordular.js söyler. Ölçü: 1 birim = haritanın 10 pikseli.
+import { kaynakKalip, arabaKalip } from "./kaynak3.js";
 import * as T from "./three.js";
 import { Sahne, HAVA, rasgele, yum, kar } from "./sahne.js";
 import { Kalip } from "./kalip.js";
@@ -156,6 +157,8 @@ export class Sefer3 {
       if (kac > 2) { const [x3, z3] = yer(0.5, -0.42); ek("p" + c, p, o.renk, x3, py + (w ? Math.abs(Math.sin(w + 2)) * 0.1 * s : 0), z3, 0.8 * s, yn); }
     }
     for (const d of this.don) ek("kad", B.kad, d.renk, d.x, 0.1 * ol + (this.az ? 0 : Math.sin(this.t * 1.3 + d.x) * 0.05), d.z, (d.buyuk ? 0.17 : 0.125) * ol, d.yon, (d.buyuk ? 0.17 : 0.125) * ol, this.az ? 0 : Math.sin(this.t + d.z) * 0.04, this.az ? 0 : Math.sin(this.t * 0.8 + d.x) * 0.06);
+    for (const y of this.yat || []) ek("y" + y.t, this.tip("y" + y.t, () => kaynakKalip(y.t)), "#fff", y.x, Math.max(0.05, this.yuk(y.x, y.z)), y.z, ol * 0.82, 0.3);
+    for (const k of this.kol || []) { const w = k.yurur && !this.az ? Math.abs(Math.sin(this.t * 8)) * 0.04 : 0; ek("k" + k.t, this.tip("k" + k.t, () => arabaKalip(k.t)), "#fff", k.x, Math.max(0.05, this.yuk(k.x, k.z)) + w, k.z, ol * 0.8, k.yon); }
     for (const ad in B) { const m = B[ad]; m.count = say[ad] || 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
   }
   olcek() { return Math.max(0.62, Math.min(1.9, this.s.hd.uzak / 34)); }

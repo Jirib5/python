@@ -133,6 +133,7 @@ import { payitahtAy } from "./payitaht.js";
 import { ucAcik } from "./ucyukle.js";
 import { payitahtAc, payitahtAcik, payitahtKapat } from "./payitahtsayfa.js";
 import { ordugahAy } from "./ordugah.js";
+import { yatakAy } from "./yatak.js";
 import { ordugahAc, ordugahAcik, ordugahKapat } from "./ordugahsayfa.js";
 import { haritaTazele, haritaAc, haritaKapat, haritaAcik, haritaHiz, haritaAy } from "./cihanharita.js";
 import { drawWorld, hitTest, cam, clampCam, focusOn, screenToWorld, provAt, kfmt, soldier, banner, galley } from "./worldmap.js";
@@ -616,7 +617,7 @@ function closeSide() { U.sel = null; el("rw-side").classList.remove("open"); }
 // Sarayın aylık işleyişi: bütün alt sistemler sırayla
 // Her sahne hangi alt sistemden geldiğini taşır (e.src); sadelik.js sıradan işleri buna göre sadrazama bırakır
 davaBagla(davaAc);
-const ISLER = { taraf: tarafMonth, ikna: iknaMonth, golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth, harita88: harita88Ay, payitaht: payitahtAy, ordugah: ordugahAy };
+const ISLER = { taraf: tarafMonth, ikna: iknaMonth, golge: golgeMonth, vekil: vekilMonth, sarnic: sarnicMonth, court: courtMonth, iz: izMonth, adalet: adaletMonth, harem: haremMonth, kizlar: kizlarMonth, ocak: ocakMonth, mevsim: mevsimMonth, elci: elciMonth, ist: istMonth, sifre: sifreMonth, padisah: padisahMonth, enderun: enderunMonth, makam: makamMonth, ahval: ahvalMonth, vazife: vazifeMonth, gun: gunMonth, tabi: tabiMonth, seyir: seyirMonth, celali: celaliMonth, imar: imarMonth, kaos: kaosMonth, uzak: uzakMonth, kazi: kaziMonth, kul: kulMonth, daire: daireMonth, kanun: kanunMonth, meclis: meclisMonth, salt: saltMonth, saray: sarayMonth, harp: harpMonth, eyalet: eyaletMonth, ahd: ahdMonth, kriz: krizMonth, ikmal: ikmalMonth, donanma: donanmaMonth, yoklama: yoklamaMonth, ilim: ilimMonth, karne: karneMonth, hafiza: hafizaMonth, toren: torenMonth, baski: baskiMonth, devran: devranMonth, harita88: harita88Ay, payitaht: payitahtAy, ordugah: ordugahAy, yatak: yatakAy };
 // Bir ayda beşten çok sahne üst üste binmez (2.34): fazlası gelecek ayın önüne alınır. Yeni padişah gelirse eski bekleyenler düşer.
 const BEKLE = new WeakMap();
 function ayBol(g, res) {

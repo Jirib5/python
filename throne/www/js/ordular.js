@@ -14,6 +14,8 @@ import { surHal } from "./atlas.js";
 import { ayYaz } from "./imar.js";
 import { num1 } from "./util.js";
 import { d88, bilinir, kesifGonder, kesifAy, KESIF, bulusma, bekleyen, bulusmaSil, eskiyalar } from "./harita88.js";
+import { yataklar, kollar, kolYer, kolGonder, kolCagir, yatakHtml } from "./yatak.js";
+import { KR } from "./payitahtsayfa.js";
 import { ekKur, ekTazele, ekKare, ekKapat, ihtimalHtml, ehvenHtml, eskiyaHtml } from "./ordek.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -118,7 +120,7 @@ function panel() {
     h = `<h2>${esc(PROV[S.p].name)}</h2><div class="ord-sah"><i style="background:${ulke(c).col}"></i>${esc(ulke(c).short)}<b style="color:${halRenk[hl]}">${esc(halAd(hl))}</b><span title="${esc(_t("Sur"))}">${"◆".repeat(Math.max(0, g.fort[S.p] || 0))}</span></div>
       ${sh ? `<div class="atl-is atl-sh${sh.onarim ? " on" : ""}"><span>${simgeSvg(sh.onarim ? "cekic" : "kilic")}${esc(sh.ad)}</span><b>${esc(ulke(sh.by).short)}</b><i style="--d:${Math.round((1 - sh.h) * 100)}%"></i></div>` : ""}
       ${Object.keys(yan).map(o => `<div class="ord-sah"><i style="background:${ulke(o).col}"></i>${esc(ulke(o).short)}<b style="color:${atWar(g, g.player, o) ? SAV : YAN}">${simgeSvg("kilic")}${kfmt(yan[o])}</b></div>`).join("")}
-      ${eskiyaHtml(g, S.p)}
+      ${eskiyaHtml(g, S.p)}${yatakHtml(g, S.p)}
       ${L.length ? `<div class="ord-l">${L.map(a => ordSatir(a, O.tik.has(a.id))).join("")}</div>` : hl === "ben" ? `<p>${esc(_t("Burada ordun yok."))}</p>` : ""}
       <div class="son1 atl-isler">${L.length ? dug("move", "", "ayak", _t("Yürüt"), { kapali: !ids.length }) + (yr ? dug("dur", "", "kalkan", _t("Dur"), { c: "t" }) : "") + (lim ? dug("ship", "", "gemi", _t("Gemiyle taşı"), { c: "t", kapali: ids.length !== 1 }) : "") : ""}${O.em.seferVar && O.em.seferVar(S.p) ? dug("sefer", S.p, "kilic", _t("Sefer aç"), { c: "k" }) : ""}</div>`;
   } else {
@@ -167,6 +169,7 @@ function tikla(e) {
   if (k === "hiz") { O.hiz = +arg; if (O.hiz && O.T) vazgec(); return ust(); }
   if (k === "sek") { O.sek = arg; return panel(); }
   if (k === "sec") return sec({ p: arg }, true); if (k === "kapat") return sec(null); if (k === "vaz") return vazgec(); if (k === "bulus") { O.T.bul = !O.T.bul; return panel(); } if (k === "kesif") { const e = kesifGonder(g, arg); if (!e) { sound("bow"); O.em.kaydet(); } ordularTazele(); return ipucu(e || _t("Keşif kolu yola çıktı.")); } if (k === "ver") return emirVer(); if (k === "sefer") return O.em.sefer(arg);
+  if (k === "kol" || k === "kolgeri") { const e = k === "kol" ? kolGonder(g, +arg) : kolCagir(g, +arg); if (!e) { sound("nal"); O.em.kaydet(); } ordularTazele(); return ipucu(e || (k === "kol" ? _t("Toplama kolu yola çıktı.") : "")); }
   if (k === "tik") { const id = +arg; if (O.tik.has(id)) O.tik.delete(id); else O.tik.add(id); return panel(); }
   if (k === "move" || k === "ship") { O.T = { kind: k, ids: [...O.tik], p: null }; panel(); return ipucu(_t("Bir şehre dokun.")); }
   if (k === "sail") { O.T = { kind: k, fid: +arg, ids: [], p: null }; panel(); return ipucu(_t("Bir kıyı şehrine dokun.")); }
@@ -177,12 +180,18 @@ function tikla(e) {
 }
 function dokun(px, py) {
   const s = O.s, yak = (L, f, r) => { let y = null, u = r; for (const x of L) { const [a, b] = f(x), d = Math.hypot(a - px, b - py); if (d < u) { u = d; y = x; } } return y; }, ol = s.olcek(), ek = (x, z, h) => s.ekran(x, Math.max(0, s.yuk(x, z)) + h, z);
+  const yt = O.T ? null : yak(O.yatY || [], y => ek(y.x, y.z, 0.5 * ol), 26);
   const t = yak(O.tas || [], y => ek(y.x, y.z, 1.1 * ol), 30), f = yak(O.gemi || [], y => ek(y.x, y.z, 0.5), 28), c = yak(PIDS, p => { const [x, z] = sx(p); return ek(x, z, 0.2); }, 34); sound("click");
   if (O.T) return hedefSec(c || (t && t.p));
+  if (yt && (!t || !benim(t.o))) { sec({ p: yt.p }); O.tik.clear(); return panel(); }
   if (t && benim(t.o)) return sec({ p: t.p }); if (f && (!c || benim(f.o))) return sec({ don: f.id }); const p = (t && t.p) || c;
   if (p && O.sec && O.sec.p && p !== O.sec.p && O.tik.size) { O.T = { kind: "move", ids: [...O.tik], p: null }; return hedefSec(p); }   // ordu seçiliyken şehre dokununca yol çizilir
   sec(p ? { p } : null);
 }
+
+// yatağın yeri: şehrin yanında, karada ve başka şehre değmeyen ilk yön
+const YY = new Map();
+function yatYer(p, ol) { const [x, z] = sx(p); let a = YY.get(p); if (a == null) { a = 0; for (let i = 0; i < 12; i++) { const b = 2.4 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.52, X1 = x + Math.cos(b) * 2.9, Z1 = z + Math.sin(b) * 2.9; if (O.s.yuk(X1, Z1) > 0.12 && O.s.yuk(X1 + Math.cos(b), Z1 + Math.sin(b)) > 0.08 && !PIDS.some(q => { if (q === p) return false; const s = sx(q); return Math.hypot(s[0] - X1, s[1] - Z1) < 2; })) { a = b; break; } } YY.set(p, a); } const r = 1.3 + 1.55 * ol; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }
 
 // ---- yol şeritleri ve taşların yeri
 const bolum = (g, Y) => { const r = []; for (let i = 0; i < Y.y.length - 1; i++) { const c = halRenk[toprak(g, Y.y[i + 1])]; for (let j = Y.E.n[i]; j < Y.E.n[i + 1]; j++) r.push(c); } r.push(r[r.length - 1]); return r; };
@@ -211,6 +220,8 @@ function yerlestir(dt) {
     O.tas.push({ x: p[0], z: p[1], yon: p[2], n: y.n, renk: ulke(y.o).col, cult: ulke(y.o).cult, buyuk: benim(y.o) || atWar(g, g.player, y.o), yurur, p: y.p, o: y.o, kac: y.l.length, y });
   }
   for (const e of eskiyalar(g)) { const [x, z] = sx(e.p); O.tas.push({ x: x - 1.2 * ol, z: z + 1.5 * ol, yon: 0.5, n: e.n, renk: "#2a201c", cult: "asi", yurur: false, p: e.p, o: "reb", kac: 1, esk: 1, y: { k: "esk" + e.id } }); }
+  O.yatY = yataklar(g).filter(y => bilinir(g, y.p)).map(y => { const [x, z] = yatYer(y.p, ol); return { ...y, x, z }; }); s.yat = O.yatY;
+  s.kol = kollar(g).map(k => { const [u, don, is] = kolYer(g, k, oran), E = O.yc.get("kol" + k.y) || (O.yc.set("kol" + k.y, egri(k.Y.map(sx))), O.yc.get("kol" + k.y)), w = yerde(E, 0, E.n.length - 1, u), [yx, yz] = yatYer(k.p, ol), b = Math.max(0, u * 6 - 5); return { t: k.n ? k.t : "", x: w[0] + (yx + 1.3 * ol - w[0]) * b, z: w[1] + (yz + 0.9 * ol - w[1]) * b, yon: w[2] + (don ? Math.PI : 0), yurur: !is && ordularHiz() > 0, y: k }; });
   s.ord = O.tas; const lim = {}; O.gemi = g.fleets.map(f => { const [x, y] = f.path ? nodeXY(f.at != null ? f.at : f.path.nodes[f.path.done]) : portOffset(f.p), j = f.path ? 0 : lim[f.p] = (lim[f.p] ?? -1) + 1; let hx = X(x) + j * 1.4 * ol, hz = Z(y) + j * 0.5, yon = f.path ? (b => b ? Math.atan2(b[0] - x, b[1] - y) : 0)(f.path.nodes[f.path.done + 1] != null && nodeXY(f.path.nodes[f.path.done + 1])) : 0.9 + (x % 7) * 0.2; const m = N && N.don.get(f.id); if (m && k < 1) { const w = yerde(m, 0, m.n.length - 1, ke); hx = w[0]; hz = w[1]; yon = w[2]; } return { x: hx, z: hz, yon, renk: ulke(f.o).col, buyuk: benim(f.o) || atWar(g, g.player, f.o), o: f.o, id: f.id, n: f.n }; }); s.don = O.gemi;
   const S = O.sec, t = S && (S.p ? O.tas.find(y => y.p === S.p && benim(y.o)) : O.gemi.find(f => f.id === S.don)); if (t) s.sec(t.x, t.z); else if (S && S.p) s.sec(...sx(S.p)); else s.sec(null);
   // ticaret gemisi: tek gemi, ara sıra; harita kalabalıklaşmaz
@@ -226,6 +237,8 @@ function yazilar() {
   for (const d of O.durak) ekle("d" + d.n + d.yer, "ord-dr" + (d.son ? " son" : ""), d.son ? esc(ayYaz(d.n)) : d.n, d.yer[0], d.yer[1], 0.3, -2, d.son ? 52 : 22, 22);
   const tas = y => { const b = benim(y.o), n = kfmt(y.n), sv = atWar(g, g.player, y.o) || y.esk; ekle("t" + y.y.k, "ord-t" + (b ? " ben" : sv ? " sav" : ""), `<i style="background:${y.renk}"></i>${y.kac > 1 ? `<small>${y.kac}×</small>` : ""}${n}`, y.x, y.z + 0.75 * ol, 0, 13, 30 + n.length * 9 + (y.kac > 1 ? 16 : 0), 21); };
   O.tas.filter(y => benim(y.o)).forEach(tas); O.tas.filter(y => y.esk || atWar(g, g.player, y.o)).forEach(tas);
+  if (uz < 70) for (const y of O.yatY || []) { const sy = String(y.sv); ekle("y" + y.id, "yt-e", `${KR[y.t]}<b>${sy}</b>`, y.x, y.z + 1.15 * ol, 0, 15, 42, 24); }
+  for (const k of s.kol || []) ekle("k" + k.y.y, "yt-e kol", simgeSvg(k.y.n ? "kese" : "ayak"), k.x, k.z, 0.9 * ol, -8, 26, 24);
   if (O.itt) ekle("itt", "ord-an dost", simgeSvg("kalkan"), O.itt.yer[0], O.itt.yer[1], O.itt.h, 0, 26, 26); if (O.tic) { const w = yerde(O.tic, 0, O.tic.n.length - 1, 0.5); ekle("tic", "ord-an", simgeSvg("gemi"), w[0], w[1], 0.2, 0, 26, 26); }
   const sehir = (q, c) => { if (!bilinir(g, q)) return; const [x, z] = sx(q), ad = PROV[q].name; ekle("s" + q, "ord-c " + c + (benim(g.owner[q]) ? " ben" : ""), esc(ad) + (uz < 50 && g.fort[q] ? `<small>${"◆".repeat(g.fort[q])}</small>` : ""), x, z - 0.95 * (PROV[q].cap ? 1.5 : 1), 0.5, -7, ad.length * (c ? 8.6 : 7.4) + 8 + (uz < 50 ? g.fort[q] * 9 : 0), c ? 18 : 15); };
   if (O.sec && O.sec.p) sehir(O.sec.p, "bas"); if (O.T && O.T.p) sehir(O.T.p, "bas"); for (const q of O.bas) sehir(q, "bas"); if (uz < 62) for (const q of O.kent) if (benim(g.owner[q])) sehir(q, ""); if (uz < 44) { for (const q of O.kent) if (!benim(g.owner[q])) sehir(q, ""); } if (uz < 56) O.tas.filter(y => !benim(y.o) && !y.esk && !atWar(g, g.player, y.o)).forEach(tas);

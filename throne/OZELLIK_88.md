@@ -45,8 +45,8 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 - [x] 18. Biriken kaynağı dokunup toplama (lucid-dirac)
 - [x] 19. Üretim binaları (lucid-dirac)
 - [x] 20. Depo sınırı (lucid-dirac)
-- [~] 21. Kaynak yatakları haritada (lucid-dirac)
-- [~] 22. Haritadan kaynak toplama (lucid-dirac)
+- [x] 21. Kaynak yatakları haritada
+- [x] 22. Haritadan kaynak toplama
 - [x] 23. Üst şeritte kaynak ve aylık artış (lucid-dirac)
 
 ## C. Harita
