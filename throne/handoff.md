@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.83.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.84.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,10 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.84.0 (lucid-dirac): - **Kapan:** payitahtta toptan mal pazarı. Kereste, taş, demir ve zahireyi altınla alır, fazlasını satarsın (Payitaht > Depo). Her ay sınırlı mal gelir, aldıkça pahalanır.
+- **Eksiği al:** yapı, büyük eser, silah, at ve yoldaş sayfalarında kaynak yetmiyorsa eksik mal tek dokunuşla alınır.
+- **Denge:** sandık ve şenlik ödülleri hazineyi şişirmiyor; altın azaldı, kereste ve taş arttı.
+- **Güç sayısı:** padişahın kendi gücü devletin gücüne katıldı.
 - 2.83.0 (lucid-dirac): - **Hikâye:** on bölüm. Her bölümde üç hedef ve ödül var; bölümün maketi 3B kitabın içinden yükselir.
 - **Tek görev satırı:** üst çubukta sıradaki iş yazar. Dokununca işin yapılacağı ekrana gidersin.
 - **Sandıklar:** her ay dört küçük iş, üç 3B sandık. Açmadığın sandık kaybolmaz, hazineye girer.

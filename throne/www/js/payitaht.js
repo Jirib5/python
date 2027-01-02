@@ -137,3 +137,22 @@ export function siradaki(g, s) {
   const q = saraySart(s).find(x => !x.olur); if (!q) return saraySv(s) >= AZAMI ? null : { soz: _t("Sarayı yükselt"), id: s.b.find(b => b.t === "saray").id };
   if (q.kac || !q.var) return { soz: `${_t`${YAPI[q.t].ad()} kur`} ${q.var}/${q.kac || 1}`, kur: q.t }; const b = s.b.filter(x => x.t === q.t).sort((a, c) => c.sv - a.sv)[0]; return { soz: `${_t`${YAPI[q.t].ad()} yükselt`} ${q.var}/${q.sv}`, id: b.id };
 }
+
+// ---- 2.84 Kapan: toptan mal pazarı. Eksik mal altınla alınır, fazlası satılır; her ay sınırlı yük gelir ve aldıkça pahalanır
+export const KFIY = { odun: 0.32, tas: 0.38, demir: 0.7, zahire: 0.22 }, LOT = 50;
+const kapan = g => { const s = sehir(g), n = monthIdx(g); if (!s.kap || s.kap.ay !== n) s.kap = { ay: n, al: 0, sat: 0 }; return s.kap; };
+export const kapanYuk = g => 130 + saraySv(sehir(g)) * 30 + s_carsi(sehir(g)) * 60;
+const s_carsi = s => s.b.reduce((t, b) => t + (b.t === "carsi" ? b.sv : 0), 0);
+export const kapanKalan = (g, y = "al") => Math.max(0, kapanYuk(g) - kapan(g)[y]);
+export function alisFiyat(g, L) { let u = kapan(g).al, t = 0; const Y = kapanYuk(g); for (const k in L) { const n = L[k]; t += KFIY[k] * n * (1 + (u + n / 2) / Y); u += n; } return Math.ceil(t); }   // ay içinde alınan her yük fiyatı yükseltir
+export const satisFiyat = (k, n) => Math.floor(KFIY[k] * 0.4 * n);
+export const eksikMal = (s, B) => { const L = {}; for (const k in KFIY) if ((B[k] || 0) > s.kay[k]) L[k] = Math.ceil(B[k] - s.kay[k]); return L; };
+// eksiği almanın önündeki engel; null: alınır. Alınan mal doğrudan işe gider, o yüzden ambar sınırına bakılmaz
+export function eksikEngel(g, B) {
+  const L = eksikMal(sehir(g), B), n = Object.values(L).reduce((a, b) => a + b, 0); if (!n) return _t("Mal eksiği yok."); if (n > kapanKalan(g)) return _t`Kapana bu ay ${kapanKalan(g)} yük daha gelir.`;
+  return g.c[g.player].gold < alisFiyat(g, L) + (B.altin || 0) ? _t("Hazine yetmiyor.") : null;
+}
+function malAl(g, L) { g.c[g.player].gold -= alisFiyat(g, L); for (const k in L) { sehir(g).kay[k] += L[k]; kapan(g).al += L[k]; } }
+export function eksikAl(g, B) { const e = eksikEngel(g, B); if (e) return e; malAl(g, eksikMal(sehir(g), B)); return null; }
+export function kapanAl(g, k) { const s = sehir(g); if (kapanKalan(g) < LOT) return _t("Bu ayın malı bitti."); if (s.kay[k] + LOT > sinir(s)) return _t("Ambar dolu. Ambarı büyüt ya da kaynağı harca."); if (g.c[g.player].gold < alisFiyat(g, { [k]: LOT })) return _t("Hazine yetmiyor."); malAl(g, { [k]: LOT }); return null; }
+export function kapanSat(g, k) { const s = sehir(g); if (kapanKalan(g, "sat") < LOT) return _t("Bu ay daha fazla alıcı yok."); if (s.kay[k] < LOT) return _t("Satacak kadar mal yok."); s.kay[k] -= LOT; kapan(g).sat += LOT; g.c[g.player].gold += satisFiyat(k, LOT); return null; }

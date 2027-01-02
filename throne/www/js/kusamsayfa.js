@@ -10,11 +10,13 @@ import { monthIdx } from "./realm.js";
 import { KR } from "./payitahtsayfa.js";
 import { ROMA } from "./ordugah.js";
 import { ATOLYE, kademe } from "./atolye.js";
-import { sehir } from "./payitaht.js";
+import { sehir, eksikMal, eksikEngel, eksikAl, alisFiyat } from "./payitaht.js";
 import { pad, padGor, padGuc, rutbe, RUTBE, savasYuz, itibarYil, YUVA, GIY, SIL, ESYA, EBY, NAD, NADR, eGuc, ESV, svBedel, svSinir, dovme, alE, takE, svE, eksikler, ATLAR, ABY, HASA, hasaSec, ahirSv, atGuc, atXp, AT_SV, idmanB, idman, alAt, YOLDAS, YBY, YOL_SV, besB, alYol, besle, TENLER, SAKAL, GOZ, BOYLAR, GEZ, gezBitir, kusamNokta } from "./kusam.js";
 
 const P = { acik: false }, q = s => P.kok.querySelector(s), im = ad => simgeSvg(ad), ayS = n => n <= 0 ? _t("bu ay") : n === 1 ? _t("1 ay") : _t`${n} ay`, nefes = () => new Promise(r => setTimeout(r, 16));
-const bd = (B, ek = []) => `<span class="py-bd">${Object.keys(B).filter(k => B[k]).map(k => `<i class="${ek.includes(k) ? "az" : ""}">${KR[k]}<b>${sayi(B[k])}</b></i>`).join("")}</span>`, res = (k, c = "") => `<i class="og-rs ${c}" data-rs="${esc(k)}"></i>`;
+const bd = (B, ek = []) => `<span class="py-bd">${Object.keys(B).filter(k => B[k]).map(k => `<i class="${ek.includes(k) ? "az" : ""}">${KR[k]}<b>${sayi(B[k])}</b></i>`).join("")}</span>${ek.some(k => k !== "altin") ? kapanDug(B) : ""}`, res = (k, c = "") => `<i class="og-rs ${c}" data-rs="${esc(k)}"></i>`;
+// eksik malı kapandan alma düğmesi (payitaht.js)
+const kapanDug = B => `<button type="button" class="ksm-kpn" data-ks="eksik" data-arg="${esc(JSON.stringify(B))}"${eksikEngel(P.g, B) ? " disabled" : ""}>${im("kese")}<span>${esc(_t("Eksiği al"))}</span><b>${KR.altin}${sayi(alisFiyat(P.g, eksikMal(sehir(P.g), B)))}</b></button>`;
 const dug = (k, arg, ic, ad, o = {}) => `<button type="button" class="atl-d ${o.c || ""}" data-ks="${k}" data-arg="${arg}"${o.kapali ? " disabled" : ""}>${im(ic)}<span>${esc(ad)}</span>${o.b ? `<b>${o.b}</b>` : ""}</button>`;
 const cubuk = (v, r) => `<u class="og-cb"><i style="width:${Math.max(0, Math.min(100, v)).toFixed(0)}%${r ? `;background:${r}` : ""}"></i></u>`, say = (ic, ad, v, son) => `<div>${im(ic)}<span>${esc(ad)}</span>${cubuk(v)}<b>${son}</b></div>`;
 export const kusamAcik = () => P.acik;
@@ -75,6 +77,7 @@ function is(k, arg) {
   if (P.gecis) return; if (k === "sek") { sound("click"); P.guc = false; if (arg === "gez") return P.gez ? 0 : gezAc(); if (P.gez) return gezKapat(arg); P.sek = arg; P.kaydir = true; if (arg === "yuz" && !s.gor) { s.gor = 1; P.em.kaydet(); } if (arg === "giy" || arg === "silah") { P.yv = yuvalar().includes(P.yv) ? P.yv : yuvalar()[0]; P.e = null; } return hepsi(); }
   if (k === "guc") { sound("click"); P.guc = !P.guc; return levha(); } if (k === "yuva") { sound("tap"); P.yv = arg; P.e = null; P.guc = false; P.kaydir = true; return hepsi(); } if (k === "esya") { sound("tap"); P.e = arg; P.guc = false; return hepsi(); } if (k === "at") { sound("tap"); P.a = arg; P.guc = false; return hepsi(); } if (k === "yol") { sound("tap"); P.y = arg; P.guc = false; return hepsi(); }
   const r0 = rutbe(padGuc(g).top), art = () => { const r = rutbe(padGuc(g).top); if (r > r0) { sound("zafer"); kutla(_t("Yeni unvan"), RUTBE[r][1]()); } };
+  if (k === "eksik") { son(eksikAl(g, JSON.parse(arg)), "coin"); return; }
   if (k === "al") { if (son(alE(g, arg), SIL.includes(EBY[arg].y) ? "clang" : "hazine")) { kutla(NAD[EBY[arg].r - 1](), EBY[arg].ad()); art(); } return; } if (k === "tak") { son(takE(g, arg), "chime"); return; } if (k === "sv") { if (son(svE(g, arg), SIL.includes(EBY[arg].y) ? "clang" : "chime")) art(); return; }
   if (k === "atal") { const yeni = !s.atl[arg]; if (son(alAt(g, arg), "nal") && yeni) { kutla(_t("Has ahıra geldi"), ABY[arg].ad()); art(); } return; } if (k === "idman") { const l = s.atl[s.at].sv; if (son(idman(g), "nal") && s.atl[s.at].sv > l) { kutla(_t("Atın güçlendi"), _t`${s.atl[s.at].sv}. seviye`); art(); } return; } if (k === "bin") { sound("nal"); P.bin = !P.bin; return hepsi(); } if (k === "hasa") { son(hasaSec(g, +arg), "tap"); return; }
   if (k === "yolal") { const yeni = !s.yl[arg]; if (son(alYol(g, arg), "chime") && yeni) kutla(_t("Yeni yoldaş"), YBY[arg].ad()); return; } if (k === "besle") { const l = s.yl[arg].sv; if (son(besle(g, arg), "coin") && s.yl[arg].sv > l) kutla(YBY[arg].ad(), _t`${s.yl[arg].sv}. seviye`); return; }

@@ -76,7 +76,8 @@ export function gunluk(g) {
 }
 export function gunBak(g) { const G = gunluk(g); let yeni = null; for (const k of G.L) if (!G.ok[k] && GUN[k] && GUN[k].t(g, G.baz[k])) { G.ok[k] = 1; G.top++; puan(g, 10); yeni = GUN[k].ad(); } return yeni; }
 export const gunIs = g => { const G = gunluk(g); return G.L.map(k => ({ k, ic: GUN[k].ic, ad: GUN[k].ad(), git: GUN[k].git, ok: !!G.ok[k] })); };
-export function sandikIc(g, i, ay = monthIdx(g)) { const k = ["odun", "tas", "demir", "zahire"], a = k[ay % 4], b = k[(ay + 1) % 4], c = k[(ay + 2) % 4]; return [{ altin: scaledCost(g, 4), [a]: 15 }, { altin: scaledCost(g, 8), [a]: 25, [b]: 25 }, { altin: scaledCost(g, 14), [a]: 35, [b]: 35, [c]: 35, itibar: 1 }][i]; }
+// ödüller hazinenin aylık artısını geçmesin: altın az, şehrin asıl aradığı kereste ve taş çok
+export function sandikIc(g, i, ay = monthIdx(g)) { const k = ["demir", "zahire"], a = k[ay % 2], b = k[(ay + 1) % 2], c = a; return [{ altin: scaledCost(g, 0.7), odun: 20, [a]: 15 }, { altin: scaledCost(g, 1.3), odun: 25, tas: 25, [b]: 20 }, { altin: scaledCost(g, 2), odun: 35, tas: 35, [c]: 35, itibar: 1 }][i]; }
 export const sandikHazir = (g, i) => { const G = gunluk(g); return !G.al[i] && G.top >= SANDIK[i].n; };
 export function sandikAc(g, i) { if (!sandikHazir(g, i)) return null; const o = sandikIc(g, i); ode(g, o); gunluk(g).al[i] = 1; puan(g, 5); return o; }
 
@@ -91,11 +92,11 @@ export const PAY = [30, 70, 120];
 const mevsimId = g => { const k = seasonOf(g.m).id; return SENLIK[k] ? k : "yaz"; }, kalanAy = m => 3 - (m + 1) % 12 % 3;
 export function senlik(g) { const m = men(g), k = mevsimId(g), y = g.y + (g.m === 11 ? 1 : 0), no = k + y; if (m.sen.no !== no) { if (m.sen.no) for (let i = 0; i < 3; i++) if (!m.sen.al[i] && m.sen.p >= PAY[i]) payVer(g, i, m.sen.k); m.sen = { no, k, p: 0, al: [0, 0, 0], ik: -1 }; } return { ...m.sen, kalan: kalanAy(g.m), S: SENLIK[k] }; }
 function puan(g, n) { senlik(g); men(g).sen.p += n; }
-export const payOdul = (g, i) => [{ altin: scaledCost(g, 12), zahire: 40 }, { altin: scaledCost(g, 20), odun: 60, tas: 60, halk: 1 }, { altin: scaledCost(g, 30), itibar: 3, halk: 2 }][i];
+export const payOdul = (g, i) => [{ altin: scaledCost(g, 2), odun: 50, zahire: 40 }, { altin: scaledCost(g, 3), odun: 80, tas: 80, halk: 1 }, { altin: scaledCost(g, 5), tas: 100, itibar: 3, halk: 2 }][i];
 function payVer(g, i, k) { const o = payOdul(g, i), m = men(g); ode(g, o); m.sen.al[i] = 1; let hat = 0; if (i === 2 && !m.hat[k]) { m.hat[k] = monthIdx(g); hat = 1; } return { o, hat }; }
 export const payHazir = (g, i) => { const s = senlik(g); return !s.al[i] && s.p >= PAY[i]; };
 export function payAl(g, i) { return payHazir(g, i) ? payVer(g, i, men(g).sen.k) : null; }
-export const ikramB = g => ({ altin: scaledCost(g, 6), zahire: 20 });
+export const ikramB = g => ({ altin: scaledCost(g, 3), zahire: 20 });
 export function ikram(g) { const s = senlik(g), B = ikramB(g), c = g.c[g.player], k = sehir(g).kay; if (s.ik === monthIdx(g)) return _t("Bu ay ikram dağıtıldı."); if (c.gold < B.altin || k.zahire < B.zahire) return _t("Kaynak yetmiyor."); c.gold -= B.altin; k.zahire -= B.zahire; men(g).sen.ik = monthIdx(g); puan(g, 15); c.unrest = Math.max(0, c.unrest - 0.005); return ""; }
 
 // ---------- 87: zafer alayı. Kazanılan meydan, deniz savaşı ve fetih burada bekler; zorla açılmaz.

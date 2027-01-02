@@ -6,6 +6,7 @@ import { addArmy, monthIdx, hooksR, orduGuc, logEv } from "./realm.js";
 import { UNITS, UNIT, DEF_MIX } from "./padisah.js";
 import { PASHAS } from "./court.js";
 import { sehir } from "./payitaht.js";
+import { padGuc } from "./kusam.js";
 
 export const BIR = ["yen", "sip", "top", "aza"], ROMA = ["I", "II", "III", "IV", "V"], KADEME = () => [_t("Acemi"), _t("Talimli"), _t("Usta"), _t("Seçkin"), _t("Has")];
 const KAD_GUC = 0.06, ZAR_KAYIP = 0.07;
@@ -152,7 +153,7 @@ export function orduKur(g, S, gen, yrd, kat_) {
 export function guc(g) {
   const O = ordugah(g), pl = g.player, s = g.court.g88.sehir, L = g.armies.filter(a => a.o === pl && a.n > 0), C = g.court;
   const P = { ordu: L.reduce((t, a) => t + orduGuc(g, [a], false, a.p), 0) / 25, ocak: BIR.reduce((t, u) => t + O.oc[u].reduce((q, n, i) => q + n * UNIT[u].w * (1 + KAD_GUC * i), 0), 0) / 25, donanma: g.fleets.filter(f => f.o === pl).reduce((t, f) => t + f.n, 0) * 8, sehir: s ? s.b.reduce((t, b) => t + b.sv * 15, 0) + Object.values(s.es || {}).reduce((t, e) => t + (e.a || 0) * 60, 0) : 0, komutan: Object.values(O.kom).reduce((t, k) => t + sevK(k) * 12 + k.yl * 25, 0) + Object.keys(O.bey).length * 40, ilim: Object.values(C.tech || {}).reduce((t, v) => t + (+v || 0) * 30, 0) };
-  let top = 0; for (const k in P) { P[k] = Math.round(P[k]); top += P[k]; } return { top, P };
+  P.padisah = padGuc(g).top || 0; let top = 0; for (const k in P) { P[k] = Math.round(P[k]); top += P[k]; } return { top, P };
 }
 
 // ---- her ay

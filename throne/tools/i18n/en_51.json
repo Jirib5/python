@@ -9381,5 +9381,16 @@
 "b6964c30e272": "Task done: {}",
 "8d5990472341": "The path of the reign needs 3D. Turn on the 3D view in settings.",
 "44cc3d9a0b38": "The path of the reign could not be opened.",
-"2b88605491ee": "Chests"
+"2b88605491ee": "Chests",
+"d8472d82cf94": "No goods are missing.",
+"166c544c58ea": "The market can bring {} more loads this month.",
+"35b57a36664c": "This month's goods are sold out.",
+"89a98d31eefb": "No more buyers this month.",
+"84f93b6b473d": "Not enough goods to sell.",
+"a7e3c1bbd51d": "Choose a spot",
+"7ce0b2c820ee": "Wholesale market",
+"4b2b85d1686b": "{} loads left",
+"d9a531c2a5d4": "Buy {}",
+"bda3fb91dca3": "Sell {}",
+"7bd3b6385dd6": "Buy what's missing"
 }

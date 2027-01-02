@@ -23,6 +23,13 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.84.0: Kapan
+
+- **Kapan:** payitahtta toptan mal pazarı. Kereste, taş, demir ve zahireyi altınla alır, fazlasını satarsın (Payitaht > Depo). Her ay sınırlı mal gelir, aldıkça pahalanır.
+- **Eksiği al:** yapı, büyük eser, silah, at ve yoldaş sayfalarında kaynak yetmiyorsa eksik mal tek dokunuşla alınır.
+- **Denge:** sandık ve şenlik ödülleri hazineyi şişirmiyor; altın azaldı, kereste ve taş arttı.
+- **Güç sayısı:** padişahın kendi gücü devletin gücüne katıldı.
+
 ## 2.83.0: Saltanat yolu
 
 - **Hikâye:** on bölüm. Her bölümde üç hedef ve ödül var; bölümün maketi 3B kitabın içinden yükselir.
