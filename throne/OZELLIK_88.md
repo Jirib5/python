@@ -102,13 +102,13 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 
 ## G. Padişah ve kuşam
 
-- [ ] 63. Kuşam ekranı
-- [ ] 64. Kuşam seviyesi ve gücü
-- [ ] 65. Atölyede silah geliştirme
-- [ ] 66. Has ahır
-- [ ] 67. Yoldaş hayvan
-- [ ] 68. Başta padişah kurma
-- [ ] 69. Atla serbest gezme
+- [~] lucid-dirac 63. Kuşam ekranı
+- [~] lucid-dirac 64. Kuşam seviyesi ve gücü
+- [~] lucid-dirac 65. Atölyede silah geliştirme
+- [~] lucid-dirac 66. Has ahır
+- [~] lucid-dirac 67. Yoldaş hayvan
+- [~] lucid-dirac 68. Başta padişah kurma
+- [~] lucid-dirac 69. Atla serbest gezme
 
 ## H. Devlet
 
