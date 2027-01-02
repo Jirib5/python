@@ -21,9 +21,12 @@ export class Ordugah3 {
   zemin() {
     const S = this.S, g = this.gr = gurultu(707), R = this.kis ? ["#eef2f4", "#dde5e8", "#cfc6b0"] : this.mv === "guz" ? ["#a89a55", "#8f8446", "#bfa778"] : ["#8fa04a", "#7a8c3c", "#c4ab78"], C2 = new T.Color();
     arazi(S, { en: 620, boy: 620, nx: S.kad ? 210 : 130, nz: S.kad ? 210 : 130, kare: 1.5, yuk: (x, z) => this.yuk(x, z), boya: (x, z, y, C) => { const a = g(x * 0.07, z * 0.07), b = g(x * 0.5 + 9, z * 0.5); C.set(R[0]).lerp(C2.set(R[1]), a * 0.7 + b * 0.3); const r = Math.hypot(x * 0.8, z + 6); C.lerp(C2.set(R[2]), k01(1.25 - r / 22 + (b - 0.5) * 0.7) * 0.85); } });
-    // taş seki ve halı
+    this.seki();
+  }
+  // taş seki ve halı
+  seki() {
     const K = new Kalip(), M = new Kalip(), n = 48; K.torna([[1.74, -0.1], [1.72, 0.03], [1.56, 0.031], [1.56, 0.17], [1.5, 0.2], [0, 0.201]], "#d9ccae", { n }); const H = ["#8a1f3c", "#1f5a5c", "#a2263f", "#e2c27a", "#a2263f", "#7a1836", "#e2b04a", "#5a1220"]; K.yuzey((u, v) => { const a = u * TAU, r = 0.02 + v * 1.32; return [Math.sin(a) * r, 0.212, Math.cos(a) * r]; }, 72, 24, (u, v) => { const r = v * 8, k = Math.floor(r), s = Math.sin(u * TAU * (k === 4 || k === 2 ? 16 : 24)); return k < 1 ? (r < 0.5 ? "#a2263f" : "#e2b04a") : (k === 2 || k === 4) && s > 0.55 ? "#e9dcc0" : k === 5 && s > 0.8 ? "#e2b04a" : H[Math.min(7, k)]; }); M.ekle(new T.TorusGeometry(1.345, 0.014, 5, n), ALT, { y: 0.212, rx: Math.PI / 2 });
-    this.koyM(S.s, K, M);
+    this.koyM(this.S.s, K, M);
   }
   koyM(ana, K, M) { const L = []; for (const [k, m] of [[K, this.mK], [M, this.mM]]) if (k && k.p.length) { const x = new T.Mesh(k.bitir(), m); x.castShadow = !!this.S.K.golge; x.receiveShadow = true; ana.add(x); L.push(x); } return L; }
   cevre() {
@@ -69,7 +72,7 @@ export class Ordugah3 {
   // kartların küçük resmi: aynı motorla köşeye çizilir, kopyalanır
   resim(o) {
     const S = this.S, R = S.r, f = Math.min(1, S.cv.width / 200, S.cv.height / 220), en = Math.round(200 * f), boy = Math.round(220 * f); if (f < 0.2) return null; if (!this.rs) { const s = this.rs = new T.Scene(); s.add(new T.HemisphereLight("#fff4dc", "#8a7250", 2.2)); const g = new T.DirectionalLight("#ffe2b0", 3); g.position.set(-3, 4, 5); s.add(g); this.rk = new T.PerspectiveCamera(22, en / boy, 0.1, 60); }
-    const F = o.peh ? this.pehF(o.peh) : o.look ? buyuk(o.look, o.kil || "pasa", o.yl || 1, 1) : birlik(o.u, o.k, o.s || 0, o.z || 0, 1), G = new T.Group(), M = []; for (const [k, m] of [[F.K, this.mK], [F.M, this.mM]]) if (k.p.length) { const x = new T.Mesh(k.bitir(), m); G.add(x); M.push(x); } this.rs.add(G); const c = this.rk; if (o.look || o.peh) { G.rotation.y = 0.32; c.position.set(0, 1.64, 2.35); c.lookAt(0, 1.6, 0); } else if (o.u === "sip") { G.rotation.y = 0.75; c.position.set(0, 1.7, 7.6); c.lookAt(0, 1.5, 0); } else { G.rotation.y = 0.35; c.position.set(0, 1.45, 3.5); c.lookAt(0, 1.38, 0); }
+    const F = o.hazir ? o.hazir() : o.peh ? this.pehF(o.peh) : o.look ? buyuk(o.look, o.kil || "pasa", o.yl || 1, 1) : birlik(o.u, o.k, o.s || 0, o.z || 0, 1), G = new T.Group(), M = []; for (const [k, m] of [[F.K, this.mK], [F.M, this.mM]]) if (k.p.length) { const x = new T.Mesh(k.bitir(), m); G.add(x); M.push(x); } this.rs.add(G); const c = this.rk; if (o.look || o.peh || o.hazir) { G.rotation.y = 0.32; c.position.set(0, 1.64, 2.35); c.lookAt(0, 1.6, 0); } else if (o.u === "sip") { G.rotation.y = 0.75; c.position.set(0, 1.7, 7.6); c.lookAt(0, 1.5, 0); } else { G.rotation.y = 0.35; c.position.set(0, 1.45, 3.5); c.lookAt(0, 1.38, 0); }
     const p = R.getPixelRatio(); R.setViewport(0, 0, en / p, boy / p); R.setScissor(0, 0, en / p, boy / p); R.setScissorTest(true); const ot = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setClearColor(o.zemin || "#3b1420", 1); R.clear(); R.render(this.rs, c); const k = document.createElement("canvas"); k.width = en; k.height = boy; k.getContext("2d").drawImage(S.cv, 0, S.cv.height - boy, en, boy, 0, 0, en, boy); R.setScissorTest(false); R.setViewport(0, 0, S.w, S.h); R.shadowMap.autoUpdate = ot; this.rs.remove(G); M.forEach(m => m.geometry.dispose()); return k;
   }
   pehF(a) { const K = new Kalip(), L = pehParca(a, 1); for (const [ad, [k]] of Object.entries(L)) if (/govde|kol/.test(ad)) { const t = K.p.length / 3; for (const x of ['p', 'n', 'c', 'b']) for (const v of k[x]) K[x].push(v); for (const v of k.i) K.i.push(v + t); } return { K, M: new Kalip() }; }

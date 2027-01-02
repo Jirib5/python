@@ -227,6 +227,7 @@ const playerCourt = (g, c) => g.court && c === g.player && g.court.tax;
 export function income(g, c) {
   const k = g.c[c];
   let inc = playerCourt(g, c) ? finance(g).total : incomeBase(g, c) * (1 - Math.min(0.5, k.unrest)) + tradeIncome(g, c);
+  if (playerCourt(g, c) && g.court.g88 && g.court.g88.dev) inc += incomeBase(g, c) * (g.court.g88.dev.b.altin || 0);   // araştırma, çağ, açık limanlar (cihan.js)
   for (const t of g.tributes) if (!t.once) { if (t.to === c) inc += t.amt / 12; if (t.from === c) inc -= t.amt / 12; }
   return inc;
 }
@@ -241,7 +242,7 @@ export const armyTotal = (g, c) => g.armies.reduce((s, a) => s + (a.o === c ? a.
 export const fleetTotal = (g, c) => g.fleets.reduce((s, f) => s + (f.o === c ? f.n : 0), 0);
 export const bldCount = (g, c, id) => { if (!g.court || c !== g.player) return 0; let n = 0; for (const p in g.court.bld) if (g.owner[p] === c && g.court.bld[p][id]) n++; return n; };
 export const tech = (g, c, id) => g.court && c === g.player && g.court.tech ? g.court.tech[id] || 0 : 0;
-export const techG = (g, c, id) => tech(g, c, id) + (g.court && c === g.player ? silahGuc(g, id) : 0);   // savaş gücü: basamak + yapılan silahlar (atolye.js)
+export const techG = (g, c, id) => tech(g, c, id) + (g.court && c === g.player ? silahGuc(g, id) + (g.court.g88 && g.court.g88.dev && g.court.g88.dev.b[id] || 0) : 0);   // savaş gücü: basamak + yapılan silahlar (atolye.js)
 export const mpMax = (g, c) => Math.round(incomeBase(g, c) * 900 + 5000 + bldCount(g, c, "kisla") * 6000);
 export const power = (g, c) => armyTotal(g, c) + fleetTotal(g, c) * 150 + incomeBase(g, c) * 120;
 

@@ -23,6 +23,19 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.81.0: Devlet salonu: hükümdarlar, meclis, valiler, araştırma, çağ, keşif
+
+- **Devlet salonu:** soldaki Devlet düğmesi üç boyutlu, çinili bir salona açılır. Altı sayfası var.
+- **Devletler:** her hükümdar kendi kılığıyla karşında durur. Gücü, aranız ve sana olan tehdidi tek bakışta görünür. Hediye, ticaret, ittifak, casus, savaş ve haraç aynı yerden.
+- **Haraç isteme:** güçlüysen barışta da haraç istersin. Reddederlerse aranız bozulur.
+- **Devletler meclisi:** iki yılda bir elçiler toplanır. Konuyu sen seçer, kararsız elçileri ikna edersin.
+- **Valiler:** eyaletin düzeni, geliri, şikâyeti ve bağlılığı dört çubukta. Valiyi değiştir, ferman yolla.
+- **Araştırma ağacı:** Harp, Nizam ve İlim dallarında 18 araştırma.
+- **Çağ atlama:** Kılıç, Kanun, Kalem ve Cihan çağı. Her çağda salondaki eser büyür, yeni yollar açılır.
+- **Takvim:** bayram, ateşkes, ticaret, eğitim ve yapı tarihleri tek listede.
+- **Keşif heyeti:** yedi uzak diyar, yolda bir karar, dönüşte altın ve nadir eşya.
+- **Yatay ekran:** telefona kurulan oyun yatay açılır.
+
 ## 2.80.0: Kuşatma, kale savunması ve pehlivan meydanı
 
 - **Kaynak yatakları:** haritada zahire, kereste, taş ve demir yatakları var. Kol gönder, yatağı tut, yükü getir.

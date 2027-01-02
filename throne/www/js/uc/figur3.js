@@ -13,8 +13,8 @@ export function sar(K, L, renk, o = {}) {
   if (!o.acik) for (const [j, y] of [[0, -1], [m - 1, 1]]) { const t = K.p.length / 3, p = L[j], q = L[j ? j - 1 : 1]; A.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]).normalize(); C.set(typeof renk === "function" ? renk(0, j ? 1 : 0) : renk); K.p.push(p[0], p[1], p[2]); K.n.push(A.x, A.y, A.z); K.c.push(C.r, C.g, C.b); K.b.push(0, 0); for (let i = 0; i < n; i++) { const s = P[j * n + i]; K.p.push(...s); K.n.push(A.x, A.y, A.z); K.c.push(C.r, C.g, C.b); K.b.push(0, 0); } for (let i = 0; i < n; i++) { const a = t + 1 + i, b = t + 1 + (i + 1) % n; if (y > 0) K.i.push(t, a, b); else K.i.push(t, b, a); } }
   return K;
 }
-const top = (K, x, y, z, r, renk, o = {}) => K.kure(r, renk, { x, y, z, n: o.n || 10, m: o.m || 7, ...o });
-const koyult = (c, k) => "#" + new T.Color(c).multiplyScalar(k).getHexString();
+export const top = (K, x, y, z, r, renk, o = {}) => K.kure(r, renk, { x, y, z, n: o.n || 10, m: o.m || 7, ...o });
+export const koyult = (c, k) => "#" + new T.Color(c).multiplyScalar(k).getHexString();
 
 // ---- baş: yüz, sakal, kulak
 export function yuz(K, q, o) {
@@ -33,7 +33,7 @@ export function yuz(K, q, o) {
 // ---- başlıklar
 function sorguc(K, M, x, y, z, b = 1, r = "#f5efe0") { M.kure(0.022 * b, ALT, { x, y, z, n: 8, m: 6 }); M.kure(0.011 * b, "#c8323c", { x, y: y + 0.002, z: z + 0.018 * b, n: 6, m: 5 }); K.yuzey((u, v) => [x + (u - 0.5) * 0.07 * b * Math.sin(0.3 + v * 2.6), y + v * 0.24 * b, z - v * v * 0.09 * b], 2, 6, (u, v) => v > 0.82 ? "#2a2420" : r); }
 function sarikSar(K, y, r, renk, kat = 4, q = 1) { for (let i = 0; i < kat; i++) { const a = i / kat; K.ekle(new T.TorusGeometry(r * (1 - a * 0.22), 0.034 - a * 0.006, q ? 8 : 4, q ? 22 : 8), i % 2 ? koyult(renk, 0.93) : renk, { y: y + i * 0.036, rx: Math.PI / 2 + (i % 2 ? 0.16 : -0.12), rz: i * 0.5 }); } }
-function baslik(K, M, tur, q, o) {
+export function baslik(K, M, tur, q, o) {
   const y = 1.648, n = q ? 20 : 8, sus = o.sus || 0;
   if (tur === "bork") {
     M.boru(0.104, 0.1, 0.055, ALT, { y: y + 0.075, n, sz: 1.12 }); sar(K, [[0, y + 0.09, -0.004, 0.1, 0.113], [0, y + 0.2, -0.006, 0.097, 0.108], [0, y + 0.3, -0.02, 0.092, 0.09], [0, y + 0.355, -0.07, 0.092, 0.06], [0, y + 0.33, -0.135, 0.094, 0.036], [0, y + 0.18, -0.165, 0.1, 0.022], [0, y - 0.02, -0.17, 0.106, 0.016], [0, y - 0.2, -0.165, 0.112, 0.012]], (u, v) => v > 0.96 ? "#d8ccb0" : BEY, { n: q ? 22 : 8 });
@@ -49,14 +49,14 @@ function baslik(K, M, tur, q, o) {
 }
 // ---- el: avuç ve bükülü parmaklar
 export function el(K, x, y, z, q, don = 1, TN = TEN) { top(K, x, y, z, 0.036, TN, { sy: 1.1, sx: 0.8, n: q ? 10 : 5, m: q ? 7 : 4 }); if (q) for (let i = 0; i < 4; i++) sar(K, [[x - don * 0.012, y + 0.024 - i * 0.017, z + 0.024, 0.0095], [x - don * 0.026, y + 0.023 - i * 0.017, z + 0.044, 0.0095], [x + don * 0.004, y + 0.021 - i * 0.017, z + 0.05, 0.008]], koyult(TN, 0.98 - i * 0.015), { n: 6, yan: [0, 1, 0] }); }
-function kol(K, M, om, di, e, q, o) {
+export function kol(K, M, om, di, e, q, o) {
   const n = q ? 12 : 6, yan = Math.sign(om[0]); sar(K, [[om[0] * 0.86, om[1] + 0.02, om[2], 0.066, 0.066], [om[0] + yan * 0.015, om[1] - 0.03, om[2], 0.069, 0.069], [(om[0] + di[0]) / 2, (om[1] + di[1]) / 2, (om[2] + di[2]) / 2, 0.06, 0.06], [di[0], di[1], di[2], 0.056, 0.056], [(di[0] + e[0] * 2) / 3, (di[1] + e[1] * 2) / 3, (di[2] + e[2] * 2) / 3, 0.049, 0.049], [e[0] * 0.92 + di[0] * 0.08, e[1] * 0.92 + di[1] * 0.08, e[2] * 0.92 + di[2] * 0.08, 0.045, 0.045]], o.kol, { n, kiv: q ? 0.05 : 0, kat: 5 });
   if (o.zirh > 1) { const a = 0.35, b = 0.92, P = u => [di[0] + (e[0] - di[0]) * u, di[1] + (e[1] - di[1]) * u, di[2] + (e[2] - di[2]) * u]; sar(M, [[...P(a - 0.3), 0.05], [...P(a), 0.061], [...P(0.7), 0.057], [...P(b), 0.051]], (u, v) => v < 0.1 || v > 0.9 ? ALT : CEL, { n, acik: 1 }); }
   if (o.zirh > 2) sar(M, [[om[0] * 0.75, om[1] + 0.075, om[2], 0.05, 0.06], [om[0] * 1.02, om[1] + 0.045, om[2], 0.078, 0.086], [om[0] * 1.16, om[1] - 0.05, om[2], 0.07, 0.08]], (u, v) => v > 0.8 ? ALT : CEL, { n, acik: 1 });
   el(K, e[0], e[1], e[2], q, yan);
 }
 // ---- gövde. o: { kaftan, ic, salvar, cizme, kusak, sus 0-3, zirh 0-3, etek: kısa|uzun|toplu, sapka, sakal.. }
-function govde(K, M, q, o) {
+export function govde(K, M, q, o) {
   const n = q ? 22 : 9, kf = o.kaftan, z = o.zirh || 0, sus = o.sus || 0, uz = o.etek === "uzun", ey = uz ? 0.1 : o.etek === "toplu" ? 0.52 : 0.58, oturan = o.oturan;
   if (!oturan) for (const x of [-1, 1]) {
     sar(K, [[x * 0.07, 0.98, 0, 0.1, 0.12], [x * 0.11, 0.8, 0.005, 0.125, 0.13], [x * 0.125, 0.6, 0.01, 0.125, 0.135], [x * 0.125, 0.44, 0.0, 0.09, 0.098], [x * 0.125, 0.4, 0, 0.07, 0.074]], o.salvar, { n: q ? 16 : 7, kiv: q ? 0.045 : 0, kat: 6 });

@@ -85,7 +85,7 @@ export function eyIncMul(g) {
 }
 
 // ---------- vali adayları: kapıkulu, yerli bey, peşkeşçi; bazen eski bir vali (sicili belli)
-function candidates(g, id) {
+export function candidates(g, id) {
   const E = g.court.ey;
   const L = [
     { ...newVali(E, { hb: ri(4, 7), dur: ri(65, 90), sad: ri(75, 92), kind: "kul" }), x: _t("Enderun'dan yetişme bir kapıkulu. Sadakati tam; eyaleti tanımıyor.") },

@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.80.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.81.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,16 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.81.0 (lucid-dirac): - **Devlet salonu:** soldaki Devlet düğmesi üç boyutlu, çinili bir salona açılır. Altı sayfası var.
+- **Devletler:** her hükümdar kendi kılığıyla karşında durur. Gücü, aranız ve sana olan tehdidi tek bakışta görünür. Hediye, ticaret, ittifak, casus, savaş ve haraç aynı yerden.
+- **Haraç isteme:** güçlüysen barışta da haraç istersin. Reddederlerse aranız bozulur.
+- **Devletler meclisi:** iki yılda bir elçiler toplanır. Konuyu sen seçer, kararsız elçileri ikna edersin.
+- **Valiler:** eyaletin düzeni, geliri, şikâyeti ve bağlılığı dört çubukta. Valiyi değiştir, ferman yolla.
+- **Araştırma ağacı:** Harp, Nizam ve İlim dallarında 18 araştırma.
+- **Çağ atlama:** Kılıç, Kanun, Kalem ve Cihan çağı. Her çağda salondaki eser büyür, yeni yollar açılır.
+- **Takvim:** bayram, ateşkes, ticaret, eğitim ve yapı tarihleri tek listede.
+- **Keşif heyeti:** yedi uzak diyar, yolda bir karar, dönüşte altın ve nadir eşya.
+- **Yatay ekran:** telefona kurulan oyun yatay açılır.
 - 2.80.0 (lucid-dirac): - **Kaynak yatakları:** haritada zahire, kereste, taş ve demir yatakları var. Kol gönder, yatağı tut, yükü getir.
 - **Taktik kartları:** meydan ve deniz savaşına dört kart götürülür: kös, yaylım, kanat, ok yağmuru, metris, pusu, gülbank, humbara.
 - **Komutan becerisi:** halka doldukça komutanın tek vuruşluk becerisi açılır. Üstte güç çubuğu, sonda yıldızlı zafer ekranı ve ganimet var.

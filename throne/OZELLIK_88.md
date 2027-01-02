@@ -113,17 +113,17 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 ## H. Devlet
 
 - [x] 70. Sadrazam arz eder
-- [ ] 71. Valiler
+- [x] 71. Valiler
 - [x] 72. İttifak, ticaret, hediye, savaş, barış
-- [ ] 73. Haraç isteme
-- [ ] 74. Devlet sayfası
-- [ ] 75. Tehdit göstergesi
-- [ ] 76. Devletler meclisi
+- [x] 73. Haraç isteme
+- [x] 74. Devlet sayfası
+- [x] 75. Tehdit göstergesi
+- [x] 76. Devletler meclisi
 - [x] 77. Casusluk ve fesat
-- [ ] 78. Araştırma ağacı
-- [ ] 79. Yaklaşan tarih listesi
-- [ ] 80. Çağ atlama
-- [ ] 81. Uzak diyara keşif heyeti
+- [x] 78. Araştırma ağacı
+- [x] 79. Yaklaşan tarih listesi
+- [x] 80. Çağ atlama
+- [x] 81. Uzak diyara keşif heyeti
 
 ## İ. Görev, ödül, ekran
 
