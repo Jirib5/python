@@ -23,6 +23,11 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.81.1: Hazine sayfası düzeldi
+
+- **Hazine sayfası düzeldi.** Yatay ekranda sayfa ince bir çizgiye sıkışıyor, vergiler ayarlanamıyordu. Payitaht'ın kaynak simgeleri aynı stil adını kullanıyormuş; adları ayrıldı.
+- Padişahlığın 28 sayfası yatay telefonda (844×390) tek tek açılıp genişliği ölçüldü; hepsi yerini dolduruyor.
+
 ## 2.81.0: Devlet salonu: hükümdarlar, meclis, valiler, araştırma, çağ, keşif
 
 - **Devlet salonu:** soldaki Devlet düğmesi üç boyutlu, çinili bir salona açılır. Altı sayfası var.

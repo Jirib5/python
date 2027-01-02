@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.81.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.81.1 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,8 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.81.1 (lucid-dirac): - **Hazine sayfası düzeldi.** Yatay ekranda sayfa ince bir çizgiye sıkışıyor, vergiler ayarlanamıyordu. Payitaht'ın kaynak simgeleri aynı stil adını kullanıyormuş; adları ayrıldı.
+- Padişahlığın 28 sayfası yatay telefonda (844×390) tek tek açılıp genişliği ölçüldü; hepsi yerini dolduruyor.
 - 2.81.0 (lucid-dirac): - **Devlet salonu:** soldaki Devlet düğmesi üç boyutlu, çinili bir salona açılır. Altı sayfası var.
 - **Devletler:** her hükümdar kendi kılığıyla karşında durur. Gücü, aranız ve sana olan tehdidi tek bakışta görünür. Hediye, ticaret, ittifak, casus, savaş ve haraç aynı yerden.
 - **Haraç isteme:** güçlüysen barışta da haraç istersin. Reddederlerse aranız bozulur.

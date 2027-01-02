@@ -1,5 +1,5 @@
 // Basit çevrimdışı önbellek: oyun bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = "throne-2.81.0";
+const CACHE = "throne-2.81.1";
 const ATLAS = "throne-atlas-1";   // atlasın resimleri: sürüm değişince yeniden inmesin; resimler değişince buradaki ve atlas.js'deki sayı artar
 const FILES = [
   "./", "./index.html", "./style.css", "./oyunlar.css", "./simge.woff2", "./manifest.json", "./icons/ikon-64.png", "./icons/ikon-180.png", "./icons/ikon-192.png",
