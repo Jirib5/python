@@ -643,7 +643,7 @@ function landBattle(g, p, A, B) {
   return res;
 }
 // yenilen geri çekilir
-function geriCek(g, p, L) {
+export function geriCek(g, p, L) {
   for (const a of L) {
     if (a.n < 1500) { a.n = 0; continue; }
     const opts = GEO.adj[p].filter(q => !atWar(g, a.o, g.owner[q]) && !g.armies.some(b => b.p === q && b.n > 0 && atWar(g, a.o, b.o)));

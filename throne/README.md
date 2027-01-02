@@ -23,6 +23,16 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.80.0: Kuşatma, kale savunması ve pehlivan meydanı
+
+- **Kaynak yatakları:** haritada zahire, kereste, taş ve demir yatakları var. Kol gönder, yatağı tut, yükü getir.
+- **Taktik kartları:** meydan ve deniz savaşına dört kart götürülür: kös, yaylım, kanat, ok yağmuru, metris, pusu, gülbank, humbara.
+- **Komutan becerisi:** halka doldukça komutanın tek vuruşluk becerisi açılır. Üstte güç çubuğu, sonda yıldızlı zafer ekranı ve ganimet var.
+- **Ordunun önünde padişah:** sefere kendin çıkarsan beyaz atınla, tuğların ve sancağınla savaş alanındasın.
+- **Kuşatma:** sekiz gün, üç sur parçası. Topa tut, lağım patlat, metris kaz, hücuma kalk. Vurulan sur gözünün önünde yıkılır.
+- **Kale savunması:** surların arkasındasın. Düşmanın niyeti önceden görünür: suru onar, top ateşi aç, kızgın yağ hazırla, huruç yap.
+- **Pehlivan meydanı:** Ordugâh'ta on rakiplik güreş merdiveni. El ense, paça ve boyunduruk birbirini yener.
+
 ## 2.79.0: Ordugâh
 
 - **Ordugâh: askerler ve komutanlar (88 özelliğin 38–52. maddeleri):** sol menüde yeni düğme. Yeniçeri, sipahi, topçu ve azap ocakları 3B olarak çadırların önünde durur; parmakla döndürülür.

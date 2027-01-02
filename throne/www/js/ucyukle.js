@@ -7,7 +7,7 @@ export const ucVar = () => { if (var2 == null) { try { const c = document.create
 export const ucIstek = () => { try { return localStorage.getItem(AD) !== "0"; } catch (e) { return true; } };
 export const ucAcik = () => ucIstek() && kotu < 3 && ucVar();
 export function ucKoy(a) { kotu = 0; try { localStorage.setItem(AD, a ? "1" : "0"); } catch (e) { /* kayıt kapalı */ } }
-const YOL = { meydan: () => import("./uc/meydan3.js"), savas: () => import("./uc/savas3.js"), yapi: () => import("./uc/yapi3.js"), imar: () => import("./uc/imar3.js"), atlas: () => import("./uc/atlas3.js"), sefer: () => import("./uc/sefer3.js"), payitaht: () => import("./uc/payitaht3.js"), ordugah: () => import("./uc/ordugah3.js") };
+const YOL = { meydan: () => import("./uc/meydan3.js"), savas: () => import("./uc/savas3.js"), yapi: () => import("./uc/yapi3.js"), imar: () => import("./uc/imar3.js"), atlas: () => import("./uc/atlas3.js"), sefer: () => import("./uc/sefer3.js"), payitaht: () => import("./uc/payitaht3.js"), ordugah: () => import("./uc/ordugah3.js"), kusat: () => import("./uc/kusat3.js") };
 export const ucAl = ad => YOL[ad]();
 // 3B düştü: hata konsola yazılır, oyun 2B ile sürer
 export function ucHata(yer, e) { kotu++; console.warn("3B kapandı (" + yer + "):", e && e.message || e); }

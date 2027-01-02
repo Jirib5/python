@@ -1,0 +1,66 @@
+// Kuşatma ve kale savunmasının 3B yüzü (2.80). Kural bilmez: kusatma.js günün olaylarını bildirir, sahne oynatır.
+import * as T from "./three.js";
+import { Sahne, rasgele, zar, tohum, k01, yum, kar } from "./sahne.js";
+import { Ordu, Sancak, yukDoku } from "./ordu.js";
+import { Efekt, Mermi } from "./efekt.js";
+import { arazi, agac, cadir, kopya, gurultu } from "./zemin.js";
+import { kale, merdiven, tabya, SUR } from "./kale3.js";
+import { Kalip } from "./kalip.js";
+import { dizilis } from "./meydan3.js";
+import { padisahKur } from "./padisah3.js";
+const KOL = { osm: ["yen", "aza", "sip"], eu: ["piyeu", "tufeu", "sueu"], rus: ["pirus", "okrus", "surus"], saf: ["pisaf", "oksaf", "susaf"], tatar: ["oktat", "oktat", "sutat"], fas: ["pifas", "tufas", "sufas"], reb: ["asi", "okasi", "suasi"] };
+const KES = [[-25.5, -18], [-9.5, -1.5], [12.5, 19.5]], ORT = KES.map(k => (k[0] + k[1]) / 2), TX = [-24, -3, 20], TZ = 15, TOP = [[-1.9, 0.9, 0.1], [0, 1.1, 0.5], [1.9, 0.9, 0.9]];
+// yağ kazanı: sur üstünde, üç ayak üzerinde
+function kazan() { const K = new Kalip(); for (let i = 0; i < 3; i++) { const a = i * 2.1; K.cubuk([Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55], [0, 1.9, 0], 0.05, "#4a3a2c", { n: 5 }); } K.torna([[0.1, 0.5], [0.5, 0.62], [0.62, 0.95], [0.56, 1.25], [0.62, 1.3]], "#33302e", { n: 14 }); K.boru(0.53, 0.53, 0.04, "#c9822c", { y: 1.18, n: 14 }); return K.bitir(); }
+export function kusat3(kap, o, { B, S: SA, kayip, yavas }) {
+  const td = tohum(o.p + o.n), rnd = rasgele(td), gr = gurultu(td % 977), kis = o.kis, sav = o.sav;
+  const yuk = (x, z) => { const d = Math.max(Math.abs(x) - 46, Math.abs(z + 6) - 44, 0); let y = (gr(x * 0.07, z * 0.07) - 0.5) * 0.3 * (z < SUR.z + 4 ? 0.1 : 1); if (d > 0) y += Math.pow(k01((d - 2) / 90), 1.3) * (7 + gr(x * 0.021, z * 0.021 + 5) * 30); return y; };
+  const S = new Sahne(kap, { hava: kis ? "kis" : sav ? "ikindi" : "aksam", kayip, yavas, yuk, kam: { x: 0, z: -3, egim: 0.42, yon: 0, uzak: 64, enaz: 16, encok: 120, sinir: [-44, 44, -38, 36], egimAz: 0.16 },
+    boyut: (w, h, k) => { const f = Math.tan(k.fov * Math.PI / 360); return sav ? { yon: Math.PI - 0.12, egim: 0.44, x: -2, z: -4, uzak: Math.min(74, Math.max(32 / (f * w / h), 30)) } : { yon: 0.1, egim: 0.33, x: -2, z: -9, uzak: Math.min(96, Math.max(33 / (f * w / h), 19 / f)) }; }, kademeIndi: () => or.seyrelt(0.7) });
+  S.golge(0, 0, 104, 74); const ince = S.kad > 0, sik = S.K.sik, C1 = new T.Color(), renk = (c, a, e, k) => c.set(a).lerp(C1.set(e), k01(k));
+  arazi(S, { en: 330, boy: 260, yuk, nx: ince ? 170 : 110, nz: ince ? 130 : 84, kare: 7, boya: (x, z, y, c) => { const g = gr(x * 0.11 + 9, z * 0.11), g2 = gr(x * 0.35, z * 0.35 + 4); if (kis) renk(c, "#dbe2e4", "#b9c3c2", g * 1.3 - 0.35); else { renk(c, "#b3a654", "#73903c", g * 1.5 - 0.3); if (g2 > 0.66) c.lerp(C1.set("#d8bd83"), (g2 - 0.66) * 2.4); } const ez = k01(1 - Math.abs(z - 2) / 18) * k01(1.4 - Math.abs(x) / 46); if (Math.abs(x) < 60) c.lerp(C1.set(kis ? "#a9aca4" : "#b8935a"), ez * 0.55); } });
+  const AG = { mese: [], kavak: [], cam: [] }; for (let i = 0, n = Math.round(230 * (0.5 + sik * 0.5)); i < n; i++) { const x = (rnd() - 0.5) * 270, z = (rnd() - 0.5) * 200; if (Math.abs(x) < 52 && z > -62 && z < 66 || gr(x * 0.045 + 20, z * 0.045) < 0.4) continue; AG[["mese", "mese", "kavak", "cam"][Math.floor(rnd() * 4)]].push([x, yuk(x, z) - 0.1, z, rnd() * 6.28, 0.9 + rnd() * 0.6, 0.86 + rnd() * 0.26]); } for (const [t, L] of Object.entries(AG)) if (L.length) kopya(S, agac(t, kis, ince), L, { koseli: true });
+  const duv = kale(S, rnd, { islam: ["osm", "saf", "tatar", "fas"].includes(SA.cult), kis, ince, kesit: KES });
+  kopya(S, cadir(B.col, true), [-40, -29, -14, 2, 17, 31, 42].map((x, i) => [x, yuk(x, 38 + (i % 2) * 5) - 0.1, 38 + (i % 2) * 5, 3.1, i === 3 ? 2.2 : 1.4]), { iki: true });
+  for (const x of TX) kopya(S, tabya(), [[x - 3.4, yuk(x, 12), 12.2, 0, 1], [x + 3.4, yuk(x, 12), 12.2, 0, 1]]);
+  const or = new Ordu(S, yukDoku(yuk, -110, -80, 220, 160, 192, 128)), ef = new Efekt(S, S.kad ? 460 : 260), mr = new Mermi(S), BR = [], SN = [], GEC = []; let zmn = 0;
+  const KB = KOL[B.cult] || KOL.eu, KS = KOL[SA.cult] || KOL.eu, n = k => Math.max(3, Math.round(k * sik)), ekle = (m, P, C, ek) => { const no = or.birlik({ olcek: 1.5, renk: C.col, ...ek }); or.diz(no, m, P, rnd); const u = { no, x: 0, z: 0, yon: Math.PI, hx: 0, hz: 0, y: 0, sag: 1, vt: -9, sev: -9, hiz: 7 }; BR.push(u); return u; }, san = (u, C, x, z, boy) => SN.push({ no: u.no, x, z, boy, renk: C.col, cult: C.cult }), yer = (u, x, z, yon) => { u.x = u.hx = u.ex = x; u.z = u.hz = u.ez = z; u.yon = yon; u.ey = yon; return u; };
+  const TP = TX.map(x => yer(ekle("top", TOP, B), x, TZ, Math.PI)), PI = ORT.map((x, i) => { const u = yer(ekle(KB[i === 1 ? 0 : i ? 1 : 0], dizilis(n(32), 8, 0.72, 0.92, rnd), B), x + (i - 1) * 2 + (i === 1 ? 3 : 0), 24, Math.PI); san(u, B, 0.2, 1.4, 1.3); return u; }), AR = ORT.map((x, i) => yer(ekle(KB[1], dizilis(n(24), 8, 0.72, 0.92, rnd), B), x + 9, 29 + (i % 2) * 2, Math.PI)), AT = [-1, 1].map(q => { const u = yer(ekle(KB[2], dizilis(n(12), 4, 1.25, 1.75, rnd), B), q * 34, 27, Math.PI); san(u, B, 0, 2, 1.1); return u; });
+  const MU = ORT.map((x, i) => { const u = yer(ekle(KS[i % 2], dizilis(n(11), 11, 0.72, 1, rnd).map(p => [p[0], p[1] * 0.4, p[2]]), SA), x, SUR.z + 0.2, 0); u.y = SUR.yuk - 0.45; u.sur = i; return u; }), KU = [[-33, 0], [-12.2, 1], [2, 0], [26, 1]].map(([x, i]) => { const u = yer(ekle(KS[i], dizilis(n(9), 9, 0.8, 1, rnd).map(p => [p[0], p[1] * 0.4, p[2]]), SA), x, SUR.z + 0.2, 0); u.y = SUR.yuk - 0.45; san(u, SA, 0, 0, 0.9); return u; });
+  const HU = yer(ekle(KS[2], dizilis(n(14), 5, 1.25, 1.75, rnd), SA), 8, SUR.z - 7, 0), bur = [[SA, 0], [B, 1]].map(([C, yn]) => { const u = yer(ekle(KS[0], [[0, 0, 2]], C), 22, SUR.z + 0.6, 0); u.y = yn ? -40 : SUR.yuk + 9.2; san(u, C, 0, 0, 2); return u; }); HU.sag = 0;
+  or.bitir(ince); void new Sancak(S, or, SN); const pad = o.pad ? padisahKur(S, { renk: B.col, yon: Math.PI, olcek: 1.9 }) : null;
+  // merdivenler hücumda dayanır; kazanlar surun üstünde
+  const mm = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), mg = merdiven(), MD = ORT.map(x => { const g = new T.Group(); for (const d of [-2.4, 0, 2.4]) { const m = new T.Mesh(mg, mm); m.position.set(d, 0, 0); g.add(m); } g.position.set(x, 0, SUR.z + 4.6); g.visible = false; S.s.add(g); return g; }), kg = kazan(), KZ = ORT.map(x => { const g = new T.Group(); for (const d of [-2, 2]) { const m = new T.Mesh(kg, mm); m.position.set(d, SUR.yuk - 0.45, SUR.z - 0.4); g.add(m); } g.position.x = x; g.visible = false; S.s.add(g); return g; });
+  const sur = [0, 0, 0], mdT = [-99, -99, -99], yagT = [-99, -99, -99]; let bitis = 0, zafT = 0; const son = (s, f) => GEC.push([zmn + s, f]), git = (u, x, z, hiz) => { u.hx = x; u.hz = z; u.hiz = hiz || 8; };
+  const gulle = (a, b, sr, yay, sonra) => { mr.at(zmn, a, b, sr, yay, false, 1.2); const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, yx = (b[0] - a[0]) / l, yz = (b[2] - a[2]) / l; ef.alev(zmn, a[0], a[1], a[2], yx, yz, 1.2); ef.duman(zmn, a[0], a[1], a[2], yx, yz, 6, 1.3); son(sr, () => sonra(b)); };
+  const tas = (b, k = 1) => { ef.toz(zmn, b[0], b[1], b[2], 10, 2 * k, "#d8cba9"); ef.sac(zmn, b[0], b[1], b[2], 16, 1.4 * k, "#a79a7c"); S.sars(0.6 * k); }, top = (b, k = 1) => { ef.toz(zmn, b[0], yuk(b[0], b[2]), b[2], 10, 1.7 * k, kis ? "#eef3f5" : "#b89a68"); ef.sac(zmn, b[0], yuk(b[0], b[2]), b[2], 16, 1.3 * k, "#6a4d2a"); };
+  const ok = (kimden, hx, hz, hy, adet) => { for (let i = 0; i < adet * sik; i++) { const a = [kimden.x + (zar() - 0.5) * 7, (kimden.y || 0) + 2, kimden.z]; mr.at(zmn + zar() * 0.7, a, [hx + (zar() - 0.5) * 7, hy, hz + (zar() - 0.5) * 4], 0.9, 6, true, 1); } kimden.vt = zmn; };
+  const A = {
+    S, surYer: i => S.ekran(ORT[i], SUR.yuk + (sav ? 4.2 : 3.4), SUR.z),
+    olay(R) {
+      const y = R.y == null ? 1 : R.y, x = ORT[y];
+      if (R.k === "top") { if (R.sus) return; for (let t = 0; t < 3; t++) for (let s = 0; s < 3; s++) son(t * 0.12 + s * 0.28, () => { const u = TP[t]; u.vt = zmn; gulle([u.x - TOP[s][0] * 1.5, 1.8, TZ - 4], [x + (zar() - 0.5) * 7, 1 + zar() * 5, SUR.z + 1.6], 0.55, 2.4, tas); }); }
+      else if (R.k === "lagim") { const z = SUR.z + (R.ok ? 1.5 : 9); son(0.3, () => { for (let i = 0; i < 9; i++) { ef.alev(zmn + i * 0.03, x + (zar() - 0.5) * 6, 1 + zar() * 2, z, 0, 0, 3.4); ef.at(zmn + i * 0.04, x + (zar() - 0.5) * 7, 1.5, z, { renk: "#3a3230", a: 0.7, boy: 2.6, sure: 2.2, hy: 5, buyu: 2.2 }); } tas([x, 2, z], 2); S.sars(R.ok ? 2.2 : 1); }); }
+      else if (R.k === "metris") for (let i = 0; i < 12; i++) son(i * 0.09, () => top([TX[i % 3] + (zar() - 0.5) * 9, 0, 9 + zar() * 3], 0.8));
+      else if (R.k === "hucum") {
+        const u = PI[y], v = AR[y]; mdT[y] = zmn; git(u, x, SUR.z + 5.4, 26); git(v, x, SUR.z + 11, 22); ok(MU[y], x, SUR.z + 7, 0.5, 20); son(0.9, () => { ok(v, x, SUR.z, SUR.yuk, 14); u.vt = zmn; }); if (yagT[y] > zmn - 8) for (let i = 0; i < 12; i++) son(0.9 + i * 0.07, () => { const q = x + (zar() - 0.5) * 7; ef.at(zmn, q, SUR.yuk - 1, SUR.z + 1.9, { renk: "#ffb13a", isik: 2, a: 2, boy: 0.5, sure: 1, hy: -2, hz: 1.6 }); ef.at(zmn, q, 1, SUR.z + 4, { renk: "#ff7a2a", isik: 1.8, a: 1, boy: 1.6, sure: 0.8, hy: 2.4, buyu: 1.6 }); });
+        for (let i = 0; i < 7; i++) son(0.9 + i * 0.16, () => { u.vt = zmn; ef.toz(zmn, x + (zar() - 0.5) * 7, 0.5, SUR.z + 4, 4, 1.4, "#cbb183"); }); son(1.55, () => { if (R.ok) { MU[y].sag = 0; git(u, x, SUR.z - 7, 15); git(v, x, SUR.z + 2, 15); bitis = 1; } else { u.sag *= 0.72; git(u, u.ex, u.ez, 24); git(v, v.ex, v.ez, 20); } });
+      }
+      else if (R.k === "onar") for (let i = 0; i < 8; i++) son(i * 0.09, () => ef.toz(zmn, x + (zar() - 0.5) * 7, zar() * 4, SUR.z + 1.4, 3, 1, "#e6dcc2"));
+      else if (R.k === "ates") for (let i = 0; i < 6; i++) son(i * 0.15, () => { const a = [[-44, -28, 22, 38][i % 4], SUR.yuk + 4, SUR.z + 4.6], h = TX[i % 3]; gulle(a, [h + (zar() - 0.5) * 8, 0.4, TZ + zar() * 9], 0.7, 3, top); });
+      else if (R.k === "yag") { yagT[y] = zmn; }
+      else { HU.sag = 1; yer(HU, 8, SUR.z + 1, 0); git(HU, 3, 12, 24); for (let i = 0; i < 8; i++) son(0.9 + i * 0.1, () => { HU.vt = zmn; top([3 + (zar() - 0.5) * 9, 0, 13 + zar() * 3], 0.9); if (R.ok && i % 2) ef.at(zmn, TX[1] + (zar() - 0.5) * 6, 1.4, TZ, { renk: "#ff8a35", isik: 2, a: 1, boy: 1.4, sure: 0.7, hy: 2.5, buyu: 1.5 }); }); son(1.9, () => { if (!R.ok) HU.sag = 0.4; git(HU, 8, SUR.z - 3, 24); son(1.3, () => { HU.sag = 0; }); }); }
+    },
+    son(al) { bitis = al ? 2 : 3; zafT = zmn; for (const u of al ? [...PI, ...AR, ...AT] : [...MU, ...KU]) u.sev = zmn + 1e3; if (!al) { for (const u of [...PI, ...AR, ...AT, ...TP]) { git(u, u.x * 1.1, 62, 9); } } },
+    ciz(z, goz, M, sakin) {
+      const dt = Math.min(0.1, Math.max(0, z - zmn)); zmn = z; for (let i = GEC.length - 1; i >= 0; i--) if (GEC[i][0] <= z) { const q = GEC.splice(i, 1)[0]; if (!sakin || GEC.length < 60) q[1](); }
+      for (let i = 0; i < 3; i++) { const h = Math.pow(1 - goz[i] / 100, 0.85) * 3.5; if (Math.abs(h - sur[i]) > 0.004) { sur[i] = sakin ? h : sur[i] + Math.sign(h - sur[i]) * Math.min(Math.abs(h - sur[i]), dt * 1.6); duv.parca[i].yik(sur[i]); } MU[i].y = SUR.yuk - 0.45 - k01((sur[i] - 1.6) / 1.4) * 5.6; MD[i].visible = z - mdT[i] < (bitis === 2 ? 1e3 : 3.4); KZ[i].visible = z - yagT[i] < 9 && sur[i] < 2.4; if (KZ[i].visible && !sakin && zar() < dt * 12) ef.at(z, ORT[i] + (zar() < 0.5 ? -2 : 2), SUR.yuk + 1, SUR.z - 0.4, { renk: "#e6e0d6", a: 0.4, boy: 0.6, sure: 1.4, hy: 2, buyu: 2 }); }
+      const as = k01(0.35 + M.as / 100 * 0.65), ga = k01(0.15 + M.gar / 100 * 0.85);
+      for (const u of BR) { const dx = u.hx - u.x, dz = u.hz - u.z, l = Math.hypot(dx, dz), ad = Math.min(l, u.hiz * dt); if (l > 0.02) { u.x += dx / l * ad; u.z += dz / l * ad; } const yur = l > 0.15 ? 1 : 0, hy = yur ? Math.atan2(dx, dz) : u.ey; let f = (hy - u.yon) % 6.2832; if (f > Math.PI) f -= 6.2832; if (f < -Math.PI) f += 6.2832; u.yon += f * (1 - Math.exp(-dt * 7)); or.kon(u.no, u.x, u.z, u.yon); const D = or.hal(u.no), v = z - u.vt; D.x = sakin ? 0 : yur; D.y = v >= 0 && v < 0.5 ? Math.sin(Math.PI * v / 0.5) : 0; const kl = PI.includes(u) || AR.includes(u) || AT.includes(u) ? as : MU.includes(u) || KU.includes(u) ? ga : 1, s = u.sag * kl; D.z = s > 0.995 ? 9 : s; D.w = !sakin && (u.sev > z || z - u.sev < 1.6) ? 1 : 0; or.ek(u.no).y = u.y || 0; if (yur && !sakin && zar() < dt * 16 * sik) ef.toz(z, u.x + (zar() - 0.5) * 5, yuk(u.x, u.z), u.z, 1, 1, kis ? "#eef3f5" : "#cbb183"); }
+      if (bitis === 2) { const k = yum((z - zafT) / 1.4); bur[0].y = SUR.yuk + 9.2 - 12 * k; bur[1].y = k > 0.5 ? SUR.yuk + 9.2 - 6 * (1 - yum((k - 0.5) * 2)) : -40; if (k > 0.5) bur[0].sag = 0; }
+      if (!S.elle && !sakin) { S.g.x = S.ilk.x + Math.sin(z * 0.16) * 2.2; S.g.yon = S.ilk.yon + Math.sin(z * 0.13) * 0.05; }
+      if (pad) pad.kare(-10, 20.5, yuk, z, dt, sakin, bitis === 2); or.U.uT.value = ef.U.uT.value = mr.U.uT.value = z; S.kare(performance.now());
+    }, birak() { GEC.length = BR.length = 0; mg.dispose(); kg.dispose(); mm.dispose(); S.birak(); }, rapor: () => ({ ...S.rapor(), asker: or.er }),
+  };
+  for (const p of duv.parca) p.yik(0); return A;
+}

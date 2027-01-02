@@ -117,6 +117,7 @@ import { fisekAc, fisekVar, fisekNiye } from "./fisek.js";
 import { surekAc, surekOn, surekKapat, surekVar } from "./surek.js";
 import { ihsanEt, daireCiz } from "./canlidaire.js";
 import { sulhAc, sulhOn, sulhKapat } from "./sulh.js";
+import { kusatUygun, kusatAc, kusatYaz, kusatKapat } from "./kusatma.js";
 import { meydanUygun, meydanBilgi, meydanAc, meydanKapat } from "./meydan.js";
 import { savasYaz, denizYaz } from "./realm.js";
 import { harita88Ay } from "./harita88.js";
@@ -261,7 +262,7 @@ zehirBagla((sus, bit) => {
   zehirAc(G).then(r => { if (G !== g0) return; U.busy = mesgul; if (!U.open) return; const z = zehirYaz(G, r); saveRealm(); renderAll(); if (z.died || z.kurtuldu || !sus || !G.court.p[sus] || !G.court.p[sus].alive) return bit(z); showCourt(afterScene(G, sus), G, () => { saveRealm(); renderAll(); bit(z); }); });
 });
 topBagla((p, bit) => U.open ? topMasa(p, bit) : bit());
-export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); savasKapat(); U.battle = null; haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
+export function closeRealm() { odaKapat(); sulhKapat(); topKapat(); surekKapat(); mahyaKapat(); casusKapat(); sarnicKapat(); zehirKapat(); delilKapat(); kacisKapat(); tutulmaKapat(); harmanKapat(); kanatKapat(); dumenKapat(); lagimKapat(); narhKapat(); yanginKapat(); raporKapat(); fasilKapat(); meydanKapat(); kusatKapat(); savasKapat(); U.battle = null; haritaKapat(); isleriKapat(); document.documentElement.classList.remove("saltanat");
   if (G && U.mode === "play") saveRealm();
   U.open = false; U.auto = false;
   el("realm").hidden = true;
@@ -642,11 +643,14 @@ function nextMonth() {
   U.snap = snapshot();
   const mv0 = seasonOf(G.m);
   const res = endMonth(G), mb = meydanUygun(G, res, monthIdx(G));
-  if (!mb) return ayDevam(res, mv0);
+  if (!mb) {
+    const kb = kusatUygun(G), g1 = G; if (!kb) return ayDevam(res, mv0); G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat();
+    return kusatAc(kb).then(r => { if (G !== g1 || !U.open) return; if (r) kusatYaz(G, kb, r); ayDevam(res, mv0); });
+  }
   // büyük kara savaşı: sonuç divana yansımadan önce oyuncu meydana inebilir
   let I; try { I = meydanBilgi(G, mb); } catch (e) { console.error(e); return ayDevam(res, mv0); }   // meydan kurulamazsa ay yine döner
   const g0 = G; G.court.meydan = monthIdx(G); if (haritaAcik()) haritaKapat(); payitahtKapat(); ordugahKapat();   // savaş kendi sahnesinde; iki 3B sahne aynı anda açık kalmaz
-  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; ayDevam(res, mv0); });
+  meydanAc(I).then(r => { if (G !== g0 || !U.open) return; if (r) (I.deniz ? denizYaz : savasYaz)(G, mb, I.s, r); if (r && r.para) G.c[G.player].gold -= r.para; if (r && r.gan) G.c[G.player].gold += r.gan; ayDevam(res, mv0); });
 }
 function ayDevam(res, mv0) {
   if (G.court) ayIsle(G, res);

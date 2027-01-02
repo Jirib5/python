@@ -90,15 +90,15 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 ## F. Savaş
 
 - [x] 53. Saf düzeni ve emirler
-- [ ] 54. 3B muharebe, ok yağmuru
-- [ ] 55. Kuşatma
-- [ ] 56. Kale savunması
-- [ ] 57. Deniz savaşı
-- [ ] 58. Taktik kartları
-- [ ] 59. Komutan becerisi düğmesi
-- [ ] 60. Güç çubuğu ve zafer ekranı
-- [ ] 61. Ordunun önünde padişah
-- [ ] 62. Pehlivan meydanı
+- [x] 54. 3B muharebe, ok yağmuru
+- [x] 55. Kuşatma
+- [x] 56. Kale savunması
+- [x] 57. Deniz savaşı
+- [x] 58. Taktik kartları
+- [x] 59. Komutan becerisi düğmesi
+- [x] 60. Güç çubuğu ve zafer ekranı
+- [x] 61. Ordunun önünde padişah
+- [x] 62. Pehlivan meydanı
 
 ## G. Padişah ve kuşam
 

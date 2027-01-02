@@ -48,6 +48,7 @@ const LIS = () => [
     [_t("Komutanlar"), "yildiz", "ordugah", "kom", YN, _t("paşa serdar yetenek hüner seviye")],
     [_t("Ordu kur"), "kalkan", "ordugah", "ordu", YN, _t("sefer asker serdar")],
     [_t("Yaralılar"), "lale", "ordugah", "sifa", YN, _t("şifahane iyileştir")],
+    [_t("Pehlivan meydanı"), "tac", "ordugah", "gures", YN, _t("güreş yağlı rakip başpehlivan")],
     [_t("Payitahtı büyüt"), "cekic", "payitaht", "", IM, _t("ev saray yol inşa şehir")],
     [_t("Cami, köprü, çeşme"), "cekic", "!hassa", "", IM, _t("yapı mimar sinan inşa")],
     [_t("Kanal kazdır"), "cekic", "kazi", "", IM, _t("süveyş don volga haliç köprü")],

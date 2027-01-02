@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.79.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.80.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,13 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.80.0 (lucid-dirac): - **Kaynak yatakları:** haritada zahire, kereste, taş ve demir yatakları var. Kol gönder, yatağı tut, yükü getir.
+- **Taktik kartları:** meydan ve deniz savaşına dört kart götürülür: kös, yaylım, kanat, ok yağmuru, metris, pusu, gülbank, humbara.
+- **Komutan becerisi:** halka doldukça komutanın tek vuruşluk becerisi açılır. Üstte güç çubuğu, sonda yıldızlı zafer ekranı ve ganimet var.
+- **Ordunun önünde padişah:** sefere kendin çıkarsan beyaz atınla, tuğların ve sancağınla savaş alanındasın.
+- **Kuşatma:** sekiz gün, üç sur parçası. Topa tut, lağım patlat, metris kaz, hücuma kalk. Vurulan sur gözünün önünde yıkılır.
+- **Kale savunması:** surların arkasındasın. Düşmanın niyeti önceden görünür: suru onar, top ateşi aç, kızgın yağ hazırla, huruç yap.
+- **Pehlivan meydanı:** Ordugâh'ta on rakiplik güreş merdiveni. El ense, paça ve boyunduruk birbirini yener.
 - 2.79.0 (lucid-dirac): - **Ordugâh: askerler ve komutanlar (88 özelliğin 38–52. maddeleri):** sol menüde yeni düğme. Yeniçeri, sipahi, topçu ve azap ocakları 3B olarak çadırların önünde durur; parmakla döndürülür.
 - Her ocakta beş kademe var. Kademe, kuşam ve silah değişince 3B askerin kılığı da değişir. Eğitim sırası üç iş alır; asker bir üst kademeye çıkarılabilir.
 - Her birliğin üç silahı ve dört zırhı var; demir ve altınla alınır, meydan, kuşatma ve dayanıklılığı değiştirir.

@@ -17,7 +17,7 @@ const top = (K, x, y, z, r, renk, o = {}) => K.kure(r, renk, { x, y, z, n: o.n |
 const koyult = (c, k) => "#" + new T.Color(c).multiplyScalar(k).getHexString();
 
 // ---- baş: yüz, sakal, kulak
-function yuz(K, q, o) {
+export function yuz(K, q, o) {
   const y = 1.63, n = q ? 18 : 8, t = o.ten || TEN, s = o.sakal || "#2c1d14", bu = o.sakalBoy || 0;
   sar(K, [[0, y - 0.19, -0.015, 0.058, 0.06], [0, y - 0.13, 0.0, 0.062, 0.066]], t, { n: q ? 12 : 6 });
   sar(K, [[0, y - 0.135, 0.032, 0.03, 0.03], [0, y - 0.115, 0.022, 0.058, 0.062], [0, y - 0.07, 0.008, 0.075, 0.086], [0, y - 0.01, 0, 0.083, 0.098], [0, y + 0.05, -0.004, 0.084, 0.1], [0, y + 0.1, -0.008, 0.07, 0.085], [0, y + 0.13, -0.01, 0.03, 0.04]], t, { n });
@@ -48,7 +48,7 @@ function baslik(K, M, tur, q, o) {
   else if (tur === "kalpak") { K.torna([[0.115, 0], [0.13, 0.05], [0.13, 0.11], [0.108, 0.14]], (o.kurk || "#4b3423"), { y: y + 0.05, n, sz: 1.08 }); K.torna([[0.1, 0], [0.085, 0.08], [0.03, 0.13], [0, 0.135]], o.kulah || "#a2263f", { y: y + 0.18, n, sz: 1.06 }); if (sus) sorguc(K, M, 0.05, y + 0.15, 0.12, 0.9 + sus * 0.3); }
 }
 // ---- el: avuç ve bükülü parmaklar
-function el(K, x, y, z, q, don = 1) { top(K, x, y, z, 0.036, TEN, { sy: 1.1, sx: 0.8, n: q ? 10 : 5, m: q ? 7 : 4 }); if (q) for (let i = 0; i < 4; i++) sar(K, [[x - don * 0.012, y + 0.024 - i * 0.017, z + 0.024, 0.0095], [x - don * 0.026, y + 0.023 - i * 0.017, z + 0.044, 0.0095], [x + don * 0.004, y + 0.021 - i * 0.017, z + 0.05, 0.008]], koyult(TEN, 0.98 - i * 0.015), { n: 6, yan: [0, 1, 0] }); }
+export function el(K, x, y, z, q, don = 1, TN = TEN) { top(K, x, y, z, 0.036, TN, { sy: 1.1, sx: 0.8, n: q ? 10 : 5, m: q ? 7 : 4 }); if (q) for (let i = 0; i < 4; i++) sar(K, [[x - don * 0.012, y + 0.024 - i * 0.017, z + 0.024, 0.0095], [x - don * 0.026, y + 0.023 - i * 0.017, z + 0.044, 0.0095], [x + don * 0.004, y + 0.021 - i * 0.017, z + 0.05, 0.008]], koyult(TN, 0.98 - i * 0.015), { n: 6, yan: [0, 1, 0] }); }
 function kol(K, M, om, di, e, q, o) {
   const n = q ? 12 : 6, yan = Math.sign(om[0]); sar(K, [[om[0] * 0.86, om[1] + 0.02, om[2], 0.066, 0.066], [om[0] + yan * 0.015, om[1] - 0.03, om[2], 0.069, 0.069], [(om[0] + di[0]) / 2, (om[1] + di[1]) / 2, (om[2] + di[2]) / 2, 0.06, 0.06], [di[0], di[1], di[2], 0.056, 0.056], [(di[0] + e[0] * 2) / 3, (di[1] + e[1] * 2) / 3, (di[2] + e[2] * 2) / 3, 0.049, 0.049], [e[0] * 0.92 + di[0] * 0.08, e[1] * 0.92 + di[1] * 0.08, e[2] * 0.92 + di[2] * 0.08, 0.045, 0.045]], o.kol, { n, kiv: q ? 0.05 : 0, kat: 5 });
   if (o.zirh > 1) { const a = 0.35, b = 0.92, P = u => [di[0] + (e[0] - di[0]) * u, di[1] + (e[1] - di[1]) * u, di[2] + (e[2] - di[2]) * u]; sar(M, [[...P(a - 0.3), 0.05], [...P(a), 0.061], [...P(0.7), 0.057], [...P(b), 0.051]], (u, v) => v < 0.1 || v > 0.9 ? ALT : CEL, { n, acik: 1 }); }
