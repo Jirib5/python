@@ -54,7 +54,7 @@ import { tabiMonth, tabiHtml, tabiAct } from "./tabi.js";
 import { seyirMonth, seyirHtml } from "./seyir.js";
 import { celaliMonth, celaliHtml, celaliAct } from "./celali.js";
 import { canContinue, continueDynasty, dynLine } from "./hanedan.js";
-import { imarMonth, openImar } from "./imar.js";
+import { imarMonth, openImar, duzBasla } from "./imar.js";
 import { devranMonth } from "./devran.js";
 import { imarSayfa, imarCiz, imarIs } from "./imarsayfa.js";
 import { tophaneSayfa, tophaneCiz, tophaneTut, tophaneBirak, tophaneSec, tophaneOldu, atolyeOldu, silahOldu } from "./tophanesayfa.js";
@@ -1523,6 +1523,20 @@ function relationsModal0() {
     + hub("rel", grp.filter(g => g[3].length).map(([id, ic, t, list]) => ({ id, icon: ic, label: t, badge: list.length, html: `<div class="pn-rels">${list.map(row).join("")}</div>` })));
   modal(_t("Dış ilişkiler"), `<div class="rpx pn">${head}${html}</div>`, [{ text: _t("Kapat") }], "", true); $("modal").classList.add("rwm", "wide"); yanDiz($("m-body"), "rel");
 }
+// 3B atlasın düğmeleri (atlas.js): yeni kural yok, sayfalardaki aynı emirler çağrılır
+function atlasYap(a) {
+  if (a === "hasat") return mevsimBas("insa");
+  if (a === "sur") { const e = fortify(G, G.player, COUNTRIES.osm.cap); if (e) { toast(e); return sound("hit"); } sound("chime"); }
+  if (a === "saray") { if (!duzBasla(G, "saray")) return sound("hit"); sound("wood"); toast(_t("Temel atıldı. Ustalar iş başında.")); }
+  saveRealm(); renderAll();
+}
+function atlasDis(k, c) {
+  const bit = () => { checkNisan(); saveRealm(); renderAll(); haritaTazele(); }, run = () => { const r = diplo(G, k, G.player, c); closeModal(); toast(r.text); sound(r.ok ? "chime" : "hit"); bit(); };
+  if (k === "war" && kilitli("sefer")) return;
+  if (k === "war") return modal(_t`${devlet(COUNTRIES[c].short)} ile savaş?`, _t("Savaş ilan edersen müttefikleri de sana karşı girebilir.") + (allied(G, G.player, c) ? _t(" Müttefikine ihanet şanını lekeler.") : "") + (tradeWith(G, G.player, c) ? _t(" Ticaret antlaşman bozulur.") : ""), [{ text: _t("Savaş ilan et"), main: true, fn: run }, { text: _t("Vazgeç"), small: true }]);
+  if (k === "peace" && G.court.sehzade) return sulhMasa(c, false, bit);
+  run();
+}
 function relAct(k, c, sayfa) {   // sayfa: Arz Odası'ndan geldi; elçi küreden gider, liste açılmaz
   const geri = () => sayfa ? renderSayfa() : relationsModal();
   const run = () => { const r = diplo(G, k, G.player, c); toast(r.text); if (sayfa) { sound("nal"); arzOldu(G, k, c, r.ok); } else sound(r.ok ? "chime" : "hit"); checkNisan(); renderAll(); saveRealm(); geri(); };
@@ -1701,7 +1715,7 @@ function act0(name, arg) {
   }
   if (name === "birak") { const r = hepsiniBirak(G, false); sound("page"); if (r && r.died) return reignEnd(); toast(_t("Sadrazam işleri aldı.")); saveRealm(); return renderAll(); }
   if (name === "ajanda") return G.court ? ajandaModal() : null;
-  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p) });
+  if (name === "harita") return haritaAc(G, U.sonAy && U.sonAy.g === G ? U.sonAy : null, { hedef: orderTarget, kaydet: () => { saveRealm(); renderSide(); }, sefer: p => act("sefer", p), seferVar: p => seferAcilir(p), yap: atlasYap, dis: atlasDis, dk: saatDk });
   if (name === "cancel") { U.target = null; U.preview = null; setHint(""); return; }
   if (name === "move" || name === "ship" || name === "sail") return targetModal(name, +arg);
   if (name === "sideclose") return closeSide();

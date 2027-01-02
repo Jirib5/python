@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.75.0: 3B atlas ve İstanbul kasabası
+
+- **3B atlas:** Harita düğmesi artık beş devletin adalarını üç boyutlu gösteren bir atlas açar: Osmanlı, Habsburg, Kırım, Venedik, Safevi. Tek parmak kaydırır, iki parmak yakınlaştırır ve döndürür.
+- **İstanbul kasabası:** Surlar, Hasat ve ambar, Saray ayrı ayrı gelişir. Sağ panel şimdiki ve sonraki hâli, bedeli ve süreyi gösterir; yaptırınca yapı gözünün önünde kurulur. Saray Altın kubbe olunca kubbeler yaldızlanır.
+- **Devletler:** bir adaya dokununca hükümdarı, ilişkisi, gücü ve elçi işleri (hediye, ticaret, ittifak, savaş, barış, haraç) tek panelde durur. Devletler arası çizgiler savaşı, ittifakı, ticareti ve tarafsızlığı renk, biçim ve simgeyle söyler.
+- **Düz harita yerinde:** şehirler, ordular ve gemiler "Şehirler" düğmesindedir. Cihaz 3B açamazsa düz harita kendiliğinden açılır.
+- Atlasın resimleri yalnız ekran ilk açılınca iner (yaklaşık 4,3 MB) ve sonraki sürümlerde yeniden inmez.
+- Bedeller, süreler, kurallar ve kayıtlar değişmedi.
+
 ## 2.74.0: İnşa ve imar: yeni görünüm
 
 - **Büyük yapılar yeni görsel ölçüye göre yeniden düzenlendi:** kamera dört aşamada aynı yerde durur, yalnız yapı ilerler: temel, duvar, kubbe, açılış. Açılışta kızıl halı, otağlar, sancaklar ve halk vardır.

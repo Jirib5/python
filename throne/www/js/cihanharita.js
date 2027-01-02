@@ -7,6 +7,9 @@ import { sound } from "./audio.js";
 import { azHareket } from "./canli.js";
 import { COUNTRIES, PROV } from "./world.js";
 import { GEO, pxy, nodeXY, landPath, seaPath, atWar, allied, recallFleet } from "./realm.js";
+import { atlasAc, atlasAcik, atlasKapat, atlasGeri, atlasTazele } from "./atlas.js";
+import { ucAcik, ucIstek, ucVar } from "./ucyukle.js";
+import { toast } from "./ui.js";
 import { drawWorld, cam, clampCam, focusOn, screenToWorld, hitTest, kfmt } from "./worldmap.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -21,12 +24,14 @@ function kur() {
     <div class="rwi-bar"><div><b>${esc(_t("Cihan haritası"))}</b><small id="rwm-s"></small></div>
       <div class="rwi-z"><button type="button" class="b s" data-rwm="+" aria-label="${esc(_t("Yakınlaştır"))}">+</button><button type="button" class="b s" data-rwm="-" aria-label="${esc(_t("Uzaklaştır"))}">−</button></div>
       <button type="button" class="b s" data-rwm="ay" id="rwm-ay" hidden>▶ ${esc(_t("Geçen ay"))}</button>
+      <button type="button" class="b s" data-rwm="3b" id="rwm-3b" hidden>${esc(_t("Atlas"))}</button>
       <button type="button" class="b s" data-rwm="x">${esc(_t("Saraya dön"))}</button></div>
     <div class="rwi-info" id="rwm-info" hidden></div><p class="rwi-hint" id="rwm-h"></p>`;
   document.getElementById("realm").appendChild(kok); cv = kok.querySelector("canvas");
   kok.addEventListener("click", e => {
     const b = e.target.closest("[data-rwm]"); if (!b) return; const k = b.dataset.rwm; sound("click");
     if (k === "x") return haritaKapat();
+    if (k === "3b") return atlasGoster();
     if (k === "ay") return oynat();
     if (k === "i") { if (H.T) return vazgec(); H.sel = null; return bilgi(); }
     if (k === "ver") return emirVer();
@@ -60,7 +65,7 @@ function kur() {
   };
   cv.addEventListener("pointerup", kalk); cv.addEventListener("pointercancel", kalk);
   cv.addEventListener("wheel", e => { e.preventDefault(); yakin(Math.exp(-e.deltaY * 0.0015), ...yer(e)); }, { passive: false });
-  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape" && document.getElementById("modal").hidden) { e.stopImmediatePropagation(); if (H.T) vazgec(); else haritaKapat(); } }, true);
+  document.addEventListener("keydown", e => { if (H.open && e.key === "Escape" && document.getElementById("modal").hidden) { e.stopImmediatePropagation(); if (atlasAcik()) { if (!atlasGeri()) haritaKapat(); } else if (H.T) vazgec(); else haritaKapat(); } }, true);
 }
 function yakin(k, x, y) {   // imlecin altındaki yer yerinde kalır
   cam.tx = null; H.hiz = null; H.git = null;
@@ -140,7 +145,7 @@ function emirVer() {
   document.getElementById("rwm-h").textContent = _t("Emir verildi: ") + PROV[T.p].name;
 }
 function dongu() {
-  if (!H.open) return;
+  if (!H.open || atlasAcik()) { H.don = false; return; }
   const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
   if (w && h) {
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
@@ -177,12 +182,24 @@ function oynat() {
 // em: { hedef(T, sehir) → hata metni ya da null, kaydet() } · yoksa harita yalnız bakmak içindir
 export function haritaAc(g, ay = null, em = null) {
   kur(); if (H.open) return;
-  H.g = g; H.em = em; H.sel = null; H.A = null; H.T = null; H.yol = null; H.open = true; H.t0 = performance.now(); kok.hidden = false; bilgi(); ozet();
-  H.ay = ay && ay.moves.length + ay.battles.length + ay.conquests.length ? ay : null;
-  document.getElementById("rwm-ay").hidden = !H.ay;
-  const b = PROV[COUNTRIES[g.player].cap]; cam.tx = null; dur(); H.son = 0; { const z = Math.max(0.85, Math.min(1.3, cv.clientWidth / 1100)); focusOn(b.x, b.y, azHareket() ? z : z * 0.86); if (!azHareket()) H.git = [b.x, b.y, z]; }
-  if (H.ay && !H.ay.izlendi && !azHareket()) { H.ay.izlendi = true; oynat(); }
-  sound("story"); requestAnimationFrame(dongu);
+  H.g = g; H.em = em; H.open = true; kok.hidden = false; H.ay = ay && ay.moves.length + ay.battles.length + ay.conquests.length ? ay : null;
+  const uc = atlasOlur(); document.getElementById("rwm-3b").hidden = !uc; sound("story");
+  if (uc) atlasGoster(); else { duzHarita(); if (!uyardi && em && em.yap && ucIstek() && !ucVar()) { uyardi = true; toast(_t("Bu cihaz 3B atlası açamıyor, düz harita açıldı.")); } }
 }
-export function haritaTazele() { if (H.open) bilgi(); }   // dışarıda bir emir verildi: açık kart yenilensin
-export function haritaKapat() { H.open = false; H.A = null; if (kok) kok.hidden = true; }
+// 2.75: padişah haritayı önce 3B atlas olarak görür; şehirler ve ordular düz haritada. 3B açılamazsa düz harita kendiliğinden gelir.
+let uyardi = false;
+const atlasOlur = () => !!(H.em && H.em.yap && H.g.player === "osm" && H.g.court && ucAcik() && typeof DecompressionStream !== "undefined");
+function atlasGoster() {
+  const em = H.em; H.T = null; H.yol = null; H.A = null;
+  atlasAc(kok, H.g, { yap: em.yap, dis: em.dis, dk: em.dk, cik: haritaKapat, sehir: c => { atlasKapat(); duzHarita(c); } }, () => { document.getElementById("rwm-3b").hidden = !atlasOlur(); duzHarita(); toast(_t("3B atlas açılamadı, düz harita açıldı.")); });
+}
+function duzHarita(c) {
+  const g = H.g; H.sel = null; H.A = null; H.T = null; H.yol = null; H.t0 = performance.now(); bilgi(); ozet();
+  document.getElementById("rwm-ay").hidden = !H.ay;
+  const b = PROV[COUNTRIES[c || g.player].cap]; cam.tx = null; dur(); H.son = 0; { const z = Math.max(0.85, Math.min(1.3, cv.clientWidth / 1100)); focusOn(b.x, b.y, azHareket() ? z : z * 0.86); if (!azHareket()) H.git = [b.x, b.y, z]; }
+  if (c) { H.sel = { p: COUNTRIES[c].cap }; bilgi(); }
+  else if (H.ay && !H.ay.izlendi && !azHareket()) { H.ay.izlendi = true; oynat(); }
+  if (!H.don) { H.don = true; requestAnimationFrame(dongu); }
+}
+export function haritaTazele() { if (H.open) { if (atlasAcik()) atlasTazele(); else bilgi(); } }   // dışarıda bir emir verildi: açık kart yenilensin
+export function haritaKapat() { H.open = false; H.A = null; atlasKapat(); if (kok) kok.hidden = true; }
