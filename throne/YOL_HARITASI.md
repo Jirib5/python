@@ -21,6 +21,7 @@ Tek oyun: şehzade küçükken başlar, büyür; baban ölünce saraya ilk varan
 7. **Yavaş hatta açılış.** Ana paket 4 MB; İngilizce metin ve padişahlık ayrı parçalarda. *Yapıldı.*
 
 ## Bitenler (son partiler)
+- 2.77.0: Ordular ekranı ve keşif.
 - 2.76.0: Sur şantiyesi, kuşatma ve onarım 3B'de.
 - 2.75.0: 3B atlas ve İstanbul kasabası.
 - 2.74.0: İnşa ve imar: yeni görünüm.

@@ -17,53 +17,54 @@ Durum: [x] bitti · [~] sürüyor · [ ] sırada. Satırın sonundaki ad, işi �
 - Kural dosyası ayrı, ekran dosyası ayrı, 3B çizim `js/uc/` altında; 3B yalnız sahne açılınca iner, ön belleğe yazılmaz, kapanınca boşaltılır.
 - Gerçek parayla satın alma, VIP, sohbet ve sunucu gerektiren iş yok. İnsan sesi yok.
 - Bir özelliğin tek yeri olur; var olan sayfa genişletilir, aynı işi yapan ikinci sayfa açılmaz. Az yazı, çok resim. Önce yatay telefon (844×390).
+- **Yalnız yatay ekran** (Kerem Kaya, 2027-01-02): mağaza sürümünde dik ekran olmayacak; dik düzen için ayrı tasarım ve deneme yapılmaz.
 - Metinler `_t` ile geçer, `en` çevirisi eklenir; sürüm config.js, sw.js, index.html ve package.json'da birlikte yükselir.
 
 ## A. Saray ve bina
 
-- [ ] 1. Ana bina (saray) seviyesi öteki binaların sınırını açar
-- [ ] 2. Her binanın kendi seviyesi
-- [ ] 3. Yükseltme şartı
-- [ ] 4. İnşaat süresi: dolan halka ve kalan zaman
-- [ ] 5. Usta ekibi ve sıra (aynı anda 2)
-- [ ] 6. Seviyeyle değişen görünüm
-- [ ] 7. “Seviye yükseldi” anı
-- [ ] 8. Binanın üstünde ad, seviye, yıldız
-- [ ] 9. Binaya dokununca küçük menü
-- [ ] 10. Bina sayfası: verdiği güç ve sonraki seviye
-- [ ] 11. Binayı elle yerleştirme (kareli zemin)
-- [ ] 12. Süs yapıları
-- [ ] 13. Yeni bölge açma (sisli alan)
-- [ ] 14. Sur, kule, kapı kurma
-- [ ] 15. Kapıyı açıp kapatma, sur onarımı
-- [ ] 16. Büyük eser inşası, iskele adımları
+- [~] 1. Ana bina (saray) seviyesi öteki binaların sınırını açar (lucid-dirac)
+- [~] 2. Her binanın kendi seviyesi (lucid-dirac)
+- [~] 3. Yükseltme şartı (lucid-dirac)
+- [~] 4. İnşaat süresi: dolan halka ve kalan zaman (lucid-dirac)
+- [~] 5. Usta ekibi ve sıra (aynı anda 2) (lucid-dirac)
+- [~] 6. Seviyeyle değişen görünüm (lucid-dirac)
+- [~] 7. “Seviye yükseldi” anı (lucid-dirac)
+- [~] 8. Binanın üstünde ad, seviye, yıldız (lucid-dirac)
+- [~] 9. Binaya dokununca küçük menü (lucid-dirac)
+- [~] 10. Bina sayfası: verdiği güç ve sonraki seviye (lucid-dirac)
+- [~] 11. Binayı elle yerleştirme (kareli zemin) (lucid-dirac)
+- [~] 12. Süs yapıları (lucid-dirac)
+- [~] 13. Yeni bölge açma (sisli alan) (lucid-dirac)
+- [~] 14. Sur, kule, kapı kurma (lucid-dirac)
+- [~] 15. Kapıyı açıp kapatma, sur onarımı (lucid-dirac)
+- [~] 16. Büyük eser inşası, iskele adımları (lucid-dirac)
 
 ## B. Kaynak
 
-- [ ] 17. Ayrı kaynaklar: odun, taş, demir, zahire
-- [ ] 18. Biriken kaynağı dokunup toplama
-- [ ] 19. Üretim binaları
-- [ ] 20. Depo sınırı
-- [ ] 21. Kaynak yatakları haritada
-- [ ] 22. Haritadan kaynak toplama
-- [ ] 23. Üst şeritte kaynak ve aylık artış
+- [~] 17. Ayrı kaynaklar: odun, taş, demir, zahire (lucid-dirac)
+- [~] 18. Biriken kaynağı dokunup toplama (lucid-dirac)
+- [~] 19. Üretim binaları (lucid-dirac)
+- [~] 20. Depo sınırı (lucid-dirac)
+- [~] 21. Kaynak yatakları haritada (lucid-dirac)
+- [~] 22. Haritadan kaynak toplama (lucid-dirac)
+- [~] 23. Üst şeritte kaynak ve aylık artış (lucid-dirac)
 
 ## C. Harita
 
-- [ ] 24. Yakınlaşan tek harita
-- [ ] 25. Sis ve keşif kolu
+- [x] 24. Yakınlaşan tek harita (2.77.0)
+- [x] 25. Sis ve keşif kolu (2.77.0)
 - [x] 26. Orduyu seç, hedefe dokun, yol
 - [x] 27. Durdur, yürüt, hızlandır
-- [ ] 28. Kenarda komutan portreleri
-- [ ] 29. Şehir etiketi: asker, kale, top
-- [ ] 30. Küçük harita ve pusula
-- [ ] 31. Şehir arama
-- [ ] 32. Renkli sınırlar
-- [ ] 33. Kazanma ihtimali
-- [ ] 34. Yolda haber şeridi
-- [ ] 35. Eşkıya ve küçük hedefler
-- [ ] 36. Orduların tek hedefte buluşması
-- [ ] 37. Haritada etkinlik noktaları
+- [x] 28. Kenarda komutan portreleri (2.77.0)
+- [x] 29. Şehir etiketi: asker, kale, top (2.77.0)
+- [x] 30. Küçük harita ve pusula (2.77.0)
+- [x] 31. Şehir arama (2.77.0)
+- [x] 32. Renkli sınırlar (2.77.0)
+- [x] 33. Kazanma ihtimali (2.77.0)
+- [x] 34. Yolda haber şeridi (2.77.0)
+- [x] 35. Eşkıya ve küçük hedefler (2.77.0)
+- [x] 36. Orduların tek hedefte buluşması (2.77.0)
+- [x] 37. Haritada etkinlik noktaları (2.77.0)
 
 ## D. Ordu
 

@@ -23,6 +23,15 @@
 - 0.8'deki her şey sürer: akan saat ve duraklatma, zihinsel/bedensel yorgunluk, sağlık, uyku, günde en çok 30 dk gündüz dinlenmesi, otomatik kayıt, bahçe sahnesi, 19:00 aile sofrası. Enerji barı ve "Günü bitir" yoktur.
 - Kayıt anahtarı `throne_save_v09`; 0.7/0.8 kayıtları (`throne_save_v07_1566`) ilk açılışta okunur.
 
+## 2.77.0: Ordular ekranı ve keşif
+
+- **Ordular ekranı:** gerçek şehir yerleriyle üç boyutlu sefer haritası. Orduna dokun, hedef şehre dokun; yol, varış ayı ve geçtiği topraklar görünür. Zamanı burada durdurup hızlandırabilirsin.
+- **Bulutlu diyarlar ve keşif kolu:** uzak şehirler bulutların ardında. Keşif kolu gönderince bulutlar dağılır.
+- **Komutan portreleri:** ordularının başındaki paşalar kenarda durur; dokununca o orduya gidersin.
+- **Kazanma ihtimali:** hedef kartında yüzde ve kuşatmanın kaç ay süreceği yazar. Savaştaysan en kolay sınır şehri de gösterilir.
+- **Birlikte sefer:** yakındaki ordular tek düğmeyle aynı hedefe gelir ve aynı ay varır.
+- **Haber şeridi, eşkıya, küçük harita, pusula ve şehir arama.**
+
 ## 2.76.0: Sur şantiyesi, kuşatma ve onarım 3B'de
 
 - **Sur şantiyesi**: suru yükseltince iskele kurulur, eski duvar iner, yenisi taş taş örülür. "Geç" ile atlanır. Bedel ve kural aynıdır.

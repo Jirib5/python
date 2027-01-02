@@ -13,6 +13,8 @@ import { provAt, bolgeKur, portOffset, kfmt } from "./worldmap.js";
 import { surHal } from "./atlas.js";
 import { ayYaz } from "./imar.js";
 import { num1 } from "./util.js";
+import { d88, bilinir, kesifGonder, kesifAy, KESIF, bulusma, bekleyen, bulusmaSil, eskiyalar } from "./harita88.js";
+import { ekKur, ekTazele, ekKare, ekKapat, ihtimalHtml, ehvenHtml, eskiyaHtml } from "./ordek.js";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sik = (v, a, b) => Math.min(b, Math.max(a, v)), ulke = c => COUNTRIES[c] || COUNTRIES.reb;
@@ -70,8 +72,8 @@ const yol2 = y => ({ y, E: egri(y.map(sx)) });
 
 // ---- yan panel
 function ordSatir(a, secili) {
-  const S = seferde(a), b = O.em.bilesim ? O.em.bilesim(a) : [], sr = O.em.serdar ? O.em.serdar(a) : "", h = a.path[a.path.length - 1], ay = h ? ayYolu(O.g, a, [a.p, ...a.path]) : null;
-  return `<button type="button" class="ord-b${secili ? " on" : ""}" data-ord="tik" data-arg="${a.id}" aria-pressed="${secili}"><span class="ord-n">${simgeSvg("kilic")}<b>${fmtN(a.n)}</b>${sr ? `<small>${esc(sr)}</small>` : ""}${h ? `<em>→ ${esc(PROV[h].name)} · ${esc(ayYaz(ay.d.length))}</em>` : ""}</span>
+  const bk = bekleyen(O.g, a), S = seferde(a), b = O.em.bilesim ? O.em.bilesim(a) : [], sr = O.em.serdar ? O.em.serdar(a) : "", h = a.path[a.path.length - 1], ay = h ? ayYolu(O.g, a, [a.p, ...a.path]) : null;
+  return `<button type="button" class="ord-b${secili ? " on" : ""}" data-ord="tik" data-arg="${a.id}" aria-pressed="${secili}"><span class="ord-n">${simgeSvg("kilic")}<b>${fmtN(a.n)}</b>${sr ? `<small>${esc(sr)}</small>` : ""}${h ? `<em>→ ${esc(PROV[h].name)} · ${esc(ayYaz(ay.d.length))}</em>` : bk ? `<em>→ ${esc(PROV[bk.p].name)} · ${esc(_t`${bk.kalan} ay sonra çıkar`)}</em>` : ""}</span>
     ${b.length ? `<span class="ord-bar">${b.map(([, v, r]) => `<i style="width:${(v * 100).toFixed(1)}%;background:${r}"></i>`).join("")}</span><span class="ord-bl">${b.filter(x => x[1] >= 0.01).map(([ad, v, r]) => `<small><i style="background:${r}"></i>${esc(ad)} ${kfmt(Math.round(a.n * v / 100) * 100)}</small>`).join("")}</span>` : ""}
     <span class="ord-ol"><small>${esc(_t("Moral"))}</small><u style="--d:${Math.round(a.mor * 100)}%"></u>${S && S.ikm != null ? `<small>${esc(_t("Zahire"))}</small><u class="${S.ikm < 30 ? "az" : ""}" style="--d:${Math.round(S.ikm)}%"></u>` : ""}</span></button>`;
 }
@@ -89,11 +91,14 @@ function antlasma() {
 function hedefHtml() {
   const g = O.g, T = O.T, s = T.p && PROV[T.p];
   if (!s) return `<h2>${esc(T.kind === "move" ? _t("Nereye?") : _t("Hangi limana?"))}</h2><p>${esc(T.kind === "move" ? _t("Haritada bir şehre dokun. Yol kendiliğinden çizilir.") : _t("Haritada bir kıyı şehrine dokun."))}</p>${dug("vaz", "", "geri", _t("Vazgeç"), { c: "t son1" })}`;
-  const h = toprak(g, T.p), gc = T.gc, D = [["ben", _t("kendi şehrin")], ["dost", _t("müttefik şehri")], ["yan", _t("tarafsız şehir")], ["dusman", _t("düşman şehri")]];
+  if (!bilinir(g, T.p)) T.sis = 1; else T.sis = 0;
+  const h = toprak(g, T.p), gc = T.gc, yl = T.yak && T.yak.length, D = [["ben", _t("kendi şehrin")], ["dost", _t("müttefik şehri")], ["yan", _t("tarafsız şehir")], ["dusman", _t("düşman şehri")]];
   const not = T.err ? T.err : T.kind === "sail" ? "" : h === "dusman" ? _t("Düşman şehri: ordu varınca kuşatma başlar.") : T.son != null ? _t("Yolda düşman var; ordu orada durur ve savaşır.") : h === "yan" ? _t("Savaşta değilsin: ordu yalnız konaklar, barışta kendi evine döner.") : h === "dost" ? _t("Müttefikin ordunu ağırlar.") : "";
   return `<h2>${esc(s.name)}</h2><div class="ord-sah"><i style="background:${ulke(g.owner[T.p]).col}"></i>${esc(ulke(g.owner[T.p]).name)}<b style="color:${halRenk[h]}">${esc(halAd(h))}</b></div>
     ${T.err ? "" : `<div class="atl-uc"><div>${simgeSvg("kumsaati")}<b>${esc(ayYaz(T.ay))}</b><small>${esc(_t("Yol"))}</small></div>${T.n ? `<div>${simgeSvg("kilic")}<b>${kfmt(T.n)}</b><small>${esc(_t("Asker"))}</small></div>` : ""}</div>
     ${gc ? `<div class="ord-gec" aria-label="${esc(_t("Yolun geçtiği toprak"))}">${D.filter(x => gc[x[0]]).map(([k, ad]) => `<span style="--c:${halRenk[k]};flex:${gc[k]}"><i></i><b>${gc[k]}</b> ${esc(ad)}</span>`).join("")}</div>` : ""}`}
+    ${T.err || T.kind !== "move" || T.sis ? "" : ihtimalHtml(g, T.ids.concat(T.bul ? T.yak.map(x => x.id) : []).map(i => g.armies.find(a => a.id === i)).filter(Boolean), T.p)}${eskiyaHtml(g, T.p)}
+    ${!T.err && yl ? `<button type="button" class="ok-top${T.bul ? " on" : ""}" data-ord="bulus" aria-pressed="${!!T.bul}"><i></i><span>${esc(_t`Yakındaki ${yl} ordu da gelsin`)}<small>${esc(_t("Hepsi aynı ay varır"))}</small></span></button>` : ""}
     ${not ? `<p class="ord-not${T.err || h === "dusman" || T.son != null ? " k" : ""}">${esc(not)}</p>` : ""}
     <div class="son1 atl-isler">${T.err ? "" : dug("ver", "", "ayak", _t("Emri ver"))}${dug("vaz", "", "geri", _t("Vazgeç"), { c: "t" })}</div>`;
 }
@@ -104,20 +109,24 @@ function panel() {
     const f = g.fleets.find(x => x.id === S.don); if (!f) { O.sec = null; return panel(); }
     h = `<h2>${esc(benim(f.o) ? _t("Donanman") : ulke(f.o).name)}</h2><div class="ord-sah"><i style="background:${ulke(f.o).col}"></i>${esc(f.path ? "→ " + PROV[f.path.to].name : PROV[f.p].name)}</div><div class="atl-uc"><div>${simgeSvg("gemi")}<b>${f.n}</b><small>${esc(_t("Gemi"))}</small></div><div>${simgeSvg("yildiz")}<b>${Math.round(f.mor * 100)}</b><small>${esc(_t("Moral"))}</small></div></div>${f.carry && f.carry.length ? `<p>${esc(_t("gemide asker var"))}</p>` : ""}
       ${benim(f.o) ? f.path ? dug("geri", f.id, "geri", _t("Geri çağır"), { c: "son1" }) : dug("sail", f.id, "gemi", _t("Yelken aç"), { c: "son1" }) : ""}`;
+  } else if (S && !bilinir(g, S.p)) {
+    const ks = d88(g).kes.find(x => x.p === S.p), al = g.c[g.player].gold < KESIF, dolu = d88(g).kes.length >= 2;
+    h = `<h2>${esc(_t("Bilinmeyen diyar"))}</h2><p>${esc(_t("Bulutların ardında ne var, bilinmiyor. Keşif kolu gönderirsen şehirler ve ordular haritada görünür."))}</p>${ks ? `<div class="atl-uc"><div>${simgeSvg("kumsaati")}<b>${esc(ayYaz(Math.max(1, ks.ay - monthIdx(g))))}</b><small>${esc(_t("Keşif kolu yolda"))}</small></div></div>` : `<div class="atl-uc"><div>${simgeSvg("kumsaati")}<b>${esc(ayYaz(kesifAy(g, S.p)))}</b><small>${esc(_t("Yol"))}</small></div></div>${dolu ? `<p class="ord-not">${esc(_t("Aynı anda en çok iki keşif kolu çıkar."))}</p>` : ""}${dug("kesif", S.p, "goz", _t("Keşif kolu gönder"), { c: "son1", bd: KESIF, kapali: al || dolu })}`}`;
   } else if (S) {
-    const c = g.owner[S.p], hl = toprak(g, S.p), hep = g.armies.filter(a => a.p === S.p && !a.ship), L = hep.filter(a => benim(a.o)).sort((a, b) => b.n - a.n), ya = hep.filter(a => !benim(a.o)), sh = surHal(g, S.p), lim = g.fleets.some(f => benim(f.o) && f.p === S.p && !f.path), ids = L.filter(a => O.tik.has(a.id)), yr = ids.some(a => a.path.length), yan = {};
+    const c = g.owner[S.p], hl = toprak(g, S.p), hep = g.armies.filter(a => a.p === S.p && !a.ship), L = hep.filter(a => benim(a.o)).sort((a, b) => b.n - a.n), ya = hep.filter(a => !benim(a.o)), sh = surHal(g, S.p), lim = g.fleets.some(f => benim(f.o) && f.p === S.p && !f.path), ids = L.filter(a => O.tik.has(a.id)), yr = ids.some(a => a.path.length || bekleyen(g, a)), yan = {};
     for (const a of ya) yan[a.o] = (yan[a.o] || 0) + a.n;
     h = `<h2>${esc(PROV[S.p].name)}</h2><div class="ord-sah"><i style="background:${ulke(c).col}"></i>${esc(ulke(c).short)}<b style="color:${halRenk[hl]}">${esc(halAd(hl))}</b><span title="${esc(_t("Sur"))}">${"◆".repeat(Math.max(0, g.fort[S.p] || 0))}</span></div>
       ${sh ? `<div class="atl-is atl-sh${sh.onarim ? " on" : ""}"><span>${simgeSvg(sh.onarim ? "cekic" : "kilic")}${esc(sh.ad)}</span><b>${esc(ulke(sh.by).short)}</b><i style="--d:${Math.round((1 - sh.h) * 100)}%"></i></div>` : ""}
       ${Object.keys(yan).map(o => `<div class="ord-sah"><i style="background:${ulke(o).col}"></i>${esc(ulke(o).short)}<b style="color:${atWar(g, g.player, o) ? SAV : YAN}">${simgeSvg("kilic")}${kfmt(yan[o])}</b></div>`).join("")}
+      ${eskiyaHtml(g, S.p)}
       ${L.length ? `<div class="ord-l">${L.map(a => ordSatir(a, O.tik.has(a.id))).join("")}</div>` : hl === "ben" ? `<p>${esc(_t("Burada ordun yok."))}</p>` : ""}
       <div class="son1 atl-isler">${L.length ? dug("move", "", "ayak", _t("Yürüt"), { kapali: !ids.length }) + (yr ? dug("dur", "", "kalkan", _t("Dur"), { c: "t" }) : "") + (lim ? dug("ship", "", "gemi", _t("Gemiyle taşı"), { c: "t", kapali: ids.length !== 1 }) : "") : ""}${O.em.seferVar && O.em.seferVar(S.p) ? dug("sefer", S.p, "kilic", _t("Sefer aç"), { c: "k" }) : ""}</div>`;
   } else {
     const L = yiginlar(g).filter(y => benim(y.o));
     const sk = (k, ad) => `<button type="button" role="tab" data-ord="sek" data-arg="${k}" aria-selected="${O.sek === k}">${esc(ad)}</button>`;
-    h = `<div class="ord-sk" role="tablist">${sk("ordu", _t("Orduların"))}${sk("ant", _t("Antlaşmalar"))}</div>` + (O.sek === "ant" ? antlasma() : `<div class="ord-l">${L.slice(0, 12).map(y => `<button type="button" class="atl-sat" data-ord="sec" data-arg="${y.p}">${simgeSvg(y.yol ? "ayak" : "kilic")}<b>${esc(PROV[y.p].name)}${y.yol ? ` <small>→ ${esc(PROV[y.yol[y.yol.length - 1]].name)} · ${esc(ayYaz(ayYolu(g, y.l[0], y.yol).d.length))}</small>` : ""}</b><span>${y.l.length > 1 ? `<small>${y.l.length}×</small> ` : ""}${kfmt(y.n)}</span></button>`).join("")}</div>`);
+    h = `<div class="ord-sk" role="tablist">${sk("ordu", _t("Orduların"))}${sk("ant", _t("Antlaşmalar"))}</div>` + (O.sek === "ant" ? antlasma() : ehvenHtml(g) + `<div class="ord-l">${L.slice(0, 12).map(y => `<button type="button" class="atl-sat" data-ord="sec" data-arg="${y.p}">${simgeSvg(y.yol ? "ayak" : "kilic")}<b>${esc(PROV[y.p].name)}${y.yol ? ` <small>→ ${esc(PROV[y.yol[y.yol.length - 1]].name)} · ${esc(ayYaz(ayYolu(g, y.l[0], y.yol).d.length))}</small>` : ""}</b><span>${y.l.length > 1 ? `<small>${y.l.length}×</small> ` : ""}${kfmt(y.n)}</span></button>`).join("")}</div>`);
   }
-  if (p.dataset.h !== h) { p.dataset.h = h; p.innerHTML = h; }
+  if (p.dataset.h !== h) { p.dataset.h = h; p.innerHTML = h; } ekTazele();
 }
 function ust() {
   const g = O.g, z = O.em.zaman(), b = (k, ad, yol) => `<button type="button" data-ord="hiz" data-arg="${k}" aria-label="${esc(ad)}" aria-pressed="${O.hiz === k}"${O.hiz === k ? ' class="on"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${yol}" fill="currentColor"/></svg></button>`;
@@ -134,9 +143,9 @@ function sec(S, kamera) {
 }
 function hedefSec(p) {
   const g = O.g, T = O.T; if (!T || !p) return; const L = T.ids.map(i => g.armies.find(a => a.id === i)).filter(Boolean), f = T.kind === "move" ? null : T.kind === "sail" ? g.fleets.find(x => x.id === T.fid) : g.fleets.find(x => benim(x.o) && !x.path && L[0] && x.p === L[0].p), bas = T.kind === "move" ? L[0] && L[0].p : f && f.p; if (!bas) return vazgec();
-  T.p = p; T.err = ""; T.gc = null; T.son = null; T.n = L.reduce((s, a) => s + a.n, 0); T.yol = null;
+  T.p = p; T.yak = null; T.bul = false; T.err = ""; T.gc = null; T.son = null; T.n = L.reduce((s, a) => s + a.n, 0); T.yol = null;
   if (p === bas) T.err = _t("Zaten buradasın.");
-  else if (T.kind === "move") { const y = landPath(g, bas, p, g.player); if (!y) T.err = _t("Oraya karadan yol yok. Gemiyle taşımayı dene."); else { const r = ayYolu(g, L[0], y); T.yol = yol2(y); T.r = r; T.ay = r.d.length; T.gc = gecis(g, y); T.son = r.son != null && r.son < y.length - 1 ? r.son : null; } }
+  else if (T.kind === "move") { const y = landPath(g, bas, p, g.player); if (!y) T.err = _t("Oraya karadan yol yok. Gemiyle taşımayı dene."); else { const r = ayYolu(g, L[0], y); T.yol = yol2(y); T.r = r; T.ay = r.d.length; T.gc = gecis(g, y); T.son = r.son != null && r.son < y.length - 1 ? r.son : null; T.yak = g.armies.filter(a => benim(a.o) && !a.ship && !a.path.length && !T.ids.includes(a.id) && a.p !== p && !seferde(a) && !(g.siege[a.p] && g.siege[a.p].by === g.player)).map(a => { const v = landPath(g, a.p, p, g.player); return v && { id: a.id, ay: ayYolu(g, a, v).d.length }; }).filter(x => x && x.ay <= T.ay + 2).sort((a, b) => a.ay - b.ay).slice(0, 4); } }
   else { const y = GEO.isPort[p] ? seaPath(bas, p) : null; if (!y) T.err = _t("Gemiler buraya gidemez; bir liman seç."); else { const N = y.nodes.map(nodeXY); let ay = 1, pay = 520, ad = 0; for (let i = 1; i < N.length; i++) { const d = Math.hypot(N[i][0] - N[i - 1][0], N[i][1] - N[i - 1][1]); if (ad && d > pay) { ay++; pay = 520; ad = 0; } pay -= d; ad++; } T.ay = ay; T.deniz = egri(N.map(([x, z]) => [X(x), Z(z)]), 5); } }
   sound(T.err ? "hit" : "click"); yollar(); panel(); ipucu(""); const E = T.yol ? T.yol.E : T.deniz; if (E) sigdir(E.q);
 }
@@ -148,7 +157,7 @@ function sigdir(Q) {
 const vazgec = () => { O.T = null; yollar(); panel(); ipucu(""); };
 function emirVer() {
   const T = O.T; if (!T || !T.p || T.err) return; let e = null;
-  if (T.kind === "sail") e = O.em.hedef({ kind: "sail", id: T.fid }, T.p); else for (const id of T.ids) e = O.em.hedef({ kind: T.kind, id }, T.p) || e;
+  if (T.kind === "sail") e = O.em.hedef({ kind: "sail", id: T.fid }, T.p); else if (T.bul && T.yak) e = bulusma(O.g, [...T.ids.map(id => { const a = O.g.armies.find(x => x.id === id); return { id, ay: ayYolu(O.g, a, landPath(O.g, a.p, T.p, O.g.player)).d.length }; }), ...T.yak], T.p); else for (const id of T.ids) { bulusmaSil(O.g, id); e = O.em.hedef({ kind: T.kind, id }, T.p) || e; }
   if (e) { T.err = e; T.yol = T.deniz = null; sound("hit"); yollar(); return panel(); }
   sound("bow"); const ad = PROV[T.p].name; O.T = null; O.em.kaydet(); O.sec = null; ordularTazele(); ipucu(O.hiz ? _t`Emir verildi: ${ad}` : _t`Emir verildi: ${ad}. Yürümesi için zamanı başlat.`);
 }
@@ -157,11 +166,11 @@ function tikla(e) {
   if (k === "cik" || k === "sehir" || k === "atlas") return O.em[k](); if (!O.hazir) return;
   if (k === "hiz") { O.hiz = +arg; if (O.hiz && O.T) vazgec(); return ust(); }
   if (k === "sek") { O.sek = arg; return panel(); }
-  if (k === "sec") return sec({ p: arg }, true); if (k === "kapat") return sec(null); if (k === "vaz") return vazgec(); if (k === "ver") return emirVer(); if (k === "sefer") return O.em.sefer(arg);
+  if (k === "sec") return sec({ p: arg }, true); if (k === "kapat") return sec(null); if (k === "vaz") return vazgec(); if (k === "bulus") { O.T.bul = !O.T.bul; return panel(); } if (k === "kesif") { const e = kesifGonder(g, arg); if (!e) { sound("bow"); O.em.kaydet(); } ordularTazele(); return ipucu(e || _t("Keşif kolu yola çıktı.")); } if (k === "ver") return emirVer(); if (k === "sefer") return O.em.sefer(arg);
   if (k === "tik") { const id = +arg; if (O.tik.has(id)) O.tik.delete(id); else O.tik.add(id); return panel(); }
   if (k === "move" || k === "ship") { O.T = { kind: k, ids: [...O.tik], p: null }; panel(); return ipucu(_t("Bir şehre dokun.")); }
   if (k === "sail") { O.T = { kind: k, fid: +arg, ids: [], p: null }; panel(); return ipucu(_t("Bir kıyı şehrine dokun.")); }
-  if (k === "dur") { for (const a of g.armies) if (O.tik.has(a.id)) a.path = []; O.em.kaydet(); return ordularTazele(); }
+  if (k === "dur") { for (const a of g.armies) if (O.tik.has(a.id)) { a.path = []; bulusmaSil(g, a.id); } O.em.kaydet(); return ordularTazele(); }
   if (k === "geri") { recallFleet(g, +arg); O.em.kaydet(); return ordularTazele(); }
   if (k === "dis") { const [i, c] = arg.split(":"); return O.em.dis(i, c); }
   if (k === "git") { const a = sx(ulke(g.player).cap), c = sx(ulke(arg).cap); return O.s.git((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, sik(Math.hypot(a[0] - c[0], a[1] - c[1]) * 1.9, 30, 80)); }
@@ -193,6 +202,7 @@ const YANI = [[0, 1.25], [1.7, 0.5], [-1.7, 0.5], [0, -1.35], [1.5, -1]];
 function yerlestir(dt) {
   const g = O.g, s = O.s, ol = s.olcek(), oran = O.em.zaman().oran, kacinci = {}, N = O.oyna, k = N ? sik((performance.now() - N.t0) / N.sure, 0, 1) : 1, ke = k * k * (3 - 2 * k); O.tas = [];
   for (const y of yiginlar(g)) {
+    if (!benim(y.o) && !bilinir(g, y.p)) continue;
     const id = y.l[0].id, no = kacinci[y.p] = (kacinci[y.p] ?? -1) + 1, [ax, az] = YANI[no % YANI.length], [cx, cz] = sx(y.p); let hx = cx + ax * ol, hz = cz + az * ol, yon = 0.25, yurur = false, hemen = false;
     const kus = y.yol && atWar(g, y.o, g.owner[y.p]) && g.siege[y.p] && g.siege[y.p].by === y.o;   // önce kuşatma biter, sonra yürür
     if (y.yol && benim(y.o) && !kus && !N) { const Y = O.yc.get(y.k) || (O.yc.set(y.k, yol2(y.yol)), O.yc.get(y.k)), r = ayYolu(g, y.l[0], y.yol), w = yerde(Y.E, 0, r.d[0], oran), b = 1 - sik(oran * 5, 0, 1); hx = w[0] + ax * ol * b; hz = w[1] + az * ol * b; yon = w[2]; yurur = ordularHiz() > 0 && oran > 0; }
@@ -200,6 +210,7 @@ function yerlestir(dt) {
     let p = O.poz.get(id); if (!p || O.az) p = [hx, hz, yon]; const a = hemen ? 1 : 1 - Math.exp(-dt * (N ? 2.6 : 7)), dx = hx - p[0], dz = hz - p[1]; if (Math.hypot(dx, dz) > 0.25 && !yurur) { yon = Math.atan2(dx, dz); yurur = true; } let dy = yon - p[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p = [p[0] + dx * a, p[1] + dz * a, p[2] + dy * (1 - Math.exp(-dt * 6))]; for (const q of y.l) O.poz.set(q.id, p);
     O.tas.push({ x: p[0], z: p[1], yon: p[2], n: y.n, renk: ulke(y.o).col, cult: ulke(y.o).cult, buyuk: benim(y.o) || atWar(g, g.player, y.o), yurur, p: y.p, o: y.o, kac: y.l.length, y });
   }
+  for (const e of eskiyalar(g)) { const [x, z] = sx(e.p); O.tas.push({ x: x - 1.2 * ol, z: z + 1.5 * ol, yon: 0.5, n: e.n, renk: "#2a201c", cult: "asi", yurur: false, p: e.p, o: "reb", kac: 1, esk: 1, y: { k: "esk" + e.id } }); }
   s.ord = O.tas; const lim = {}; O.gemi = g.fleets.map(f => { const [x, y] = f.path ? nodeXY(f.at != null ? f.at : f.path.nodes[f.path.done]) : portOffset(f.p), j = f.path ? 0 : lim[f.p] = (lim[f.p] ?? -1) + 1; let hx = X(x) + j * 1.4 * ol, hz = Z(y) + j * 0.5, yon = f.path ? (b => b ? Math.atan2(b[0] - x, b[1] - y) : 0)(f.path.nodes[f.path.done + 1] != null && nodeXY(f.path.nodes[f.path.done + 1])) : 0.9 + (x % 7) * 0.2; const m = N && N.don.get(f.id); if (m && k < 1) { const w = yerde(m, 0, m.n.length - 1, ke); hx = w[0]; hz = w[1]; yon = w[2]; } return { x: hx, z: hz, yon, renk: ulke(f.o).col, buyuk: benim(f.o) || atWar(g, g.player, f.o), o: f.o, id: f.id, n: f.n }; }); s.don = O.gemi;
   const S = O.sec, t = S && (S.p ? O.tas.find(y => y.p === S.p && benim(y.o)) : O.gemi.find(f => f.id === S.don)); if (t) s.sec(t.x, t.z); else if (S && S.p) s.sec(...sx(S.p)); else s.sec(null);
   // ticaret gemisi: tek gemi, ara sıra; harita kalabalıklaşmaz
@@ -213,11 +224,11 @@ function yazilar() {
   const s = O.s, g = O.g, uz = s.s.hd.uzak, ol = s.olcek(), L = O.tas.map(y => { const [a, b] = s.ekran(y.x, s.yuk(y.x, y.z) + 1.1 * ol, y.z), e = 2100 / uz * ol * 0.42; return { tas: 1, x: a, y: b, en: e, boy: e * 1.2 }; }), W = s.s.w, H = s.s.h, p = s.pencere, x0 = p.sol + 4, x1 = W - p.sag - 4, y0 = p.ust + 4, y1 = H - p.alt - 4;
   const ekle = (k, sinif, html, x, z, h, kay, en, boy = 20) => { const [a, b, c] = s.ekran(x, Math.max(0.05, s.yuk(x, z)) + h, z); if (c > 1) return; const yx = a, yy = b + kay; if (yx < x0 + en / 2 || yx > x1 - en / 2 || yy < y0 + boy / 2 || yy > y1 - boy / 2) return; for (const r of L) if (!(r.tas && !k.startsWith("s")) && Math.abs(r.x - yx) < (r.en + en) / 2 && Math.abs(r.y - yy) < (r.boy + boy) / 2) return; L.push({ k, sinif, html, x: yx, y: yy, en, boy }); };
   for (const d of O.durak) ekle("d" + d.n + d.yer, "ord-dr" + (d.son ? " son" : ""), d.son ? esc(ayYaz(d.n)) : d.n, d.yer[0], d.yer[1], 0.3, -2, d.son ? 52 : 22, 22);
-  const tas = y => { const b = benim(y.o), n = kfmt(y.n), sv = atWar(g, g.player, y.o); ekle("t" + y.y.k, "ord-t" + (b ? " ben" : sv ? " sav" : ""), `<i style="background:${y.renk}"></i>${y.kac > 1 ? `<small>${y.kac}×</small>` : ""}${n}`, y.x, y.z + 0.75 * ol, 0, 13, 30 + n.length * 9 + (y.kac > 1 ? 16 : 0), 21); };
-  O.tas.filter(y => benim(y.o)).forEach(tas); O.tas.filter(y => atWar(g, g.player, y.o)).forEach(tas);
+  const tas = y => { const b = benim(y.o), n = kfmt(y.n), sv = atWar(g, g.player, y.o) || y.esk; ekle("t" + y.y.k, "ord-t" + (b ? " ben" : sv ? " sav" : ""), `<i style="background:${y.renk}"></i>${y.kac > 1 ? `<small>${y.kac}×</small>` : ""}${n}`, y.x, y.z + 0.75 * ol, 0, 13, 30 + n.length * 9 + (y.kac > 1 ? 16 : 0), 21); };
+  O.tas.filter(y => benim(y.o)).forEach(tas); O.tas.filter(y => y.esk || atWar(g, g.player, y.o)).forEach(tas);
   if (O.itt) ekle("itt", "ord-an dost", simgeSvg("kalkan"), O.itt.yer[0], O.itt.yer[1], O.itt.h, 0, 26, 26); if (O.tic) { const w = yerde(O.tic, 0, O.tic.n.length - 1, 0.5); ekle("tic", "ord-an", simgeSvg("gemi"), w[0], w[1], 0.2, 0, 26, 26); }
-  const sehir = (q, c) => { const [x, z] = sx(q), ad = PROV[q].name; ekle("s" + q, "ord-c " + c + (benim(g.owner[q]) ? " ben" : ""), esc(ad), x, z - 0.95 * (PROV[q].cap ? 1.5 : 1), 0.5, -7, ad.length * (c ? 8.6 : 7.4) + 8, c ? 18 : 15); };
-  if (O.sec && O.sec.p) sehir(O.sec.p, "bas"); if (O.T && O.T.p) sehir(O.T.p, "bas"); for (const q of O.bas) sehir(q, "bas"); if (uz < 62) for (const q of O.kent) if (benim(g.owner[q])) sehir(q, ""); if (uz < 44) { for (const q of O.kent) if (!benim(g.owner[q])) sehir(q, ""); } if (uz < 56) O.tas.filter(y => !benim(y.o) && !atWar(g, g.player, y.o)).forEach(tas);
+  const sehir = (q, c) => { if (!bilinir(g, q)) return; const [x, z] = sx(q), ad = PROV[q].name; ekle("s" + q, "ord-c " + c + (benim(g.owner[q]) ? " ben" : ""), esc(ad) + (uz < 50 && g.fort[q] ? `<small>${"◆".repeat(g.fort[q])}</small>` : ""), x, z - 0.95 * (PROV[q].cap ? 1.5 : 1), 0.5, -7, ad.length * (c ? 8.6 : 7.4) + 8 + (uz < 50 ? g.fort[q] * 9 : 0), c ? 18 : 15); };
+  if (O.sec && O.sec.p) sehir(O.sec.p, "bas"); if (O.T && O.T.p) sehir(O.T.p, "bas"); for (const q of O.bas) sehir(q, "bas"); if (uz < 62) for (const q of O.kent) if (benim(g.owner[q])) sehir(q, ""); if (uz < 44) { for (const q of O.kent) if (!benim(g.owner[q])) sehir(q, ""); } if (uz < 56) O.tas.filter(y => !benim(y.o) && !y.esk && !atWar(g, g.player, y.o)).forEach(tas);
   if (uz > 34) for (const [t, x, y] of DENIZ) { const ad = t(); ekle("z" + x, "ord-dz", esc(ad), X(x), Z(y), 0, 0, ad.length * 11 + 10, 22); }
   const kok = q(".atl-et"), kal = new Set(); for (const r of L) { if (r.tas) continue; kal.add(r.k); let e = O.ya.get(r.k); if (!e) { e = { el: document.createElement("span") }; O.ya.set(r.k, e); kok.append(e.el); } const c = "ord-e " + r.sinif; if (e.c !== c) e.el.className = e.c = c; if (e.h !== r.html) { e.h = r.html; e.el.innerHTML = r.html; } e.el.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px) translate(-50%,-50%)`; }
   for (const [k, e] of O.ya) if (!kal.has(k)) { e.el.remove(); O.ya.delete(k); }
@@ -237,7 +248,7 @@ export function ordularAy(ay) {
 }
 export function ordularTazele() {
   if (!O.acik || !O.hazir) return; const g = O.g; if (O.sec && O.sec.don && !g.fleets.some(f => f.id === O.sec.don)) O.sec = null; O.tik = new Set([...O.tik].filter(i => g.armies.some(a => a.id === i && !a.ship && O.sec && a.p === O.sec.p)));
-  O.yurudu = new Map(g.armies.filter(a => benim(a.o) && a.path.length).map(a => [a.id, a.path[a.path.length - 1]])); O.yc.clear(); yollar(); panel(); ust();
+  { const sa = new Set(PIDS.filter(p => bilinir(g, p))); if (O.sisN !== sa.size) { O.sisN = sa.size; O.s.sisAc(sa); } } O.yurudu = new Map(g.armies.filter(a => benim(a.o) && a.path.length).map(a => [a.id, a.path[a.path.length - 1]])); O.yc.clear(); yollar(); panel(); ust();
 }
 export function ordularGeri() { if (!O.acik || !O.hazir) return false; if (O.T) { vazgec(); return true; } if (O.sec) { sec(null); return true; } return false; }
 
@@ -259,10 +270,12 @@ export async function ordularAc(ana, g, em, dustu) {
     cubuk(12); const M = await ucAl("sefer"); if (!bu()) return; cubuk(45); await nefes(); if (!bu()) return; bolgeKur(); const yol = []; for (const a of PIDS) for (const b of GEO.adj[a]) if (a < b) yol.push([pxy(a), pxy(b)]); cubuk(60); await nefes(); if (!bu()) return;
     const tur = { osm: "islam", saf: "islam", tatar: "islam", fas: "islam", rus: "rus" }, [bx, bz] = sx(ulke(g.player).cap);
     const s = O.s = new M.Sefer3(q(".ord-sh"), { sehir: PIDS.map(p => ({ id: p, x: PROV[p].x, y: PROV[p].y, bas: !!PROV[p].cap, tur: tur[ulke(PROV[p].owner).cult] || "eu", sur: g.fort[p] || 0 })), yollar: yol, sahip, bak: { x: bx, z: bz - 1, uzak: 44 } }, { az: O.az, kayip: dus, yavas: ucYavasSoz, tut: e => e.target.closest(".ord-sh") != null && O.hazir });
+    s.sisKur(PIDS.filter(p => !bilinir(g, p)).map(p => [p, ...sx(p)])); s.sisIlk = true; O.sisN = -1;
+    ekKur({ O, sx, sec, panel, git: (x, z) => s.git(x, z), kuzey: () => { s.s.g.yon = 0; }, hedefAc: (ids, p) => { O.tik = new Set(ids); O.T = { kind: "move", ids, p: null }; hedefSec(p); } });
     cubuk(100); pencere(); O.hazir = true; ordularTazele(); let son = performance.now(), us = 0;
-    const don = an => { if (!bu()) return; requestAnimationFrame(don); const z = em.zaman(); if (z.ortu) { son = an; return; } const dt = Math.min(0.1, (an - son) / 1000); son = an; try { yerlestir(dt); s.kare(an); yazilar(); } catch (h) { return dus(h); } if (an - us > 220) { us = an; ust(); } }; requestAnimationFrame(don);
+    const don = an => { if (!bu()) return; requestAnimationFrame(don); const z = em.zaman(); if (z.ortu) { son = an; return; } const dt = Math.min(0.1, (an - son) / 1000); son = an; try { yerlestir(dt); s.kare(an); yazilar(); } catch (h) { return dus(h); } if (an - us > 220) { us = an; ust(); ekKare(); } }; requestAnimationFrame(don);
     q(".atl-yuk").classList.add("git"); setTimeout(() => bu() && (q(".atl-yuk").hidden = true), 700); if (!O.g.armies.some(a => benim(a.o))) ipucu(_t("Hiç ordun yok.")); else ipucu(_t("Bir orduna dokun, sonra gideceği şehre dokun."));
   } catch (h) { dus(h); }
 }
-export function ordularKapat() { if (!O.acik) return; O.acik = O.hazir = false; O.hiz = 0; O.ac.abort(); if (O.s) try { O.s.kapat(); } catch (e) { console.warn("sefer haritası temizlenemedi:", e && e.message || e); } O.s = null; O.kok.remove(); O.kok = null; for (const m of ["poz", "yc", "im", "ya", "rk"]) O[m].clear(); O.tas = O.gemi = []; }
+export function ordularKapat() { if (!O.acik) return; O.acik = O.hazir = false; O.hiz = 0; O.ac.abort(); ekKapat(); if (O.s) try { O.s.kapat(); } catch (e) { console.warn("sefer haritası temizlenemedi:", e && e.message || e); } O.s = null; O.kok.remove(); O.kok = null; for (const m of ["poz", "yc", "im", "ya", "rk"]) O[m].clear(); O.tas = O.gemi = []; }
 export const ORDULAR_TEST = { O, sec, hedefSec, emirVer, dokun };

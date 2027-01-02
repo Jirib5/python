@@ -178,7 +178,20 @@ export class Sefer3 {
     const s = this.s, p = this.pencere; s.olcu(); const k = [s.w, s.h, p.sol, p.sag, p.ust, p.alt].join(); if (k !== this.pk) { this.pk = k; s.k.setViewOffset(s.w, s.h, (p.sag - p.sol) / 2, (p.alt - p.ust) / 2, s.w, s.h); }
     const ol = this.olcek(); for (const m of this.serit.values()) m.material.uniforms.uEn.value = m.en * ol; const n = this.az ? 1 : 1 + Math.sin(this.t * 3.2) * 0.06; this.hal.scale.setScalar(ol * n); this.hed.scale.setScalar(ol * (2 - n));
     if (this.K.golge) { const h = s.hd, r = h.uzak * 1.15; if (Math.hypot(h.x - this.golgeX, h.z - this.golgeZ) > r * 0.1 || Math.abs(r - this.golgeR) > r * 0.08) { this.golgeX = h.x; this.golgeZ = h.z; this.golgeR = r; s.golge(h.x, h.z - r * 0.1, r * 1.5, r * 1.5); } }
-    this.birlikYaz(); s.kare(an);
+    this.birlikYaz(); this.sisYaz(dt); s.kare(an);
+  }
+  // ---- bilinmeyen diyar: şehirlerin üstünde ağır bulutlar; keşfedilince küçülüp dağılır
+  sisKur(L) {   // L: [[id, x, z]]
+    const r = rasgele(4242), n = 128, im = new ImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1, g = gur3(u * 2.6 + 9, v * 2.6 + 4) * 0.65 + gur3(u * 6 + 3, v * 6 + 7) * 0.35, d = Math.hypot(u, v) + (g - 0.5) * 0.75, a = yum((0.95 - d) / 0.6) * yum((1 - Math.hypot(u, v)) / 0.18), q = (j * n + i) * 4, k = 0.58 + g * 0.62; im.data[q] = 246 * Math.min(1, k); im.data[q + 1] = 237 * Math.min(1, k); im.data[q + 2] = 216 * Math.min(1, k * 1.01); im.data[q + 3] = 255 * a; }
+    const kc = tuval(n, n); kc.getContext("2d").putImageData(im, 0, 0); const tx = new T.CanvasTexture(kc); tx.colorSpace = T.SRGBColorSpace; const G = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), M = new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
+    this.sisL = []; for (const [id, x, z] of L) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), d = i ? 1.7 + r() * 1.8 : 0; this.sisL.push({ id, x: x + Math.cos(a) * d, z: z + Math.sin(a) * d * 0.8, e: 6.2 + r() * 2.8, y: 1.15 + r() * 0.7, f: r() * 6, k: 1 }); }
+    this.sisM = this.cok(G, this.sisL.length, false, M); this.sisM.receiveShadow = false; this.sisM.renderOrder = 4; this.sisAc(new Set());
+  }
+  sisAc(acik) { if (!this.sisL) return; this.sisA = acik; this.sisOyna = true; }
+  sisYaz(dt) {
+    if (!this.sisL || !this.sisL.length || (!this.sisOyna && this.az)) return; let son = true; const M = this.sisM;
+    this.sisL.forEach((s, i) => { const h = this.sisA.has(s.id) ? 0 : 1; if (s.k !== h) { s.k = this.az || this.sisIlk ? h : h ? Math.min(1, s.k + dt * 0.7) : Math.max(0, s.k - dt * 0.7); if (s.k !== h) son = false; } if (s.k <= 0) return M.setMatrixAt(i, SIF); const t = this.az ? 0 : this.t * 0.16 + s.f, b = s.e * s.k; koy(M, i, s.x + Math.sin(t) * 0.5, s.y + Math.cos(t * 0.7) * 0.1, s.z + Math.cos(t) * 0.25, b, s.f, b); });
+    M.instanceMatrix.needsUpdate = true; if (son) this.sisOyna = false; this.sisIlk = false;
   }
   rapor() { return { ...this.s.rapor(), serit: this.serit.size }; }
   kapat() { this.s.s.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.s.birak(); this.serit.clear(); this.A = this.zemin = this.boya = null; }

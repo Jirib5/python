@@ -1,7 +1,7 @@
 # handoff.md — Oturum devir notu
 
 Bu dosyayı her oturumun sonunda güncelle. Yeni bir oturum (ya da depoda çalışan öbür Claude) işe buradan başlar.
-Son güncelleme: 2027-01-01, sürüm 2.76.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
+Son güncelleme: 2027-01-01, sürüm 2.77.0 (funny-archimedes; lucid-dirac 2.72.0 alındı).
 
 ## 01 Hedef
 
@@ -14,6 +14,7 @@ Bu oturumun hedefi: PR #1'i şişiren gereksiz ve iptal edilmiş şeyleri temizl
 
 ## 02 Son durum
 
+- 2.77.0 (lucid-dirac): 2.77.0: Ordular ekranı (Faz 4) ve 88 özelliğin C grubu. `ordular.js` ekran, `ordek.js` yardımcı çizimler (portre, haber, küçük harita, arama, ihtimal), `harita88.js` kurallar (kayıt `g.court.g88`: bil, kes, esk, bul, hab; aylık iş ISLER.harita88). `realm.js` `orduGuc` dışa açıldı, meydan hesabı değişmedi. `uc/sefer3.js` sisKur/sisAc bulutlar. Ortak liste: OZELLIK_88.md.
 - 2.76.0 (lucid-dirac): 2.76.0: atlas şantiyesi. Yeni dosya uc/santiye.js (atlas3.js ile iner, ilk açılışta inmez). surHal(g, şehir) kuşatma sayısından hasar ve onarımı okur, kural yazmaz.
 - 2.75.0 (lucid-dirac): 2.75.0: 3B atlas (Faz 2). `atlas.js`: arayüz ve kaydı okuyan ince katman (gelisim, halOf); kural yazmaz, emirleri `realmui.js` atlasYap/atlasDis üzerinden eski işlevlerle verir. `uc/atlas3.js`: sahne (tembel, `ucyukle.js` YOL.atlas), kendi döngüsü yok, `kapat()` her şeyi bırakır. `cihanharita.js` haritaAc: 3B açıksa atlas, yoksa duzHarita; atlas `#rw-cihan` içinde durur, düz harita döngüsü o sırada çalışmaz. Resimler `www/atlas/`, ön belleğe yazılmaz; `sw.js` ATLAS adlı ayrı önbellekte tutar. Resim değişirse `atlas.js` VERI ve `sw.js` ATLAS sayısı artar. Kademe eşlemesi: sur ≥4→3, ≥2→2; ambar lvl+1; saray 0→1, 1→2, 2→2 + yaldız (KUB), 3→3.
 - 2.74.0 (lucid-dirac): 2.74.0: inşa ve imar görsel ölçütü. `uc/yapi3.js`: kamera sabit (S.o.boyut ilerlemeye bakmaz), D(x,z) ön düzlemi bakışa dönük kameraya yakın kurar (ON_ACIK eserleri), mevsim "yagmur" (ay 10 ve 2) ve "bahar". `uc/cevre3.js` (yeni): CEVRE[id](K,c) eserin çevresi; kisi/ates/kor/tekne döner. `eser.js` eserSayfa tam sahne, sınıflar `.ins-*` (style.css), aşama eşikleri ASAMA. `imar.js`: V.sem semt (in/out/sea), semtGit kamerayı kaydırır, etiketler() üst tuvale çizer (çakışan yazılmaz), kart şeridi aynı data-imb/data-imk. `uc/imar3.js`: istimlak(i) yalnız görüntüdür, kayda yazmaz; ust(i) etiket yeri. Kurallar, ücretler ve kayıt düzeni aynı. Belgedeki Usta ekle, Taş getirt, İşi durdur, hız/duraklat düğmeleri oyunda karşılığı olmadığı için konmadı.

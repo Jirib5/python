@@ -616,9 +616,11 @@ export function endMonth(g) {
 // ---------- savaş hesapları
 const CULT_ATK = { osm: 1.12, saf: 1.05, eu: 1.0, rus: 0.95, tatar: 0.9, fas: 0.95, reb: 0.7 };
 const cultOf = c => COUNTRIES[c] ? COUNTRIES[c].cult : "eu";
+// Ordu listesinin p'deki meydan gücü; def: p'nin sahibi yanında savunuyor (kale payı). Zar payı landBattle'da eklenir.
+export const orduGuc = (g, L, def, p) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * techG(g, a.o, "top") + 0.04 * techG(g, a.o, "tufek")) * (hooksR.armyMul ? hooksR.armyMul(g, a) : 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1);
 function landBattle(g, p, A, B) {
   const sum = L => L.reduce((t, a) => t + a.n, 0);
-  const str = (L, def) => L.reduce((t, a) => t + a.n * (0.55 + 0.45 * Math.min(1, a.mor + (a.gen === "sultan" ? 0.15 : 0))) * (CULT_ATK[cultOf(a.o)] || 1) * (1 + 0.025 * genSevk(g, a) + 0.05 * techG(g, a.o, "top") + 0.04 * techG(g, a.o, "tufek")) * (hooksR.armyMul ? hooksR.armyMul(g, a) : 1), 0) * (def ? 1 + 0.08 * g.fort[p] : 1) * rnd(0.8, 1.2);
+  const str = (L, def) => orduGuc(g, L, def, p) * rnd(0.8, 1.2);
   const ownerSide = A.some(a => a.o === g.owner[p]) ? "A" : B.some(a => a.o === g.owner[p]) ? "B" : "";
   const sA = str(A, ownerSide === "A"), sB = str(B, ownerSide === "B");
   const aWin = sA >= sB, W = aWin ? A : B, L = aWin ? B : A, r = Math.min(sA, sB) / Math.max(sA, sB);
